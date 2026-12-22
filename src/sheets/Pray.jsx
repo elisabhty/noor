@@ -94,23 +94,23 @@ function Run({ plan, help, onClose, open, lesson }) {
   }, [at, auto, end, !!voice]); // eslint-disable-line
   const view = useRef(null); useEffect(() => { view.current?.scrollTo(0, 0); }, [at]);
   if (end) return <End plan={plan} onClose={onClose} open={open} lesson={lesson} again={() => { setEnd(false); setAt(0); }} />;
-  const part = PHRASES[b.id].lines.length;
+  const part = PHRASES[b.id].lines.length, shown = (id) => PHRASES[id].lines.slice(skip && id === 'fatiha' ? 1 : 0);
   return (
     <Shell label={name} title={name} top={<><p className="text-[.875rem] text-mute">{L(`Rak’a ${x.r} sur ${plan.n}`, `Rak’ah ${x.r} of ${plan.n}`)}</p><Dots n={plan.n} r={x.r} /></>} onClose={onClose}
       foot={<div className="mx-auto flex w-full max-w-[34rem] items-center gap-3 pt-3"><IconBtn icon={ChevronLeft} label={L('Revenir', 'Back')} onClick={() => go(-1)} /><Btn className="min-h-14 flex-1" onClick={() => go(1)}>{L('Suivant', 'Next')}</Btn><IconBtn icon={auto ? Pause : Play} label={auto ? L('Avancer à la main', 'Move on by hand') : L('Avancer toute seule', 'Move on by itself')} on={auto || undefined} onClick={() => setAuto(!auto)} /></div>}>
-      <button ref={view} type="button" onClick={() => go(1)} className="scroll mx-auto flex w-full max-w-[34rem] flex-1 flex-col items-center text-center" aria-label={L('Suivant', 'Next')} tabIndex={-1}>
+      <div ref={view} onClick={() => go(1)} aria-live="polite" className="scroll mx-auto flex w-full max-w-[34rem] flex-1 flex-col items-center text-center">
         <span className="my-auto flex w-full flex-col items-center py-3">
         <Pose name={x.pose} size={help === 'moves' ? 260 : 188} className="shrink-0" />
         <span className={`mt-3 block font-bold leading-tight ${help === 'moves' ? 'text-[1.7rem]' : 'text-[1.25rem]'}`}>{doing(x, i)}</span>
         {x.takbir && first && <span className="mt-1 block text-[.9375rem] text-gold">{L('en disant « Allâhou akbar »', 'saying “Allahu akbar”')}</span>}
         {x.loud !== undefined && first && <span className="mt-1 block text-[.9375rem] text-mute">{x.loud ? L('Récite à voix haute', 'Recite aloud') : L('Récite à voix basse', 'Recite quietly')}</span>}
         {help === 'line' && <span key={at} className="rise mt-4 block w-full"><Ar className={`block !leading-[1.9] ${line.w.length < 5 ? 'text-[2.7rem]' : line.w.length < 8 ? 'text-[2.2rem]' : 'text-[1.85rem]'}`}>{lineAr(line)}</Ar><span className={`mt-4 block font-semibold leading-snug ${line.w.length < 8 ? 'text-[1.4rem]' : 'text-[1.2rem]'}`}>{joinTr(line.w, i)}</span><span className="mt-2 block text-[1.0625rem] leading-snug text-mute">{line[lang]}</span></span>}
-        {help === 'phrase' && <span key={at} className="rise mt-3 flex w-full flex-col gap-4">{x.say.map((id) => <span key={id} className="block"><Ar className="block text-[1.7rem] !leading-[1.95]">{PHRASES[id].lines.map(lineAr).join(PHRASES[id].quran ? ' ۝ ' : ' ')}</Ar><span className="mt-1 block leading-relaxed text-cream/90">{PHRASES[id].lines.map((l) => joinTr(l.w, i)).join('. ')}</span></span>)}</span>}
+        {help === 'phrase' && <span key={at} className="rise mt-3 flex w-full flex-col gap-4">{x.say.map((id) => <span key={id} className="block"><Ar className="block text-[1.7rem] !leading-[1.95]">{shown(id).map(lineAr).join(PHRASES[id].quran ? ' ۝ ' : ' ')}</Ar><span className="mt-1 block leading-relaxed text-cream/90">{shown(id).map((l) => joinTr(l.w, i)).join('. ')}</span></span>)}</span>}
         {help === 'moves' && <span className="mt-3 block text-[1.0625rem] text-mute">{x.say.map((id) => PHRASES[id].name[i]).join(', ')}</span>}
         {count > 1 && <span className="mt-4 block rounded-full bg-gold/15 px-4 py-1.5 font-semibold text-gold">{L(`${count} fois`, `${count} times`)}</span>}
         {part > 1 && help === 'line' && <span className="mt-4 flex gap-1.5" aria-hidden>{Array.from({ length: part }, (_, k) => <span key={k} className={`h-1.5 w-1.5 rounded-full ${k === b.l ? 'bg-gold' : k < b.l ? 'bg-gold/50' : 'bg-line'}`} />)}</span>}
         </span>
-      </button>
+      </div>
       {voice && <div className="flex justify-center pt-2"><Listen id={b.id} small /></div>}
     </Shell>
   );

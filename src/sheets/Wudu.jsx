@@ -32,12 +32,12 @@ export default function Wudu({ onClose, open, lesson }) {
     <Sheet tall title={L('Les ablutions', 'Wudu')} sub={L(`Étape ${at + 1} sur ${WUDU.length}`, `Step ${at + 1} of ${WUDU.length}`)} onClose={onClose}>
       <div className="flex min-h-full flex-col pb-2">
         <span className="flex gap-1.5" aria-hidden>{WUDU.map((w, k) => <span key={w.zone} className={`relative h-1.5 flex-1 overflow-hidden rounded-full ${k < at ? 'bg-[#7fd3ea]' : 'bg-line'}`}>{k === at && <span key={`${at}${auto}`} className="absolute inset-y-0 left-0 bg-[#7fd3ea]" style={auto ? { animation: `fill ${SECONDS}s linear both` } : { width: '35%' }} />}</span>)}</span>
-        <button type="button" onClick={() => go(1)} tabIndex={-1} aria-label={L('Suivant', 'Next')} className="flex flex-1 flex-col items-center justify-center py-4 text-center">
+        <div onClick={() => go(1)} aria-live="polite" className="flex flex-1 flex-col items-center justify-center py-4 text-center">
           <Wash zone={x.zone} size={230} /><span className="mt-4 block text-[2rem] font-bold leading-tight">{x.t[i]}</span>
           {x.n && <span className="mt-2 block rounded-full bg-[#7fd3ea]/15 px-4 py-1.5 text-[1.0625rem] font-semibold text-[#7fd3ea]">{x.n === 1 ? L('Une fois', 'Once') : L(`${x.n} fois`, `${x.n} times`)}</span>}
           <span className="mt-3 block max-w-[20rem] text-[1.125rem] leading-snug text-cream/90">{x.d[i]}</span>
           {x.must && <span className="mt-3 flex items-center gap-2 text-[.875rem] text-mute"><BookOpen size={15} aria-hidden />{L('Cité dans le Coran, 5:6', 'Named in the Quran, 5:6')}</span>}
-        </button>
+        </div>
         <div className="flex items-center justify-between gap-4 rounded-[1.4rem] bg-card/80 px-4 py-3"><span className="leading-snug"><span className="block font-medium">{L('Mains mouillées ?', 'Wet hands?')}</span><span className="block text-[.875rem] text-mute">{L('Les étapes avancent toutes seules', 'Steps move on by themselves')}</span></span><Toggle on={auto} label={L('Avancer toute seule', 'Move on by itself')} onChange={setAuto} /></div>
         <div className="mt-3 flex items-center gap-3"><IconBtn icon={ChevronLeft} label={L('Revenir', 'Back')} onClick={() => go(-1)} /><Btn className="min-h-14 flex-1" onClick={() => go(1)}>{L('Suivant', 'Next')}</Btn></div>
       </div>

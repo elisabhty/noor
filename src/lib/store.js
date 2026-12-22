@@ -23,7 +23,7 @@ const defaults = {
   liveActivity: false, favs: [], reading: null, kahf: null, widgetSeen: 0,
   journeyStart: '', journeyDone: [], premium: false,
   // Apprendre : où j'en suis avec la prière, mes étapes, mes mots, mes questions pour l'imam.
-  pray: '', path: [], words: { ...START }, wordAt: -1, school: '', shortSurah: 'ikhlas', seated: false, help: 'line', auto: false, pace: 'slow', voiceBy: '', imam: [],
+  pray: '', path: [], word: true, words: { ...START }, wordAt: -1, school: '', shortSurah: 'ikhlas', seated: false, help: 'line', auto: false, pace: 'slow', voiceBy: '', imam: [],
 };
 const parse = (s) => { try { return JSON.parse(s) || null; } catch { return null; } };
 const uid = () => Math.random().toString(36).slice(2, 8);
@@ -117,7 +117,7 @@ export { lightOf, inPause };
 
 // --- Apprendre
 export const wordLimit = (s = state) => (plus(s) ? Infinity : FREE.words);
-export const currentWord = (s, at) => { const h = hereOf(s); return h && s.pray !== 'off' ? wordNow(s, h, at, wordLimit(s)) : null; };
+export const currentWord = (s, at) => { const h = hereOf(s); return h && s.word && !paused(s) ? wordNow(s, h, at, wordLimit(s)) : null; };
 export const hearWord = (w, yes) => set((s) => ({ words: yes ? heard(s.words, w.id, w.p) : s.words, wordAt: w.p }));
 export const knowWord = (id, p) => set((s) => ({ words: already(s.words, id, p) }));
 export const forgetWord = (id) => set((s) => { const words = { ...s.words }; delete words[id]; return { words }; });
@@ -138,7 +138,7 @@ let planned = '';
 export async function syncNative() {
   const s = sharedState(), k = today(), h = hereOf(state);
   // Les prochains mots à écouter : le widget avance dans cette liste à chaque « entendu ».
-  const words = h && state.pray !== 'off' ? wordQueue(state, h, now(), state.lang, wordLimit(state)) : [];
+  const words = h && state.word ? wordQueue(state, h, now(), state.lang, wordLimit(state)) : [];
   await pushShared({ 'noor.v2': s, marks: recent(state.marks), done: state.done, dhikr: state.dhikr, words, wordHeard: [], wordLast: slotName(state.wordAt) });
   // Les rappels ne sont reprogrammés que si quelque chose les concerne a changé, et une fois par jour.
   const sign = JSON.stringify([k, phoneZone(), s.lang, s.here, s.places, s.madhab, s.adjust, s.every, s.reason, s.flags, s.remind, state.marks[k], state.done.kahf]);

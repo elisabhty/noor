@@ -17,13 +17,16 @@ struct NoorWordNow {
     let open: Bool
     /// Le mot précédent vient d'être entendu.
     let heard: Bool
+    /// Noor est en pause : on garde le mot, sans parler de la prochaine prière.
+    let rest: Bool
 
     init?(_ s: NoorSnapshot, words: [NoorWord], count: Int, last: String) {
         guard !words.isEmpty else { return nil }
         let slot = s.current.map(NoorWordNow.slot), done = slot != nil && slot == last
         word = words[min(count, words.count - 1)]
         prayer = done ? s.next : s.current ?? s.next
-        open = !done && s.current != nil
+        rest = s.paused
+        open = !done && s.current != nil && !s.paused
         heard = done
     }
     static func slot(_ p: NoorPrayer) -> String { "\(p.day.key):\(p.key.rawValue)" }

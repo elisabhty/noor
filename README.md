@@ -13,6 +13,13 @@ Version web de démonstration : https://elisabhty.github.io/noor/
   souhour, Al-Kahf, jours blancs, dix dernières nuits, jeûnes à rattraper… Ce que tu masques s'efface, ce que tu utilises remonte.
 - **Demande à Noor.** Une question en français ou en anglais : une heure, une ville, une date, ou un ressenti. Noor calcule, ou
   montre un passage du Coran ; elle n'écrit jamais de texte religieux. Une phrase qui dit un danger ouvre une ligne d'écoute.
+- **Apprendre à prier.** « Ma première prière » en sept étapes, ablutions au lavabo, prière guidée geste par geste (debout ou assis,
+  selon ton école, en voyage), qui avance toute seule. Un compteur de rak'at qui sent les prosternations avec le capteur de l'iPhone.
+- **Le mot de ta prière.** Un mot à écouter dans la prochaine prière, dans l'app et en widget. Il revient à la prière suivante, puis
+  de plus en plus tard. Noor calcule la part de tes cinq prières que tu comprends (`src/lib/salah.js`) : dix mots en font plus de la moitié.
+- **La voix des miens.** Un proche récite, et c'est sa voix qu'on entend en apprenant. Un fichier à envoyer, aucun serveur.
+- **J'ai un doute.** Treize réponses courtes, avec leur source et ce qui change selon les écoles. Pour un avis religieux, Noor renvoie à
+  un imam et garde la question.
 - **Des heures justes.** Méthode choisie selon le pays parmi 24, et « Caler sur ma mosquée » qui retrouve l'angle suivi.
 - **Tout reste sur le téléphone.** Aucun compte, aucun serveur.
 
@@ -59,6 +66,9 @@ et pose de vrais widgets sur des iPhone simulés (iOS 18 et iOS 26). Les images 
 ## Changer les données
 
 - `npm run data` : versets (`scripts/build-data.mjs`), carte (`scripts/build-map.mjs`).
+- `scripts/build-salah.mjs` (inclus dans `npm run data`) : la prière mot à mot, le lexique, les ablutions, les doutes et leurs sources.
+- **Une voix livrée avec l'app** : enregistre un récitant dans « La voix des miens », envoie le fichier, pose-le dans `public/voix.json` et
+  passe `BUILT_IN` à `true` dans `src/lib/voices.js`.
 - `python3 scripts/xcode-add.py Shared/Fichier.swift app widgets` : ajoute un fichier au projet Xcode sans l'ouvrir.
 - `npm run strings` : textes natifs en français et en anglais (`scripts/build-strings.mjs`) ; échoue si un texte n'est pas traduit.
 - `python3 scripts/build-cities.py DOSSIER` : villes et fuseaux, à partir des fichiers de GeoNames.
@@ -67,11 +77,14 @@ et pose de vrais widgets sur des iPhone simulés (iOS 18 et iOS 26). Les images 
 
 ## Paywall
 
-`src/lib/paywall.js` : `live` est à `false`, rien n'est encaissé ni réservé aux abonnés. Avant de l'activer, brancher RevenueCat
+`src/lib/paywall.js` : `live` est à `false`, rien n'est encaissé ni réservé aux abonnés. Prier ne se paie pas : heures, qibla, Coran,
+apprentissage et réponses restent gratuits. Noor+ ouvre les proches au-delà du premier, les mots au-delà du dixième et les autres parcours. Avant de l'activer, brancher RevenueCat
 et mettre les prix d'App Store Connect.
 
 ## Sources et droits
 
+- **La prière, les ablutions et les doutes doivent être relus par un imam avant l'App Store.** Les textes viennent des sources citées dans
+  l'app (recoupées avec sunnah.com), les réponses courtes et le lexique sont écrits pour Noor.
 - Texte arabe (Uthmani) : Noble Qur'an Encyclopedia (quranenc.com), via le paquet `quran-json`. Les tanwin « ouverts » y sont codés à
   l'ancienne ; `scripts/build-data.mjs` les convertit en codes Unicode officiels, sans rien changer d'autre.
 - Traductions : Muhammad Hamidullah (français), Saheeh International (anglais), via `quran-json`. **À régler avant l'App Store :** ce

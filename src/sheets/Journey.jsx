@@ -5,11 +5,12 @@ import { journey, unlockedDays, REASONS } from '../lib/journey.js';
 import Noor from '../components/Noor.jsx';
 import JourneyPath from '../components/JourneyPath.jsx';
 import { Passage } from '../components/Verse.jsx';
+import { plus } from '../lib/paywall.js';
 import { Btn, Card, Label, Option, Sheet, success, tick, useL } from '../components/ui.jsx';
 
 export const REASON_ICONS = { Moon, HandHeart, BookOpen, Repeat, CloudRain, Sparkles };
 
-export default function Journey({ onClose, goSurah }) {
+export default function Journey({ onClose, goSurah, open: show }) {
   const s = useStore(), { lang } = s, L = useL(), plan = journey(s.reason), k = today(s), open = unlockedDays(s.journeyStart, k), todo = plan.days.findIndex((_, i) => i < open && !s.journeyDone.includes(i));
   const [sel, setSel] = useState(todo === -1 ? open - 1 : todo), [choosing, setChoosing] = useState(false), finished = s.journeyDone.length >= 7, day = plan.days[sel], done = s.journeyDone.includes(sel);
   return (
@@ -22,7 +23,7 @@ export default function Journey({ onClose, goSurah }) {
           <Card><Label className="text-leaf">{L('Le geste du jour', 'Today’s step')}</Label><p className="mt-1 text-[1.0625rem] leading-snug">{day.action[lang]}</p>
             <Btn kind={done ? 'leaf' : 'gold'} className="mt-4 w-full" disabled={done} onClick={() => { set({ journeyDone: [...s.journeyDone, sel] }); didAct('verse'); success(); }}>{done ? L('Journée faite', 'Day done') : L('J’ai fait ma journée', 'I did my day')}</Btn></Card>
           <JourneyPath plan={plan} lang={lang} state={(i) => (s.journeyDone.includes(i) ? 'done' : i < open ? 'open' : 'locked')} current={sel} onPick={(i) => { tick(); setSel(i); }} />
-          <Btn kind="ghost" onClick={() => setChoosing(true)}>{L('Changer de parcours', 'Change journey')}</Btn>
+          <Btn kind="ghost" onClick={() => (plus(s) ? setChoosing(true) : show('plus'))}>{L('Changer de parcours', 'Change journey')}</Btn>
         </div>)}
     </Sheet>
   );

@@ -51,7 +51,7 @@ struct WordView: View {
 
     var body: some View {
         if let w = e.now {
-            let name = w.prayer.key.name(e.lang), title = fr ? "Le mot de \(name)" : "Your word for \(name)", n = w.word.n[w.prayer.key.rawValue] ?? 0
+            let name = w.prayer.key.name(e.lang), title = w.rest ? (fr ? "Un mot de la prière" : "A word of the prayer") : fr ? "Le mot de \(name)" : "Your word for \(name)", n = w.word.n[w.prayer.key.rawValue] ?? 0
             switch family {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 0) {
@@ -63,7 +63,7 @@ struct WordView: View {
             case .systemSmall:
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).noor(11.5, .semibold).foregroundStyle(NoorTheme.gold).widgetAccentable().lineLimit(1).minimumScaleFactor(0.7)
-                    Text(w.word.ar).font(NoorTheme.arabic(36)).foregroundStyle(NoorTheme.gold).widgetAccentable().lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity, alignment: .trailing).frame(height: 58)
+                    Text(w.word.ar).font(NoorTheme.arabic(w.open ? 42 : 50)).foregroundStyle(NoorTheme.gold).widgetAccentable().lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity, alignment: .trailing).frame(height: w.open ? 60 : 74)
                     Text(w.word.tr).noor(16, .bold).lineLimit(1).minimumScaleFactor(0.7)
                     Text(w.word.mean).noor(12.5).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(w.open ? 1 : 2).minimumScaleFactor(0.75)
                     Spacer(minLength: 0)
@@ -80,12 +80,12 @@ struct WordView: View {
                         if w.open {
                             HStack(spacing: 10) { button(w).frame(width: 108); Text(fr ? "\(n) fois" : "\(n) times").noor(12.5).foregroundStyle(NoorTheme.cream.opacity(0.88)) }
                         } else {
-                            Text(w.heard ? (fr ? "Entendu. Voici le suivant." : "Heard. Here is the next one.") : fr ? "Tu le dis \(n) fois." : "You say it \(n) times.").noor(12.5).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(w.rest ? w.word.mean : w.heard ? (fr ? "Entendu. Voici le suivant." : "Heard. Here is the next one.") : fr ? "Tu le dis \(n) fois." : "You say it \(n) times.").noor(12.5).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.8)
                         }
                     }
                     Spacer(minLength: 0)
                     VStack(spacing: 0) {
-                        Text(w.word.ar).font(NoorTheme.arabic(46)).foregroundStyle(NoorTheme.gold).widgetAccentable().lineLimit(1).minimumScaleFactor(0.45).frame(maxHeight: .infinity)
+                        Text(w.word.ar).font(NoorTheme.arabic(52)).foregroundStyle(NoorTheme.gold).widgetAccentable().lineLimit(1).minimumScaleFactor(0.45).frame(maxHeight: .infinity)
                         Text(fr ? "\(w.word.pct) % compris" : "\(w.word.pct)% understood").noor(11.5, .semibold).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(width: 118)

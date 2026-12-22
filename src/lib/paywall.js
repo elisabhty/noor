@@ -4,7 +4,7 @@
 export const PAYWALL = {
   live: false,
   trialDays: 7,
-  yearly: { fr: '24,99 €', en: '€24.99', month: { fr: '2,08 €', en: '€2.08' } },
+  yearly: { fr: '24,99 €', en: '€24.99' },
   lifetime: { fr: '59,99 €', en: '€59.99' },
 };
 // Les limites de la version gratuite : un proche dans un autre lieu, les dix premiers mots, un premier parcours.
