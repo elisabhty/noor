@@ -14,7 +14,7 @@ final class NoorPlanner: NSObject, UNUserNotificationCenterDelegate {
         let s = NoorStore.state, list = NoorReminder.list(s, marks: NoorStore.marks, done: NoorStore.done, alarmsEnd: NoorAlarms.end), wanted = list.contains { $0.id != "renew" }
         var status = await center.notificationSettings().authorizationStatus
         if status == .notDetermined && ask && wanted {
-            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+            _ = try? await center.requestAuthorization(options: [.alert, .sound])
             status = await center.notificationSettings().authorizationStatus
         }
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { !$0.hasPrefix("once-") }
@@ -39,14 +39,17 @@ final class NoorPlanner: NSObject, UNUserNotificationCenterDelegate {
 
     /// Un rappel unique, demandé depuis l'app : « Appeler Maman ».
     func once(at: Date, title: String, body: String, url: String) async -> Bool {
-        if await center.notificationSettings().authorizationStatus == .notDetermined { _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge]) }
+        if await center.notificationSettings().authorizationStatus == .notDetermined { _ = try? await center.requestAuthorization(options: [.alert, .sound]) }
         guard await center.notificationSettings().authorizationStatus == .authorized, at > Date() else { return false }
         return (try? await center.add(NoorPlanner.request(Item(id: "once-\(Int(at.timeIntervalSince1970))", at: at, title: title, body: body, url: url)))) != nil
     }
 
-    /// Prière cochée : le rappel « encore 30 min » n'a plus lieu d'être.
+    /// Prière cochée : le rappel « encore 30 min » n'a plus lieu d'être, et ceux déjà affichés s'en vont.
     func prayed(_ p: NoorPrayer, _ on: Bool) async {
-        if on { center.removePendingNotificationRequests(withIdentifiers: ["last-\(p.day.key)-\(p.key.rawValue)"]) } else { await plan(ask: false) }
+        let name = "\(p.day.key)-\(p.key.rawValue)"
+        guard on else { await plan(ask: false); return }
+        center.removePendingNotificationRequests(withIdentifiers: ["last-\(name)"])
+        center.removeDeliveredNotifications(withIdentifiers: ["at-\(name)", "before-\(name)", "last-\(name)"])
     }
 
     func refreshEverything() async {
