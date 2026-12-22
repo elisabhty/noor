@@ -1,5 +1,5 @@
 # Vérifie la partie iPhone de Noor avec Xcode 27. Aucune signature, aucun envoi à Apple.
-# galerie : dessine tous les widgets. essai : compile l'app, la lance sur un simulateur et y pose de vrais widgets.
+# galerie : dessine tous les widgets. app : compile l'app. essai : la lance sur un simulateur et y pose de vrais widgets.
 # Les images sont en pièces jointes de chaque exécution.
 name: iOS
 on:
@@ -19,23 +19,41 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: galerie, path: sortie }
-  essai:
-    concurrency: { group: "essai-${{ github.ref }}", cancel-in-progress: true }
+  app:
+    concurrency: { group: "app-${{ github.ref }}", cancel-in-progress: true }
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
-      - run: sudo systemsetup -settimezone Europe/Paris > /dev/null 2>&1; date
       - run: npm ci --no-audit --no-fund && npm run build && npx cap sync ios
       - run: ./scripts/ios-check.sh app
+      - run: tar -C build/Build/Products/Debug-iphonesimulator -czf app.tgz App.app
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: app.tgz, retention-days: 3 }
+  # Sur des iPhone plus anciens que celui de la compilation : l'app doit s'ouvrir aussi chez eux, et ces simulateurs tiennent en mémoire.
+  essai:
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ machine: macos-15, ios: 18 }, { machine: macos-26, ios: 26 }]
+    concurrency: { group: "essai-${{ matrix.ios }}-${{ github.ref }}", cancel-in-progress: true }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 75
+    env: { NOOR_IOS: "${{ matrix.ios }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: app }
+      - run: sudo systemsetup -settimezone Europe/Paris > /dev/null 2>&1; date; mkdir -p build/Build/Products/Debug-iphonesimulator && tar -C build/Build/Products/Debug-iphonesimulator -xzf app.tgz
       - run: ./scripts/ios-check.sh simulateur
       - run: ./scripts/ios-check.sh lancement
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: lancement, path: sortie }
+        with: { name: "lancement-${{ matrix.ios }}", path: sortie }
       - run: ./scripts/ios-check.sh essai
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: essai, path: sortie }
+        with: { name: "essai-${{ matrix.ios }}", path: sortie }

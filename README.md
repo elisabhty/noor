@@ -59,6 +59,7 @@ Les images sont dans les pièces jointes `galerie` et `essai`.
 ## Changer les données
 
 - `npm run data` : versets (`scripts/build-data.mjs`), carte (`scripts/build-map.mjs`).
+- `python3 scripts/xcode-add.py Shared/Fichier.swift app widgets` : ajoute un fichier au projet Xcode sans l'ouvrir.
 - `npm run strings` : textes natifs en français et en anglais (`scripts/build-strings.mjs`) ; échoue si un texte n'est pas traduit.
 - `python3 scripts/build-cities.py DOSSIER` : villes et fuseaux, à partir des fichiers de GeoNames.
 - `npm run assets` : images de la mascotte, à partir de `assets/mascot/`.
