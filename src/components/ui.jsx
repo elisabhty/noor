@@ -1,71 +1,106 @@
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { Check, ChevronRight, X } from 'lucide-react';
+import { useStore } from '../lib/store.js';
 
 export const tick = (style = ImpactStyle.Light) => Haptics.impact({ style }).catch(() => {});
+export const success = () => Haptics.notification({ type: NotificationType.Success }).catch(() => {});
 
-export const Card = ({ className = '', children, ...p }) => (
-  <div className={`rounded-3xl bg-card/80 border border-line/60 p-5 ${className}`} {...p}>{children}</div>
+// Textes dans les deux langues, côte à côte : L('Bonjour', 'Hello').
+export const useL = () => { const { lang } = useStore(); return (fr, en) => (lang === 'fr' ? fr : en); };
+
+export const Card = ({ as: As = 'div', className = '', children, ...p }) => (
+  <As className={`rounded-[1.6rem] bg-card/80 p-5 text-left ${As === 'button' ? 'press block w-full' : ''} ${className}`} {...p}>{children}</As>
 );
 
-export const Btn = ({ kind = 'gold', className = '', children, ...p }) => (
-  <button
-    className={`rounded-full px-5 py-3 text-[15px] font-semibold active:scale-[.97] transition-transform ${
-      kind === 'gold' ? 'bg-gold text-night' : kind === 'ghost' ? 'text-mute' : 'bg-line/70 text-cream'} ${className}`}
-    {...p}
-  >{children}</button>
+const KIND = { gold: 'bg-gold text-night', soft: 'bg-line/70 text-cream', leaf: 'bg-leaf text-night', ghost: 'text-mute', line: 'border border-line text-cream' };
+export const Btn = ({ kind = 'gold', small, className = '', children, onClick, ...p }) => (
+  <button type="button" onClick={(e) => { tick(); onClick?.(e); }}
+    className={`press inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold disabled:opacity-40 ${small ? 'px-4 text-[.9rem]' : 'px-5 py-3 text-[1rem]'} ${KIND[kind]} ${className}`} {...p}>{children}</button>
+);
+export const IconBtn = ({ label, icon: I, on, size = 20, className = '', onClick, ...p }) => (
+  <button type="button" aria-label={label} onClick={(e) => { tick(); onClick?.(e); }}
+    className={`press flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${on ? 'bg-gold text-night' : 'bg-line/50 text-cream'} ${className}`} {...p}><I size={size} strokeWidth={2} fill={on === true ? 'currentColor' : 'none'} aria-hidden /></button>
 );
 
-export const Seg = ({ value, onChange, options }) => (
-  <div className="flex rounded-full bg-night/60 p-1 border border-line/60">
-    {options.map(([v, label]) => (
-      <button key={v} onClick={() => { tick(); onChange(v); }}
-        className={`flex-1 rounded-full py-2 text-sm font-semibold ${value === v ? 'bg-gold text-night' : 'text-mute'}`}>{label}</button>
+export const Seg = ({ value, onChange, options, label }) => (
+  <div role="radiogroup" aria-label={label} className="flex rounded-full bg-night/60 p-1">
+    {options.map(([v, text]) => (
+      <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => { tick(); onChange(v); }}
+        className={`min-h-9 flex-1 rounded-full px-2 text-[.875rem] font-semibold transition-colors ${value === v ? 'bg-gold text-night' : 'text-mute'}`}>{text}</button>
     ))}
   </div>
 );
-
-export const Toggle = ({ on, onChange }) => (
-  <button onClick={() => { tick(); onChange(!on); }} role="switch" aria-checked={on}
-    className={`h-8 w-14 shrink-0 rounded-full p-1 transition-colors ${on ? 'bg-leaf' : 'bg-line'}`}>
-    <span className={`block h-6 w-6 rounded-full bg-cream transition-transform ${on ? 'translate-x-6' : ''}`} />
+export const Toggle = ({ on, onChange, label }) => (
+  <button type="button" onClick={() => { tick(); onChange(!on); }} role="switch" aria-checked={!!on} aria-label={label}
+    className={`h-8 w-[3.25rem] shrink-0 rounded-full p-1 transition-colors ${on ? 'bg-leaf' : 'bg-line'}`}>
+    <span className={`block h-6 w-6 rounded-full bg-cream transition-transform ${on ? 'translate-x-[1.25rem]' : ''}`} />
   </button>
 );
 
-const paths = {
-  today: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4M12 8a4 4 0 100 8 4 4 0 000-8z',
-  quran: 'M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5v13c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0zM12 5.5v13',
-  prayers: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
-  dhikr: 'M12 4a2.2 2.2 0 110 4.4A2.2 2.2 0 0112 4zM6 9.5a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4zM18 9.5a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4zM8.5 16a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4zM15.5 16a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4z',
-  widgets: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-  gear: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19 12l2-1.5-2-3.5-2.4.8-1.6-1L14.5 4h-5L9 6.8l-1.6 1L5 7 3 10.500 5 12l-2 1.5L5 17l2.4-.8 1.6 1 .5 2.8h5l.5-2.8 1.6-1 2.400.8 2-3.5z',
-  back: 'M15 5l-7 7 7 7',
-  close: 'M6 6l12 12M18 6L6 18',
-  pin: 'M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.800 7 11 7 11zM12 7.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',
-};
-export const Icon = ({ name, size = 24, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d={paths[name]} />
-  </svg>
+// Listes groupées, comme dans Réglages.
+export const Group = ({ title, foot, children }) => (
+  <section>
+    {title && <h3 className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{title}</h3>}
+    <div className="divide-y divide-line/40 overflow-hidden rounded-[1.4rem] bg-card/80">{children}</div>
+    {foot && <p className="mt-2 px-1 text-[.8125rem] leading-snug text-mute">{foot}</p>}
+  </section>
 );
-
-const optIcons = {
-  moon: 'M20 14.500A8 8 0 019.500 4a8 8 0 1010.500 10.500z',
-  flame: 'M12 3c1 3 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-2 0-6 1-9z',
-  book: paths.quran, clock: paths.prayers,
-  shield: 'M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z',
-  star: 'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',
+export const Row = ({ icon: I, title, sub, value, onClick, right, danger, tint = 'text-gold' }) => {
+  const body = (<>
+    {I && <I size={20} className={`shrink-0 ${danger ? 'text-ember' : tint}`} aria-hidden />}
+    <span className="min-w-0 flex-1"><span className={`block font-medium ${danger ? 'text-ember' : ''}`}>{title}</span>{sub && <span className="block text-[.875rem] leading-snug text-mute">{sub}</span>}</span>
+    {value !== undefined && <span className="shrink-0 text-mute">{value}</span>}
+    {right}{onClick && !right && <ChevronRight size={18} className="shrink-0 text-mute" aria-hidden />}
+  </>);
+  const cls = 'flex min-h-[3.4rem] w-full items-center gap-3 px-4 py-3 text-left';
+  return onClick ? <button type="button" onClick={() => { tick(); onClick(); }} className={`${cls} active:bg-line/40`}>{body}</button> : <div className={cls}>{body}</div>;
 };
-export const OptIcon = ({ name }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={optIcons[name]} /></svg>
+export const Pick = ({ on, title, sub, onClick, icon: I }) => (
+  <button type="button" role="radio" aria-checked={on} onClick={() => { tick(); onClick(); }} className="flex min-h-[3.4rem] w-full items-center gap-3 px-4 py-3 text-left active:bg-line/40">
+    {I && <I size={20} className={on ? 'text-gold' : 'text-mute'} aria-hidden />}
+    <span className="flex-1"><span className={`block font-medium ${on ? 'text-gold' : ''}`}>{title}</span>{sub && <span className="block text-[.875rem] leading-snug text-mute">{sub}</span>}</span>
+    {on && <Check size={20} className="text-gold" aria-hidden />}
+  </button>
 );
 
 // Ligne de choix des questionnaires (simple ou multiple).
-export const Option = ({ on, icon, children, onClick }) => (
-  <button onClick={() => { tick(); onClick(); }}
-    className={`flex w-full items-center gap-3 rounded-3xl border px-5 py-4 text-left text-[16px] font-medium transition-colors ${on ? 'border-gold bg-gold/15' : 'border-line/60 bg-card/70'}`}>
-    {icon && <span className={on ? 'text-gold' : 'text-mute'}><OptIcon name={icon} /></span>}
+export const Option = ({ on, icon: I, children, onClick }) => (
+  <button type="button" aria-pressed={on} onClick={() => { tick(); onClick(); }}
+    className={`press flex w-full items-center gap-3 rounded-[1.6rem] border px-5 py-4 text-left text-[1rem] font-medium ${on ? 'border-gold bg-gold/15' : 'border-line/60 bg-card/70'}`}>
+    {I && <I size={22} className={on ? 'text-gold' : 'text-mute'} aria-hidden />}
     <span className="flex-1">{children}</span>
-    <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${on ? 'border-gold bg-gold text-night' : 'border-line'}`}>
-      {on && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>}
-    </span>
+    <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${on ? 'border-gold bg-gold text-night' : 'border-line'}`}>{on && <Check size={14} strokeWidth={3.5} aria-hidden />}</span>
   </button>
 );
+
+// Feuille qui monte du bas : une tâche, une sortie. On ferme par la croix, en tirant vers le bas, ou à côté.
+export function Sheet({ title, sub, onClose, children, tall, plain, header }) {
+  const L = useL(), head = useRef(null), before = useRef(document.activeElement), [dy, setDy] = useState(0), start = useRef(null);
+  useEffect(() => {
+    const el = before.current; head.current?.focus({ preventScroll: true });
+    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key);
+    return () => { removeEventListener('keydown', key); el?.focus?.({ preventScroll: true }); };
+  }, []); // eslint-disable-line
+  const down = (e) => { if (e.target.closest('button,a,input')) return; start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => { if (start.current !== null) setDy(Math.max(0, e.clientY - start.current)); };
+  const end = () => { if (start.current === null) return; start.current = null; if (dy > 90) onClose(); else setDy(0); };
+  return createPortal(
+    <div className="fixed inset-0 z-30 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="fade absolute inset-0 bg-black/55" onClick={onClose} aria-hidden />
+      <div className={`sheet relative flex w-full max-w-[34rem] flex-col overflow-hidden rounded-t-[2rem] bg-deep shadow-2xl ${tall ? 'h-[94%]' : 'max-h-[92%]'}`} style={dy ? { transform: `translateY(${dy}px)`, animation: 'none' } : undefined}>
+        <div onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} className={`relative shrink-0 touch-none ${header ? '' : 'px-5 pt-2'}`}>
+          {header || <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line" />}
+          {!header && <div className="flex items-start justify-between gap-3 pb-3">
+            <div className="min-w-0 pt-1"><h2 ref={head} tabIndex={-1} className="text-[1.45rem] font-bold leading-tight">{title}</h2>{sub && <p className="mt-0.5 text-[.9375rem] leading-snug text-mute">{sub}</p>}</div>
+            <IconBtn icon={X} label={L('Fermer', 'Close')} onClick={onClose} />
+          </div>}
+          {header && <h2 ref={head} tabIndex={-1} className="sr-only">{title}</h2>}
+        </div>
+        <div className={`scroll safe-bottom flex-1 ${plain ? '' : 'px-5'}`}>{children}</div>
+      </div>
+    </div>, document.body);
+}
+export const Label = ({ children, className = 'text-gold' }) => <p className={`text-[.8125rem] font-semibold ${className}`}>{children}</p>;

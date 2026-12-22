@@ -42,3 +42,18 @@ export function skyAt(alt) {
   return ca.map((c, j) => { const x = rgb(c), y = rgb(cb[j]); return hex(x.map((v, n) => v + (y[n] - v) * k)); });
 }
 export const skyCss = (alt) => { const [a, b, c] = skyAt(alt); return `linear-gradient(180deg, ${a} 0%, ${b} 58%, ${c} 100%)`; };
+
+// La lune (formules simplifiées, précision de l'ordre du degré) : sa phase, et si elle est levée.
+export function moonAt(date, lat, lng) {
+  const d = +date / 86400000 + 2440587.5 - 2451545, e = 23.4397 * R;
+  const L = (218.316 + 13.176396 * d) * R, M = (134.963 + 13.064993 * d) * R, F = (93.272 + 13.22935 * d) * R;
+  const l = L + 6.289 * R * Math.sin(M), b = 5.128 * R * Math.sin(F), dt = 385001 - 20905 * Math.cos(M);
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  const th = (280.16 + 360.9856235 * d) * R + lng * R, H = th - ra, p = lat * R;
+  const alt = Math.asin(Math.sin(p) * Math.sin(dec) + Math.cos(p) * Math.cos(dec) * Math.cos(H)) / R;
+  const s = subsolar(date), sdec = s.lat * R, sra = th - (lng - s.lng) * R;
+  const phi = Math.acos(Math.sin(sdec) * Math.sin(dec) + Math.cos(sdec) * Math.cos(dec) * Math.cos(sra - ra)), sd = 149598000;
+  const inc = Math.atan2(sd * Math.sin(phi), dt - sd * Math.cos(phi));
+  const angle = Math.atan2(Math.cos(sdec) * Math.sin(sra - ra), Math.sin(sdec) * Math.cos(dec) - Math.cos(sdec) * Math.sin(dec) * Math.cos(sra - ra));
+  return { alt, lit: (1 + Math.cos(inc)) / 2, waxing: angle < 0 };
+}

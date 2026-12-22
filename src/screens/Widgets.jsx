@@ -1,137 +1,50 @@
 import { useState } from 'react';
-import { useStore, set, refreshActivity } from '../lib/store.js';
+import { AlarmClock, Mic, SlidersHorizontal } from 'lucide-react';
+import { useStore, set, hereOf, nameOf, others, refreshIsland } from '../lib/store.js';
 import { isNative } from '../lib/native.js';
-import { t, fmtTime, fmtLeft } from '../lib/i18n.js';
-import { currentVerse } from '../lib/verses.js';
-import { nextPrayer, dayTimes, PRAYER_KEYS } from '../lib/prayer.js';
-import { hijri, hijriMonth } from '../lib/hijri.js';
-import { DHIKR } from '../lib/dhikr.js';
 import useNow from '../lib/useNow.js';
-import Noor from '../components/Noor.jsx';
-import { Card, Toggle } from '../components/ui.jsx';
+import { CalendarSmall, DhikrSmall, IslandPreview, LockPreview, PlacesMedium, PrayersMedium, SmartMedium, SmartSmall, VerseMedium, WorldMedium, usePreview } from '../components/Previews.jsx';
+import { Btn, Card, Toggle, useL } from '../components/ui.jsx';
 
-// Aperçus fidèles aux widgets natifs (ios/App/NoorWidgets).
-const Tile = ({ wide, children, className = '' }) => (
-  <div className={`relative overflow-hidden rounded-[26px] p-4 shadow-lg shadow-black/30 ${wide ? 'col-span-2 h-[158px]' : 'h-[158px]'} ${className}`}
-    style={{ background: 'linear-gradient(160deg,#17403c,#0d2624)' }}>{children}</div>
-);
-const Label = ({ children }) => <p className="mb-2 mt-5 text-sm font-semibold text-mute">{children}</p>;
+// Le widget proposé en premier suit ce que tu as dit vouloir, et tes lieux.
+function order(s) {
+  const w = s.wants, first = others(s).length ? 'places' : w.includes('want2') ? 'prayers' : w.includes('want1') ? 'verse' : w.includes('want4') ? 'dhikr' : 'noor';
+  return [...new Set(['noor', first, 'places', 'prayers', 'world', 'verse', 'small'])].filter((x) => x !== 'dhikr');
+}
 
-export default function Widgets({ goTab }) {
-  const s = useStore();
-  const { lang } = s;
-  const now = useNow();
-  const [msg, setMsg] = useState('');
-  const v = currentVerse(s.verseEvery, now);
-  const place = s.place || { name: 'Paris', lat: 48.8566, lng: 2.3522 };
-  const next = nextPrayer(place, s.method, s.madhab, now);
-  const times = dayTimes(place, s.method, s.madhab, now);
-  const h = hijri(now, s.hijriAdjust);
-  const d = DHIKR[s.dhikrIdx] || DHIKR[0];
-  const night = now.getHours() >= 22 || now.getHours() < 5;
-
-  async function toggleIsland(on) {
+export default function Widgets({ open }) {
+  const s = useStore(), { lang } = s, L = useL(), now = useNow(30000), x = usePreview(now), [msg, setMsg] = useState(''), away = others(s)[0];
+  async function island(on) {
     setMsg('');
-    if (on && !isNative) return setMsg(t(lang, 'islandWeb'));
-    if (on && !s.place) return setMsg(t(lang, 'islandNeedPlace'));
-    set({ liveActivity: on });
-    const r = await refreshActivity();
-    if (on && !r?.ok) { set({ liveActivity: false }); setMsg(t(lang, 'islandOff')); }
+    if (on && !isNative) return setMsg(L('La Dynamic Island s’active depuis l’app iPhone.', 'Turn the Dynamic Island on from the iPhone app.'));
+    if (on && !hereOf(s)) return open('add');
+    set({ liveActivity: on }); const r = await refreshIsland();
+    if (on && !r?.ok) { set({ liveActivity: false }); setMsg(L('Les activités en direct sont coupées pour Noor. Active-les dans Réglages, Noor.', 'Live Activities are off for Noor. Turn them on in Settings, Noor.')); }
   }
-
+  const all = {
+    noor: [L('Noor', 'Noor'), L('Le bon geste au bon moment : prière, dhikr, sourate du vendredi, iftar. Le ciel suit celui d’au-dessus de toi.', 'The right step at the right time: prayer, dhikr, Friday’s surah, iftar. The sky matches the one above you.'), <><SmartSmall x={x} /><CalendarSmall x={x} /><SmartMedium x={x} /></>],
+    places: [L('Tes lieux', 'Your places'), L('L’heure et la prochaine prière de chacun, d’un coup d’œil.', 'Everyone’s time and next prayer at a glance.'), <PlacesMedium x={x} />],
+    prayers: [L('Les cinq prières', 'The five prayers'), L('Coche sans ouvrir l’app. Chaque widget peut suivre un lieu différent.', 'Tick without opening the app. Each widget can follow a different place.'), <PrayersMedium x={x} />],
+    world: [L('Le monde', 'The world'), L('Le jour, la nuit, et les tiens sur la carte.', 'Day, night, and your people on the map.'), <WorldMedium x={x} />],
+    verse: [L('Verset', 'Verse'), L('Il change selon le moment, ou suit le thème que tu choisis.', 'It changes with the moment, or follows a theme you pick.'), <VerseMedium x={x} />],
+    small: [L('Dhikr et écran verrouillé', 'Dhikr and Lock Screen'), L('Compte sur l’écran d’accueil. Garde la prochaine prière sous l’heure.', 'Count from the Home Screen. Keep the next prayer under the clock.'), <><DhikrSmall x={x} /><div className="flex flex-col justify-center rounded-[24px] bg-card/80 p-4 text-[.875rem] leading-snug text-mute">{L('Trois formats pour l’écran verrouillé, plus un mode plein écran avec iOS 27.', 'Three Lock Screen formats, plus a full-page one with iOS 27.')}</div><LockPreview x={x} /></>],
+  };
   return (
-    <div>
-      <h1 className="pt-2 text-[26px] font-bold">{t(lang, 'wTitle')}</h1>
-      <p className="text-sm text-mute">{t(lang, 'wSub')}</p>
+    <div className="safe-top">
+      <h1 className="pt-3 text-[1.9rem] font-bold leading-tight">Widgets</h1>
+      <p className="mt-1 leading-snug text-mute">{L('En voyage, ils passent à l’heure du lieu où tu arrives.', 'When you travel, they switch to the time where you land.')}</p>
+      {order(s).map((k) => { const [t, d, el] = all[k]; return <section key={k} className="mt-7"><h2 className="text-[1.25rem] font-bold">{t}</h2><p className="mb-3 mt-0.5 leading-snug text-mute">{d}</p><div className="grid grid-cols-2 gap-3">{el}</div></section>; })}
 
-      <Card className="mt-4">
-        <div className="flex items-center justify-between gap-4">
-          <div><p className="font-bold">{t(lang, 'island')}</p><p className="mt-1 text-sm text-mute">{t(lang, 'islandSub')}</p></div>
-          <Toggle on={s.liveActivity} onChange={toggleIsland} />
-        </div>
-        <div className="mx-auto mt-4 flex h-11 w-full max-w-[320px] items-center justify-between rounded-full bg-black px-3">
-          <span className="flex items-center gap-2 text-sm font-semibold text-gold"><Noor size={22} still />{next ? t(lang, next.key) : 'Maghrib'}</span>
-          <span className="text-sm font-bold tabular-nums text-gold">{next ? fmtLeft(next.at - now) : '12 min'}</span>
-        </div>
-        {msg && <p className="mt-3 text-sm text-ember">{msg}</p>}
-      </Card>
+      <section className="mt-8"><div className="mb-3 flex items-center justify-between gap-4"><div><h2 className="text-[1.25rem] font-bold">Dynamic Island</h2><p className="mt-0.5 leading-snug text-mute">{L('Le compte à rebours reste en haut de l’écran et sur l’écran verrouillé.', 'The countdown stays at the top of the screen and on the Lock Screen.')}</p></div><Toggle on={s.liveActivity} label="Dynamic Island" onChange={island} /></div>
+        <IslandPreview x={x} />{msg && <p role="status" className="mt-3 leading-snug text-ember">{msg}</p>}</section>
 
-      <Label>{t(lang, 'wVerse')}</Label>
-      <div className="grid grid-cols-2 gap-3">
-        <Tile wide>
-          <div className="flex h-full flex-col justify-between">
-            <p className="ar line-clamp-2 text-[19px]" style={{ lineHeight: 1.8 }}>{v.ar}</p>
-            <p className="line-clamp-2 text-[13px] leading-snug text-cream/85">{v[lang]}</p>
-            <div className="flex items-center justify-between"><span className="text-[11px] font-semibold text-gold">{v.name} {v.s}:{v.a}</span><Noor size={20} mood={night ? 'sleepy' : 'happy'} still /></div>
-          </div>
-        </Tile>
-      </div>
-
-      <Label>{t(lang, 'wPrayer')} · {t(lang, 'wHijri')}</Label>
-      <div className="grid grid-cols-2 gap-3">
-        <Tile>
-          <div className="flex h-full flex-col justify-between">
-            <div className="flex items-start justify-between"><p className="text-[11px] font-bold uppercase tracking-wider text-leaf">{t(lang, 'nextPrayer')}</p><Noor size={24} mood="calm" still /></div>
-            <div>
-              <p className="text-2xl font-bold">{next ? t(lang, next.key) : '—'}</p>
-              <p className="text-xl font-bold tabular-nums text-gold">{next ? fmtTime(next.at, lang) : ''}</p>
-              <p className="text-[12px] text-mute">{next ? `${t(lang, 'in')} ${fmtLeft(next.at - now)}` : ''}</p>
-            </div>
-          </div>
-        </Tile>
-        <Tile>
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <p className="text-5xl font-bold text-gold">{h.day}</p>
-            <p className="mt-1 font-semibold">{hijriMonth(h.month, lang)}</p>
-            <p className="text-sm text-mute">{h.year}</p>
-          </div>
-        </Tile>
-      </div>
-
-      <Label>{t(lang, 'wPrayers')}</Label>
-      <div className="grid grid-cols-2 gap-3">
-        <Tile wide>
-          <div className="flex h-full flex-col justify-between">
-            <div className="flex items-center justify-between"><p className="text-sm font-bold">{place.name}</p><Noor size={22} mood="calm" still /></div>
-            <div className="flex justify-between">
-              {PRAYER_KEYS.filter((k) => k !== 'sunrise').map((k) => {
-                const i = PRAYER_KEYS.indexOf(k); const on = next?.key === k;
-                return (
-                  <div key={k} className={`flex flex-col items-center rounded-2xl px-2 py-2 ${on ? 'bg-gold text-night' : ''}`}>
-                    <span className={`text-[11px] font-semibold ${on ? '' : 'text-mute'}`}>{t(lang, k)}</span>
-                    <span className="mt-1 text-[14px] font-bold tabular-nums">{fmtTime(times[i], lang).replace(/\s?[AP]M/, '')}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Tile>
-      </div>
-
-      <Label>{t(lang, 'wDhikr')}</Label>
-      <div className="grid grid-cols-2 gap-3">
-        <Tile>
-          <button className="flex h-full w-full flex-col items-center justify-between" onClick={() => goTab('dhikr')}>
-            <p className="ar text-lg" style={{ lineHeight: 1.5 }}>{d.ar}</p>
-            <p className="text-4xl font-bold tabular-nums">{s.dhikrCount}<span className="text-base text-mute"> / {d.target}</span></p>
-            <span className="rounded-full bg-gold px-5 py-1 text-sm font-bold text-night">+1</span>
-          </button>
-        </Tile>
-        <div className="flex h-[158px] flex-col justify-center gap-2 rounded-[26px] border border-line/60 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-mute">{t(lang, 'wLock')}</p>
-          <p className="text-sm font-semibold">☾ {next ? `${t(lang, next.key)} ${fmtTime(next.at, lang)}` : ''}</p>
-          <p className="line-clamp-3 text-[12px] leading-snug text-cream/80">{v[lang]}</p>
-        </div>
-      </div>
-
-      <Card className="mt-6">
-        <p className="font-bold">{t(lang, 'how')}</p>
-        <ol className="mt-2 flex flex-col gap-2 text-sm text-cream/85">
-          {['how1', 'how2', 'how3'].map((k, i) => (
-            <li key={k} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-night">{i + 1}</span>{t(lang, k)}</li>
-          ))}
-        </ol>
-      </Card>
+      <section className="mt-8"><h2 className="mb-3 text-[1.25rem] font-bold">{L('Ajouter un widget', 'Add a widget')}</h2>
+        <Card><ol className="flex flex-col gap-3">{[L('Appuie longuement sur l’écran d’accueil.', 'Touch and hold the Home Screen.'), L('Touche Modifier, puis Ajouter un widget.', 'Tap Edit, then Add Widget.'), L('Cherche Noor et choisis une taille.', 'Search Noor and pick a size.')].map((t, i) => <li key={t} className="flex gap-3 leading-snug"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-[.8125rem] font-bold text-night">{i + 1}</span>{t}</li>)}</ol>
+          <p className="mt-4 flex gap-3 border-t border-line/40 pt-4 leading-snug text-mute"><SlidersHorizontal size={20} className="shrink-0 text-gold" aria-hidden />{L('Un appui long sur le widget, puis Modifier le widget : tu choisis le lieu ou le thème.', 'Touch and hold the widget, then Edit Widget: pick its place or theme.')}</p></Card></section>
+      <section className="mt-8 pb-4"><h2 className="mb-3 text-[1.25rem] font-bold">{L('Sans les mains', 'Hands-free')}</h2>
+        <Card className="flex flex-col gap-3">{[L('« Dis Siri, prochaine prière dans Noor »', '“Hey Siri, next prayer in Noor”'), L('« Dis Siri, j’ai prié dans Noor »', '“Hey Siri, I prayed in Noor”'), away ? L(`« Dis Siri, quand appeler ${nameOf(away, 'fr')} avec Noor »`, `“Hey Siri, when to call ${nameOf(away, 'en')} with Noor”`) : L('« Dis Siri, un verset de Noor »', '“Hey Siri, a verse from Noor”')].map((t) => <p key={t} className="flex gap-3 leading-snug"><Mic size={20} className="shrink-0 text-gold" aria-hidden />{t}</p>)}
+          <p className="border-t border-line/40 pt-3 leading-snug text-mute">{L('Les mêmes gestes vont sur le bouton Action et dans le Centre de contrôle.', 'The same actions work on the Action button and in Control Center.')}</p></Card>
+        <Btn kind="soft" className="mt-4 w-full" onClick={() => open('reminders')}><AlarmClock size={18} aria-hidden />{L('Rappels et réveil', 'Reminders and alarm')}</Btn></section>
     </div>
   );
 }

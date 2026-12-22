@@ -1,57 +1,74 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { useStore, onOpen } from './lib/store.js';
-import { t } from './lib/i18n.js';
-import { Icon, tick } from './components/ui.jsx';
+import { BookOpen, House, LayoutGrid } from 'lucide-react';
+import { useStore, get, onOpen, pullWidgets, setDhikr, today } from './lib/store.js';
+import { onWidgetChange } from './lib/native.js';
+import { parseLink } from './lib/links.js';
+import { Beads, Mosque } from './components/icons.jsx';
+import { tick, useL } from './components/ui.jsx';
 import Onboarding from './screens/Onboarding.jsx';
 import Today from './screens/Today.jsx';
 import Quran from './screens/Quran.jsx';
 import Prayers from './screens/Prayers.jsx';
 import Dhikr from './screens/Dhikr.jsx';
 import Widgets from './screens/Widgets.jsx';
-import Settings from './screens/Settings.jsx';
+import Ask from './sheets/Ask.jsx';
+import Calendar from './sheets/Calendar.jsx';
+import Calibrate from './sheets/Calibrate.jsx';
+import Flight from './sheets/Flight.jsx';
+import Journey from './sheets/Journey.jsx';
+import Light from './sheets/Light.jsx';
+import Place, { AddPlace } from './sheets/Place.jsx';
+import Qibla from './sheets/Qibla.jsx';
+import Read from './sheets/Read.jsx';
+import Reminders from './sheets/Reminders.jsx';
+import Settings from './sheets/Settings.jsx';
+import World from './sheets/World.jsx';
 
-const TABS = ['today', 'quran', 'prayers', 'dhikr', 'widgets'];
+const SHEETS = { ask: Ask, calendar: Calendar, calibrate: Calibrate, flight: Flight, journey: Journey, light: Light, place: Place, add: AddPlace, qibla: Qibla, read: Read, reminders: Reminders, settings: Settings, world: World };
+const TABS = [['today', House, 'Accueil', 'Home'], ['quran', BookOpen, 'Coran', 'Quran'], ['prayers', Mosque, 'Prières', 'Prayers'], ['dhikr', Beads, 'Dhikr', 'Dhikr'], ['widgets', LayoutGrid, 'Widgets', 'Widgets']];
+let count = 0;
 
 export default function App() {
-  const s = useStore();
-  const [tab, setTab] = useState('today');
-  const [settings, setSettings] = useState(false);
-  const [openSurah, setOpenSurah] = useState(null); // { id, verse }
+  const s = useStore(), L = useL(), [tab, setTab] = useState('today'), [surah, setSurah] = useState(null), [sheets, setSheets] = useState([]), main = useRef(null), pos = useRef({});
+  const open = useCallback((name, props = {}) => setSheets((l) => [...l, { name, props, k: ++count }]), []), close = (k) => setSheets((l) => l.filter((x) => x.k !== k));
+  const goTab = useCallback((t) => { setSheets([]); setTab((old) => { pos.current[old] = main.current?.scrollTop || 0; return t; }); }, []);
+  const goSurah = useCallback((id, verse) => { setSurah({ id, verse }); goTab('quran'); }, [goTab]);
 
   useEffect(() => {
-    onOpen();
-    const sub = CapApp.addListener('appStateChange', ({ isActive }) => { if (isActive) onOpen(); });
-    // Lien ouvert depuis un widget : noor://prayers, noor://dhikr…
-    const url = CapApp.addListener('appUrlOpen', ({ url }) => {
-      const target = url.replace('noor://', '').split(/[/?]/)[0];
-      if (TABS.includes(target)) setTab(target);
-    });
-    return () => { sub.then((h) => h.remove()); url.then((h) => h.remove()); };
-  }, []);
+    const go = (url) => {
+      const x = parseLink(url); if (!x || !get().onboarded) return;
+      setSheets([]); if (x.surah) setSurah(x.surah);
+      if (x.seq) setDhikr({ seq: true, idx: 0, count: 0, finished: false }); if (x.salawat) setDhikr({ seq: false, idx: 5, count: 0, finished: false });
+      if (x.tab) setTab(x.tab); if (x.sheet) open(x.sheet, x.props);
+    };
+    onOpen(); onWidgetChange(() => pullWidgets());
+    if (location.hash) go(location.hash);
+    const a = CapApp.addListener('appStateChange', ({ isActive }) => { if (isActive) onOpen(); }), b = CapApp.addListener('appUrlOpen', ({ url }) => go(url));
+    return () => { a.then((h) => h.remove()); b.then((h) => h.remove()); };
+  }, [open]);
   useEffect(() => { document.documentElement.lang = s.lang; }, [s.lang]);
+  useEffect(() => { main.current?.scrollTo(0, pos.current[tab] || 0); }, [tab]);
 
   if (!s.onboarded) return <Onboarding />;
-
-  const goSurah = (id, verse) => { setOpenSurah({ id, verse }); setTab('quran'); };
+  const full = tab === 'today' || tab === 'prayers'; // ces écrans dessinent leur ciel jusqu'en haut
   return (
-    <div className="sky flex h-full flex-col">
-      <main className="scroll safe-top flex-1 px-5 pb-6">
-        {tab === 'today' && <Today onSettings={() => setSettings(true)} goSurah={goSurah} goTab={setTab} />}
-        {tab === 'quran' && <Quran open={openSurah} setOpen={setOpenSurah} />}
-        {tab === 'prayers' && <Prayers />}
+    <div className="night-bg flex h-full flex-col">
+      <main ref={main} className="scroll relative flex-1 overflow-x-hidden px-5 pb-6" inert={sheets.length > 0 || undefined}>
+        {!full && <div className="pointer-events-none sticky top-0 z-10 -mx-5 h-0" aria-hidden><div className="h-[max(env(safe-area-inset-top),0px)] bg-night/85" /></div>}
+        {tab === 'today' && <Today key={today(s)} open={open} goTab={goTab} goSurah={goSurah} />}
+        {tab === 'quran' && <Quran open={surah} setOpen={setSurah} />}
+        {tab === 'prayers' && <Prayers open={open} />}
         {tab === 'dhikr' && <Dhikr />}
-        {tab === 'widgets' && <Widgets goTab={setTab} />}
+        {tab === 'widgets' && <Widgets open={open} />}
       </main>
-      <nav className="safe-bottom flex border-t border-line/60 bg-night/90 px-2 pt-2 backdrop-blur">
-        {TABS.map((k) => (
-          <button key={k} onClick={() => { tick(); setTab(k); if (k !== 'quran') setOpenSurah(null); }}
-            className={`flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-semibold ${tab === k ? 'text-gold' : 'text-mute'}`}>
-            <Icon name={k} size={23} />{t(s.lang, k)}
-          </button>
+      <nav className="tabs safe-bottom flex border-t border-line/50 bg-night px-2 pt-1.5" aria-label={L('Navigation', 'Navigation')} inert={sheets.length > 0 || undefined}>
+        {TABS.map(([k, I, fr, en]) => (
+          <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { tick(); if (tab === k) { if (k === 'quran') setSurah(null); main.current?.scrollTo({ top: 0, behavior: 'smooth' }); } else goTab(k); }}
+            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[.6875rem] font-semibold ${tab === k ? 'text-gold' : 'text-mute'}`}><I size={23} aria-hidden />{L(fr, en)}</button>
         ))}
       </nav>
-      {settings && <Settings onClose={() => setSettings(false)} />}
+      {sheets.map(({ name, props, k }) => { const S = SHEETS[name]; return S && <S key={k} {...props} open={open} goSurah={goSurah} goTab={goTab} onClose={() => close(k)} />; })}
     </div>
   );
 }

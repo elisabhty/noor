@@ -1,4 +1,3 @@
-import { t } from '../lib/i18n.js';
 
 const ART = ['#f4bd50', '#e8873a', '#4fc3a1', '#f4bd50', '#e8873a', '#7fb7e6', '#4fc3a1'];
 
@@ -24,13 +23,13 @@ export default function JourneyPath({ plan, lang, state = () => 'open', onPick, 
         return (
           <div key={i}>
             <button disabled={!onPick || st === 'locked'} onClick={() => onPick?.(i)}
-              className={`rise flex w-[88%] items-center gap-4 rounded-3xl border p-4 text-left ${left ? '' : 'ml-auto flex-row-reverse'} ${current === i ? 'border-gold bg-gold/10' : 'border-line/60 bg-card/80'}`}
+              className={`rise flex w-[88%] items-center gap-4 rounded-[1.6rem] border p-4 press text-left ${left ? '' : 'ml-auto flex-row-reverse'} ${current === i ? 'border-gold bg-gold/10' : 'border-line/60 bg-card/80'}`}
               style={{ animationDelay: `${i * 60}ms` }}>
               <Art i={i} dim={st === 'locked'} />
               <span className="flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-gold">{t(lang, 'day')} {i + 1}{st === 'done' ? ' ✓' : ''}</span>
-                <span className={`block text-[17px] font-bold leading-snug ${st === 'locked' ? 'text-mute' : ''}`}>{d[lang]}</span>
-                <span className="mt-0.5 block text-sm text-mute">{d.verse.name} {d.ref}</span>
+                <span className="block text-[.8125rem] font-semibold text-gold">{lang === 'fr' ? 'Jour' : 'Day'} {i + 1}{st === 'done' ? ' ✓' : ''}</span>
+                <span className={`block text-[1.0625rem] font-bold leading-snug ${st === 'locked' ? 'text-mute' : ''}`}>{d[lang]}</span>
+                <span className="mt-0.5 block text-[.875rem] text-mute">{d.name} {d.ref}</span>
               </span>
             </button>
             {i < plan.days.length - 1 && (
