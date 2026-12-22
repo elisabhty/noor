@@ -31,33 +31,50 @@ extension View {
 private struct FrozenKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues { var noorFrozen: Bool { get { self[FrozenKey.self] } set { self[FrozenKey.self] = newValue } } }
 
-/// Temps restant : « 1 h 12 ». Se met à jour seul depuis iOS 18.
+/// Temps restant : « 1 h 12 min ». Se met à jour seul depuis iOS 18.
+/// Un texte vivant prend toute la largeur qu'on lui laisse, et choisit ses mots d'après elle : on lui donne donc un cadre à sa mesure.
 struct LeftText: View {
     @Environment(\.noorFrozen) private var frozen
+    @ScaledMetric(relativeTo: .body) private var k: CGFloat = 1
     let until: Date, now: Date, lang: String
+    var size: CGFloat = 15
+    var trailing = false
     var body: some View {
-        if until <= now {
-            Text(lang == "fr" ? "maintenant" : "now")
-        } else if #available(iOS 18.0, *), !frozen {
-            Text(TimeDataSource<Range<Date>>.dateRange(endingAt: until.addingTimeInterval(59)), format: .components(style: .condensedAbbreviated, fields: [.hour, .minute]))
-                .environment(\.locale, Locale(identifier: lang == "fr" ? "fr_FR" : "en_US"))
-        } else {
-            Text(NoorTime.left(until.timeIntervalSince(now), lang))
+        let left = until.timeIntervalSince(now)
+        Group {
+            if left <= 0 {
+                Text(lang == "fr" ? "maintenant" : "now")
+            } else if #available(iOS 18.0, *), !frozen {
+                Text(TimeDataSource<Date>.currentDate, format: .timer(countingDownIn: now..<until.addingTimeInterval(59), showsHours: true, maxFieldCount: 2, maxPrecision: .seconds(60)))
+                    .textVariant(.sizeDependent).environment(\.locale, Locale(identifier: lang == "fr" ? "fr_FR" : "en_US"))
+                    .multilineTextAlignment(trailing ? .trailing : .leading)
+                    .frame(width: size * k * (left >= 3600 ? 6.3 : 4.6), alignment: trailing ? .trailing : .leading)
+            } else {
+                Text(NoorTime.left(left, lang))
+            }
         }
+        .noor(size, .bold).lineLimit(1)
     }
 }
 
-/// L'heure d'un lieu, à la minute, dans son fuseau. Se met à jour seule depuis iOS 18.
+/// L'heure d'un lieu, à la minute, dans son fuseau. Se met à jour seule depuis iOS 18. Même remarque sur la largeur.
 struct ClockText: View {
     @Environment(\.noorFrozen) private var frozen
+    @ScaledMetric(relativeTo: .body) private var k: CGFloat = 1
     let tz: String, date: Date, lang: String
+    var size: CGFloat = 21
+    var trailing = true
     var body: some View {
-        if #available(iOS 18.0, *), !frozen {
-            // `Text` remplace le fuseau et la langue du format par ceux de l'environnement : on les donne donc aux deux.
-            Text(TimeDataSource<Date>.currentDate, format: style).environment(\.timeZone, zone).environment(\.locale, locale).environment(\.calendar, calendar)
-        } else {
-            Text(NoorTime.clock(date, tz, lang))
+        Group {
+            if #available(iOS 18.0, *), !frozen {
+                // `Text` remplace le fuseau et la langue du format par ceux de l'environnement : on les donne donc aux deux.
+                Text(TimeDataSource<Date>.currentDate, format: style).environment(\.timeZone, zone).environment(\.locale, locale).environment(\.calendar, calendar)
+            } else {
+                Text(NoorTime.clock(date, tz, lang))
+            }
         }
+        .noor(size, .bold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(trailing ? .trailing : .leading)
+        .frame(width: size * k * (lang == "fr" ? 3.15 : 5), alignment: trailing ? .trailing : .leading)
     }
     private var zone: TimeZone { TimeZone(secondsFromGMT: NoorTime.offset(tz, date) * 60) ?? .current }
     private var locale: Locale { Locale(identifier: lang == "fr" ? "fr_FR" : "en_US") }
@@ -230,7 +247,7 @@ struct NextBlock: View {
             if showCity { Text(s.city).noor(12, .semibold).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1) }
             Spacer(minLength: 0)
             Text(s.next.key.name(s.lang)).noor(big, .bold).lineLimit(1).minimumScaleFactor(0.7)
-            LeftText(until: s.next.date, now: s.date, lang: s.lang).noor(big * 0.74, .bold).lineLimit(1).minimumScaleFactor(0.6).widgetAccentable()
+            LeftText(until: s.next.date, now: s.date, lang: s.lang, size: big * 0.74).widgetAccentable()
             Text(s.nextLine).noor(12).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -302,7 +319,7 @@ struct PlaceRow: View {
                 }
                 .lineLimit(1)
             }
-            ClockText(tz: place.tz, date: date, lang: lang).noor(21, .bold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).frame(minWidth: 58, alignment: .trailing).widgetAccentable()
+            ClockText(tz: place.tz, date: date, lang: lang).widgetAccentable()
         }
         .padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(SkyView.band(place, date), in: RoundedRectangle(cornerRadius: radius, style: .continuous))

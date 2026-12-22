@@ -81,7 +81,7 @@ struct PrayersView: View {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 0) { Text(name).noor(13, .semibold); Text(s.next.key.name(s.lang)).noor(25, .bold) }
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 0) { Text("\(s.hijri.day) \(s.hijri.monthName(s.lang))").noor(12).foregroundStyle(NoorTheme.cream.opacity(0.88)); LeftText(until: s.next.date, now: s.date, lang: s.lang).noor(20, .bold).widgetAccentable() }
+                    VStack(alignment: .trailing, spacing: 0) { Text("\(s.hijri.day) \(s.hijri.monthName(s.lang))").noor(12).foregroundStyle(NoorTheme.cream.opacity(0.88)); LeftText(until: s.next.date, now: s.date, lang: s.lang, size: 20, trailing: true).widgetAccentable() }
                 }
                 .lineLimit(1).padding(16)
             }

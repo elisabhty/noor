@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Check, ChevronRight, X } from 'lucide-react';
@@ -80,7 +80,13 @@ export const Option = ({ on, icon: I, children, onClick }) => (
 
 // Feuille qui monte du bas : une tâche, une sortie. On ferme par la croix, en tirant vers le bas, ou à côté.
 export function Sheet({ title, sub, onClose, children, tall, plain, header }) {
-  const L = useL(), head = useRef(null), before = useRef(document.activeElement), [dy, setDy] = useState(0), start = useRef(null);
+  const L = useL(), head = useRef(null), box = useRef(null), before = useRef(document.activeElement), [dy, setDy] = useState(0), start = useRef(null);
+  // Tout ce qui est derrière la feuille sort du parcours de VoiceOver et du clavier tant qu'elle est ouverte.
+  useLayoutEffect(() => {
+    const behind = [...document.body.children].filter((x) => x !== box.current && !x.inert && x.tagName !== 'SCRIPT');
+    behind.forEach((x) => { x.inert = true; });
+    return () => behind.forEach((x) => { x.inert = false; });
+  }, []);
   useEffect(() => {
     const el = before.current; head.current?.focus({ preventScroll: true });
     const key = (e) => { if (e.key === 'Escape') onClose(); };
@@ -91,7 +97,7 @@ export function Sheet({ title, sub, onClose, children, tall, plain, header }) {
   const move = (e) => { if (start.current !== null) setDy(Math.max(0, e.clientY - start.current)); };
   const end = () => { if (start.current === null) return; start.current = null; if (dy > 90) onClose(); else setDy(0); };
   return createPortal(
-    <div className="fixed inset-0 z-30 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-30 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <div className="fade absolute inset-0 bg-black/55" onClick={onClose} aria-hidden />
       <div className={`sheet relative flex w-full max-w-[34rem] flex-col overflow-hidden rounded-t-[2rem] bg-deep shadow-2xl ${tall ? 'h-[94%]' : 'max-h-[92%]'}`} style={dy ? { transform: `translateY(${dy}px)`, animation: 'none' } : undefined}>
         <div onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} className={`relative shrink-0 touch-none ${header ? '' : 'px-5 pt-2'}`}>

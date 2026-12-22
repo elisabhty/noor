@@ -13,12 +13,12 @@ errors() { grep -E "error:|BUILD (SUCCEEDED|FAILED)|TEST (SUCCEEDED|FAILED)" "$1
 limit() {
   local max=$1; shift; "$@" & local pid=$!
   ( sleep "$max"; kill -9 $pid ) > /dev/null 2>&1 & local guard=$!
-  wait $pid; local r=$?; kill $guard 2> /dev/null; return $r
+  wait $pid; local r=$?; { kill $guard; wait $guard; } 2> /dev/null; return $r
 }
 say() { echo "$(date +%H:%M:%S) $*"; }
 # Ce que l'app et les widgets partagent. Tout passe par des fichiers : un tuyau resterait ouvert si on coupe la commande.
 shared() {
-  local t; t=$(mktemp); limit 60 xcrun simctl get_app_container "$1" com.hormend.noor groups > "$t" 2>&1; cat "$t"
+  local t; t=$(mktemp); limit 60 xcrun simctl get_app_container "$1" com.hormend.noor groups > "$t"; cat "$t"
   plutil -p "$(cut -f2 "$t")/Library/Preferences/group.com.hormend.noor.plist"
 }
 journal() {
@@ -82,7 +82,7 @@ essai)
   which xcodegen > /dev/null || brew install --quiet xcodegen
   (cd ios/Checks && xcodegen generate --quiet)
   limit 2400 xcodebuild test -project ios/Checks/NoorChecks.xcodeproj -scheme NoorUITests -destination "id=$sim" -derivedDataPath build-checks -resultBundlePath sortie/essai.xcresult \
-    -collect-test-diagnostics never -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 "${sign[@]}" > sortie/essai.log 2>&1; say "essai fini ($?)"
+    -collect-test-diagnostics never -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 1200 -maximum-test-execution-time-allowance 1200 "${sign[@]}" > sortie/essai.log 2>&1; say "essai fini ($?)"
   errors sortie/essai.log; grep -E "ETAPE|XCTAssert|failed|passed" sortie/essai.log | head -120
   limit 60 xcrun simctl io "$sim" screenshot sortie/captures/fin.png > /dev/null 2>&1
   limit 200 xcrun xcresulttool export attachments --path sortie/essai.xcresult --output-path sortie/pieces > /dev/null 2>&1

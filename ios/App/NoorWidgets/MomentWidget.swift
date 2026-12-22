@@ -62,7 +62,7 @@ struct MomentView: View {
                         Spacer(minLength: 0)
                         Text(s.title).noor(16, .bold).lineLimit(2).minimumScaleFactor(0.75)
                         if m.rule.act == "pray", let k = m.prayer { PrayedButton(prayer: NoorPrayer(key: k, date: m.from, day: m.day), lang: s.lang) }
-                        else if let c = m.count { LeftText(until: c, now: s.date, lang: s.lang).noor(17, .bold).lineLimit(1).minimumScaleFactor(0.6).widgetAccentable() }
+                        else if let c = m.count { LeftText(until: c, now: s.date, lang: s.lang, size: 17).widgetAccentable() }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else { NextBlock(s: s) }
@@ -115,8 +115,8 @@ struct MomentView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(s.city) · \(s.hijri.day) \(s.hijri.monthName(s.lang))").noor(12, .semibold).foregroundStyle(NoorTheme.cream.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.8)
-                    Text(s.next.key.name(s.lang)).noor(28, .bold).lineLimit(1)
-                    HStack(spacing: 5) { LeftText(until: s.next.date, now: s.date, lang: s.lang).noor(15, .bold); Text(s.nextLine).noor(15).foregroundStyle(NoorTheme.cream.opacity(0.88)) }.lineLimit(1)
+                    HStack(alignment: .firstTextBaseline, spacing: 7) { Text(s.next.key.name(s.lang)).noor(28, .bold); Text(s.nextLine).noor(15).foregroundStyle(NoorTheme.cream.opacity(0.88)) }.lineLimit(1)
+                    LeftText(until: s.next.date, now: s.date, lang: s.lang, size: 17).widgetAccentable()
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)

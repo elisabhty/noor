@@ -55,7 +55,7 @@ export default function Today({ open, goTab, goSurah }) {
   return (
     <div>
       <header className="relative -mx-5 overflow-hidden rounded-b-[2.2rem]" style={{ background: skyOf(here, now) }}>
-        <Night place={here} date={now} />
+        <Night place={here} date={now} inset />
         <div className="relative px-5 safe-top">
           <button type="button" onClick={() => { tick(); open('light'); }} aria-label={L('Ta lumière : voir ta semaine', 'Your light: see your week')} className="hang absolute right-[70px] top-0 z-10"><Noor size={92} cord={62} light={light} mood={mood} /></button>
           <div className="flex items-start justify-between">

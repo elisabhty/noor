@@ -18,7 +18,7 @@ export default function Prayers({ open }) {
   return (
     <div>
       <header className="relative -mx-5 overflow-hidden rounded-b-[2.2rem]" style={{ background: skyOf(p, now) }}>
-        <Night place={p} date={now} moon={[338, 78]} />
+        <Night place={p} date={now} moon={[338, 78]} inset />
         <div className="safe-top relative px-5">
           <h1 className="pt-3 text-[1.9rem] font-bold leading-tight">{L('Prières', 'Prayers')}</h1>
           <div className="scroll -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1"><div role="tablist" aria-label={L('Lieux', 'Places')} className="contents">

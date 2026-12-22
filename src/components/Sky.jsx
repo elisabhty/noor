@@ -48,13 +48,14 @@ export default function Sky({ place, date, madhab, height = 132, className = '' 
   );
 }
 
-export function Night({ place, date, moon = [350, 150] }) {
+// `inset` : sur les écrans qui commencent sous l'heure de l'iPhone, la lune descend d'autant pour ne rien recouvrir.
+export function Night({ place, date, moon = [350, 150], inset }) {
   const alt = sunAt(date, place.lat, place.lng).alt, dark = Math.max(0, Math.min(1, (-alt - 3) / 9));
   if (!dark) return null;
-  return (
+  return (<>
     <svg viewBox="0 0 390 220" className="pointer-events-none absolute inset-x-0 top-0 w-full" aria-hidden style={{ opacity: dark }}>
       {STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#f7f0e0" className={i % 3 ? '' : 'star'} style={{ animationDelay: `${s.d}s` }} opacity={s.o} />)}
-      <Moon place={place} date={date} dark={dark} x={moon[0]} y={moon[1]} />
     </svg>
-  );
+    <svg viewBox="0 0 390 220" className="pointer-events-none absolute inset-x-0 w-full" aria-hidden style={{ opacity: dark, top: inset ? 'calc(max(env(safe-area-inset-top), 16px) - 16px)' : 0 }}><Moon place={place} date={date} dark={dark} x={moon[0]} y={moon[1]} /></svg>
+  </>);
 }

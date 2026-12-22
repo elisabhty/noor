@@ -44,7 +44,7 @@ struct PlacesView: View {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 ForEach(e.places.dropFirst().prefix(3), id: \.id) { p in
-                    HStack { Text(p.title(lang)); Spacer(minLength: 4); ClockText(tz: p.tz, date: e.date, lang: lang).monospacedDigit().multilineTextAlignment(.trailing) }.font(.system(size: 14, weight: .semibold, design: .rounded)).lineLimit(1)
+                    HStack { Text(p.title(lang)).font(.system(size: 14, weight: .semibold, design: .rounded)); Spacer(minLength: 4); ClockText(tz: p.tz, date: e.date, lang: lang, size: 14) }.lineLimit(1)
                 }
             }
             .widgetURL(NoorLink.url("world"))
@@ -53,7 +53,29 @@ struct PlacesView: View {
         case .systemMedium:
             VStack(spacing: 5) { ForEach(e.places.prefix(3), id: \.id) { p in Link(destination: link(p)) { PlaceRow(place: p, me: e.me, date: e.date, state: e.state) } } }.padding(6).noorRoot()
         default:
-            VStack(spacing: 6) { ForEach(e.places.prefix(6), id: \.id) { p in Link(destination: link(p)) { PlaceRow(place: p, me: e.me, date: e.date, state: e.state).frame(maxHeight: 92) } }; if e.places.count < 4 { Spacer(minLength: 0) } }.padding(8).noorRoot()
+            VStack(spacing: 6) {
+                ForEach(e.places.prefix(6), id: \.id) { p in Link(destination: link(p)) { PlaceRow(place: p, me: e.me, date: e.date, state: e.state).frame(maxHeight: 120) } }
+                if e.places.count < 4 { call.frame(maxHeight: 120) }
+            }
+            .padding(8).noorRoot()
+        }
+    }
+    /// Quand il reste de la place : le prochain bon moment pour appeler, ni la nuit ni pendant une prière, chez l'un comme chez l'autre.
+    private var call: some View {
+        let fr = lang == "fr", p = e.places[1], known = e.state.places.contains { $0.id == p.id }, w = known ? NoorCall.best(e.me, p, from: e.date, madhab: e.state.madhab) : nil
+        let title = !known ? (fr ? "Ajoute la ville d’un proche" : "Add a loved one’s city") : fr ? "Bon moment pour appeler" : "A good time to call"
+        var line = !known ? (fr ? "Son heure et ses prières s’afficheront ici." : "Their time and prayers will show here.") : fr ? "Pas dans les prochaines heures." : "Not in the next few hours."
+        if let w {
+            let day = NoorTime.day(w.from, e.me.tz) == NoorTime.day(e.date, e.me.tz) ? "" : fr ? "demain " : "tomorrow "
+            line = "\(p.title(lang))\(fr ? "\u{00A0}: " : ": ")\(day)\(NoorTime.clock(w.from, e.me.tz, lang)) – \(NoorTime.clock(w.to, e.me.tz, lang)), \(NoorTime.clock(w.from, p.tz, lang)) \(fr ? "là-bas" : "there")"
+        }
+        return Link(destination: known ? link(p) : NoorLink.url("world")) {
+            HStack(spacing: 12) {
+                Image(systemName: known ? "phone.fill" : "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(NoorTheme.gold).frame(width: 38, height: 38).background(NoorTheme.gold.opacity(0.16), in: Circle()).widgetAccentable()
+                VStack(alignment: .leading, spacing: 1) { Text(title).noor(14.5, .bold).lineLimit(1); Text(line).noor(12.5).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(2) }.minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity).background(NoorTheme.card, in: RoundedRectangle(cornerRadius: 17, style: .continuous)).accessibilityElement(children: .combine)
         }
     }
     private func link(_ p: NoorPlace) -> URL { e.state.places.contains { $0.id == p.id } ? NoorLink.url("place/\(p.id)") : NoorLink.url("world") }
@@ -61,7 +83,7 @@ struct PlacesView: View {
         let next = NoorPrayers.upcoming(p, after: e.date, madhab: e.state.madhab).first
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) { Text(p.title(lang)).noor(12.5, .bold); Spacer(minLength: 2); Text(NoorTime.diffLabel(NoorTime.diff(p.tz, e.me.tz, e.date), lang)).noor(10.5) }
-            ClockText(tz: p.tz, date: e.date, lang: lang).noor(21, .bold).monospacedDigit().minimumScaleFactor(0.6).widgetAccentable()
+            ClockText(tz: p.tz, date: e.date, lang: lang, trailing: false).widgetAccentable()
             if let next { Text("\(next.key.name(lang)) \(NoorTime.clock(next.date, p.tz, lang))").noor(10.5) }
         }
         .lineLimit(1).padding(.horizontal, 11).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

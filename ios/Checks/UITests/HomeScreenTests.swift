@@ -21,13 +21,16 @@ final class HomeScreenTests: XCTestCase {
 
     // MARK: L'app
 
-    /// Touche un élément de la page, trouvé par le début de son libellé.
+    /// Touche un élément de la page, trouvé par le début de son libellé. S'il y en a plusieurs, celui qu'on peut vraiment toucher.
     @discardableResult private func tap(_ label: String, _ wait: TimeInterval = 10) -> Bool {
-        let p = NSPredicate(format: "label BEGINSWITH %@", label), web = noor.webViews.firstMatch
-        let button = web.buttons.matching(p).firstMatch
-        let q = button.waitForExistence(timeout: wait) ? button : web.descendants(matching: .any).matching(p).firstMatch
-        guard q.exists else { say("ABSENT \(label)"); return false }
-        q.tap(); usleep(500_000); return true
+        let p = NSPredicate(format: "label BEGINSWITH %@", label), web = noor.webViews.firstMatch, end = Date().addingTimeInterval(wait)
+        repeat {
+            for q in [web.buttons.matching(p), web.descendants(matching: .any).matching(p)] {
+                for i in (0..<min(q.count, 4)).reversed() where q.element(boundBy: i).isHittable { q.element(boundBy: i).tap(); usleep(500_000); return true }
+            }
+            usleep(400_000)
+        } while Date() < end
+        say("ABSENT \(label)"); return false
     }
     private func allow() {
         for label in ["Autoriser", "Allow"] { let b = home.alerts.buttons[label]; if b.waitForExistence(timeout: 4) { shot("autorisation"); b.tap(); say("autorisé"); return } }
@@ -65,7 +68,7 @@ final class HomeScreenTests: XCTestCase {
         sleep(3); shot("10-ile-app")
         XCUIDevice.shared.press(.home); sleep(4); shot("11-ile")
         // Appui long sur la Dynamic Island : la version étendue.
-        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.4); sleep(1); shot("12-ile-etendue")
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.2); usleep(1_500_000); shot("12-ile-etendue"); sleep(1); shot("13-ile-etendue")
         XCUIDevice.shared.press(.home); sleep(1)
     }
 
@@ -97,18 +100,16 @@ final class HomeScreenTests: XCTestCase {
         if first { shot("21-menu") }
         guard spring(["Ajouter un widget", "Add Widget"]) else { if first { tree("arbre-menu", home) }; return false }
         sleep(1)
-        let f = home.searchFields.firstMatch
-        guard f.waitForExistence(timeout: 10) else { shot("22-galerie"); tree("arbre-galerie", home); return false }
-        f.tap(); f.typeText("Noor"); sleep(2)
-        if first { shot("22-recherche"); tree("arbre-recherche", home) }
-        let hit = home.descendants(matching: .any).matching(NSPredicate(format: "(label == 'Noor' OR label BEGINSWITH 'Noor,') AND elementType != %ld", Int(XCUIElement.ElementType.searchField.rawValue)))
-        for i in (0..<min(hit.count, 12)).reversed() {
-            let e = hit.element(boundBy: i)
-            guard e.exists, e.isHittable, e.frame.minY > 120, e.elementType != .icon else { continue }
-            e.tap(); sleep(1)
-            if home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Ajouter le widget' OR label CONTAINS[c] 'Add Widget'")).firstMatch.waitForExistence(timeout: 4) { return true }
+        let add = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Ajouter le widget' OR label CONTAINS[c] 'Add Widget'")).firstMatch
+        // La ligne « Noor » de la galerie : dans la liste, ou par la recherche si elle n'y est pas encore.
+        let row = home.cells.matching(NSPredicate(format: "label == 'Noor' OR label BEGINSWITH 'Noor,'")).firstMatch
+        if !row.waitForExistence(timeout: 6) || !row.isHittable {
+            let f = home.searchFields.matching(NSPredicate(format: "label CONTAINS[c] 'widget' OR placeholderValue CONTAINS[c] 'widget'")).firstMatch
+            if f.waitForExistence(timeout: 6) { f.tap(); _ = home.keyboards.firstMatch.waitForExistence(timeout: 6); sleep(1); home.typeText("Noor"); sleep(2) }
         }
-        shot("23-echec"); tree("arbre-app-galerie", home); return false
+        if first { shot("22-recherche") }
+        if row.waitForExistence(timeout: 6) { row.tap(); if add.waitForExistence(timeout: 8) { return true } }
+        shot("23-echec"); tree("arbre-galerie", home); return false
     }
     private func page(_ n: Int) {
         for _ in 0..<n { home.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).press(forDuration: 0.02, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)), withVelocity: .fast, thenHoldForDuration: 0); usleep(700_000) }
@@ -121,15 +122,43 @@ final class HomeScreenTests: XCTestCase {
         guard gallery(true) else { return XCTFail("la galerie de widgets ne s'ouvre pas") }
         for i in 0..<20 { shot(String(format: "galerie-%02d", i)); page(1) }
         XCUIDevice.shared.press(.home); sleep(1)
-        // Ordre de la galerie : Noor P M G (et pleine page), Les cinq prières P M G, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
-        for (i, n) in [1, 8, 5, 10].enumerated() {
-            if i == 0 { home.swipeLeft(); sleep(1) }
-            guard gallery(false) else { break }
-            page(n); guard spring(["Ajouter le widget", "Add Widget"], 5, contains: true) else { break }
-            sleep(2); shot("3\(i)-pose")
+        // Ordre de la galerie : Noor P M G, Les cinq prières P M G, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
+        let wanted = [("noor-m", 1), ("lieux-m", 7), ("prieres-m", 4), ("dhikr-p", 14), ("date-p", 16), ("monde-m", 9), ("lieux-g", 8), ("prieres-g", 5)]
+        home.swipeLeft(); sleep(1)
+        for (name, n) in wanted {
+            guard gallery(false) else { say("ABSENT galerie pour \(name)"); continue }
+            page(n); if spring(["Ajouter le widget", "Add Widget"], 5, contains: true) { say("posé \(name)") }
+            sleep(1)
         }
-        XCUIDevice.shared.press(.home); sleep(3); shot("40-page-a"); home.swipeLeft(); sleep(3); shot("41-page-b"); home.swipeLeft(); sleep(3); shot("42-page-c")
-        // Une minute plus tard : les horloges ont avancé, chacune dans son fuseau.
-        sleep(65); shot("43-une-minute-apres"); home.swipeRight(); sleep(2); shot("44-une-minute-apres-b")
+        XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
+        for i in 0..<6 { shot("40-page-\(i)"); home.swipeLeft(); sleep(2) }
+        XCUIDevice.shared.press(.home); sleep(2)
+        // Une à deux minutes plus tard : les horloges et les durées ont avancé, chacune dans son fuseau.
+        sleep(60); for i in 0..<6 { shot("50-plus-tard-\(i)"); home.swipeLeft(); sleep(2) }
+    }
+
+    /// Cocher et compter depuis l'écran d'accueil, sans ouvrir l'app, puis vérifier que l'app le sait.
+    func test4Interact() {
+        XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
+        var prayed = false, counted = false
+        for i in 0..<6 {
+            let p = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Dhuhr'")).firstMatch, d = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Subhan'")).firstMatch
+            if !prayed, p.exists, p.isHittable { p.tap(); sleep(3); shot("60-coche-\(i)"); prayed = true }
+            if !counted, d.exists, d.isHittable { for _ in 0..<3 { d.tap(); usleep(900_000) }; sleep(2); shot("61-dhikr-\(i)"); counted = true }
+            if prayed && counted { break }
+            home.swipeLeft(); sleep(2)
+        }
+        say("coché \(prayed), compté \(counted)")
+        if !prayed || !counted { tree("arbre-widgets", home) }
+        noor.activate(); sleep(3); tap("Prières"); sleep(1); shot("62-app-prieres"); tap("Dhikr"); sleep(1); shot("63-app-dhikr")
+    }
+
+    /// Les phrases de Siri apparaissent dans l'app Raccourcis.
+    func test5Shortcuts() {
+        let app = XCUIApplication(bundleIdentifier: "com.apple.shortcuts"); app.launch(); sleep(6); shot("70-raccourcis")
+        for label in ["Continuer", "Continue"] { let b = app.buttons[label]; if b.exists { b.tap(); sleep(2) } }
+        for label in ["Raccourcis d’app", "App Shortcuts", "Raccourcis"] { let b = app.buttons[label]; if b.exists && b.isHittable { b.tap(); sleep(1) } }
+        for _ in 0..<5 { if app.staticTexts["Noor"].exists { break }; app.swipeUp(); sleep(1) }
+        shot("71-raccourcis"); say("Raccourcis : Noor \(app.staticTexts["Noor"].exists ? "présent" : "absent")"); if !app.staticTexts["Noor"].exists { tree("arbre-raccourcis", app) }
     }
 }

@@ -35,7 +35,7 @@ for (const mood of MOODS) {
   json(`${dir}Contents.json`, { images: [1, 2, 3].map((s) => ({ idiom: 'universal', filename: `noor-${mood}@${s}x.png`, scale: `${s}x` })), info });
 }
 const color = (r, g, b) => ({ colors: [{ idiom: 'universal', color: { 'color-space': 'srgb', components: { red: r, green: g, blue: b, alpha: '1.000' } } }], info });
-for (const [name, c] of [['AccentColor', ['0.957', '0.741', '0.314']], ['WidgetBackground', ['0.043', '0.122', '0.118']]]) {
+for (const [name, c] of [['AccentColor', ['0.082', '0.439', '0.380']], ['WidgetBackground', ['0.043', '0.122', '0.118']]]) {
   mkdirSync(path(`${W}${name}.colorset/`), { recursive: true });
   json(`${W}${name}.colorset/Contents.json`, color(...c));
 }

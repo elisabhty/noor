@@ -57,6 +57,8 @@ struct GalleryApp: App {
             save("\(n)-date-s", sizes[0].2, SkyView(place: here, date: d), CalendarView(e: CalendarEntry(date: d, s: s, place: here), family: .systemSmall))
             if #available(iOS 27.0, *) { save("\(n)-noor-page", CGSize(width: 364, height: 594), SkyView(place: here, date: d), MomentView(e: MomentEntry(d, s, here, ctx, max: MomentProvider.letters(.systemExtraLargePortrait)), family: .systemExtraLargePortrait)) }
         }
+        // Tes lieux, quand il y en a peu.
+        for n in 1...3 { var x = state(); x.places = Array(x.places.prefix(n)); save("lieux-\(n)-l", sizes[2].2, NoorTheme.night, PlacesView(e: PlacesEntry(date: at("2026-12-22T15:20:00Z"), state: x, me: x.places[0]), family: .systemLarge)) }
         // Les prières d'un proche, et le dhikr.
         let d = at("2026-12-22T15:20:00Z"), s = state(), mam = s.places[1], ctx = NoorContext(madhab: "shafi", flags: s.flags, marks: marks)
         for (k, f, size) in sizes { save("proche-prieres-\(k)", size, SkyView(place: mam, date: d), PrayersView(e: PrayersEntry(date: d, s: NoorSnapshot(d, state: s, place: mam, context: ctx), me: s.places[0]), family: f)) }
@@ -80,6 +82,7 @@ struct GalleryApp: App {
         var before = NoorIsland.content(NoorSnapshot(d, state: s, place: s.places[0], context: ctx)); let shift = Date().timeIntervalSince(d)
         before.at += shift; before.from += shift
         save("activite-avant", CGSize(width: 370, height: 104), NoorTheme.night, ActivityCard(s: before, stale: false))
+        save("ile-avant", CGSize(width: 371, height: 84), Color.black, ActivityMain(s: before, stale: false).padding(.horizontal, 20))
         save("activite-heure", CGSize(width: 370, height: 128), NoorTheme.night, ActivityCard(s: NoorIsland.content(NoorSnapshot(at("2026-12-22T15:57:30Z"), state: s, place: s.places[0], context: ctx)), stale: true))
         let count = (try? FileManager.default.contentsOfDirectory(atPath: folder.path).count) ?? 0
         try? "\(count)".write(to: folder.appending(path: "fini.txt"), atomically: true, encoding: .utf8)
