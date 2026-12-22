@@ -16,7 +16,8 @@ private extension NoorActivityAttributes.ContentState {
 struct ActivityTimer: View {
     let s: NoorActivityAttributes.ContentState, stale: Bool
     var body: some View {
-        if s.isTime(stale) { Text(s.fr ? "C’est l’heure" : "It’s time").lineLimit(1).minimumScaleFactor(0.7) } else { Text(timerInterval: Date()...s.at, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
+        let now = Date()
+        if stale || s.at <= now { Text(s.fr ? "C’est l’heure" : "It’s time").lineLimit(1).minimumScaleFactor(0.7) } else { Text(timerInterval: now...s.at, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
     }
 }
 

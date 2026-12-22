@@ -47,7 +47,7 @@ struct NoorSnapshot {
     /// Le lieu du téléphone, ou la grande ville de son fuseau tant que l'app n'a rien enregistré.
     static func here(_ state: NoorState) -> NoorPlace {
         if let p = state.resolve() { return p }
-        let zone = NoorData.canon(TimeZone.current.identifier)
+        let zone = NoorData.canon(TimeZone.autoupdatingCurrent.identifier)
         if let z = NoorData.zones.main[zone] { return NoorPlace(id: "guess", fr: z.fr, en: z.en, cc: z.cc, lat: z.lat, lng: z.lng, tz: zone, guess: true) }
         return NoorPlace(id: "guess", fr: "Paris", en: "Paris", cc: "FR", lat: 48.8534, lng: 2.3488, tz: "Europe/Paris", guess: true)
     }

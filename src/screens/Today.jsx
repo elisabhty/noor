@@ -49,7 +49,9 @@ export default function Today({ open, goTab, goSurah }) {
   if (!here) return <Empty open={open} />;
   const st = stateAt(here, now, s.madhab), h = hijriNow(here, now, { adjust: s.adjust, sunset: s.sunset, madhab: s.madhab }), day = civil(now, here.tz), card = cardFor(s, now), away = here.tz !== phoneZone();
   const plan = journey(s.reason), todo = plan.days.findIndex((_, i) => i < unlockedDays(s.journeyStart, k) && !s.journeyDone.includes(i)), fasting = ramadanNow(here, st, s) && !paused(s), event = upcoming(addDays(day, 1), s.adjust).find((x) => x.e.id !== 'tasua'), pz = paused(s);
-  const mood = light >= 1 ? 'wow' : isNight(here, now) ? 'sleepy' : pz ? 'calm' : 'happy';
+  // Dans le quart d'heure qui suit l'adhan, la prière en cours passe devant la suivante.
+  const on = !pz && st.current && now - st.current.at < 15 * 60000 && !s.marks[keyOf(civil(st.current.at, here.tz))]?.[st.current.key] ? st.current : null;
+  const mood = light >= 1 || on ? 'wow' : isNight(here, now) ? 'sleepy' : pz ? 'calm' : 'happy';
   return (
     <div>
       <header className="relative -mx-5 overflow-hidden rounded-b-[2.2rem]" style={{ background: skyOf(here, now) }}>
@@ -65,8 +67,8 @@ export default function Today({ open, goTab, goSurah }) {
             <IconBtn icon={Settings2} className="!bg-night/30" label={L('Réglages', 'Settings')} onClick={() => open('settings')} />
           </div>
           <button type="button" onClick={() => { tick(); open(s.places.length > 1 ? 'world' : 'place', { id: here.id }); }} className="press mt-9 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-night/35 px-3 text-[.9375rem] font-semibold"><MapPin size={15} aria-hidden />{isGuess(here) ? '≈ ' : ''}{cityOf(here, lang)}{away && <span className="tabular-nums">· {fmtTime(now, here.tz, lang)}</span>}<ChevronDown size={15} aria-hidden /></button>
-          <h1 className="mt-2 text-[min(2.9rem,17vw)] font-bold leading-none">{prayerName(st.next.key, lang)}</h1>
-          <p className="mt-1.5 text-[1.125rem]"><span className="font-semibold">{L('dans', 'in')} {fmtLeft(st.left, lang)}</span><span className="text-cream/85">{fasting ? (st.next.key === 'maghrib' ? L(', iftar à ', ', iftar at ') : L(', fin du souhour à ', ', suhoor ends at ')) : L(', à ', ', at ')}{fmtTime(st.next.at, here.tz, lang)}</span></p>
+          <h1 className="mt-2 text-[min(2.9rem,17vw)] font-bold leading-none">{prayerName((on || st.next).key, lang)}</h1>
+          {on ? <p className="mt-1.5 text-[1.125rem]"><span className="font-semibold">{L('C’est l’heure', 'It’s time')}</span><span className="text-cream/85">{L(`, jusqu’à ${fmtTime(st.end, here.tz, 'fr')}`, `, until ${fmtTime(st.end, here.tz, 'en')}`)}</span></p> : <p className="mt-1.5 text-[1.125rem]"><span className="font-semibold">{L('dans', 'in')} {fmtLeft(st.left, lang)}</span><span className="text-cream/85">{fasting ? (st.next.key === 'maghrib' ? L(', iftar à ', ', iftar at ') : L(', fin du souhour à ', ', suhoor ends at ')) : L(', à ', ', at ')}{fmtTime(st.next.at, here.tz, lang)}</span></p>}
         </div>
         <Sky place={here} date={now} madhab={s.madhab} className="-mt-3" />
         <div className="glass px-2 pb-2 pt-1"><FiveRow place={here} now={now} day={day} /></div>

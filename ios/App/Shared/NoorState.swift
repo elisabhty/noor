@@ -74,7 +74,7 @@ struct NoorState: Codable {
 
     /// Le lieu où se trouve le téléphone. S'il a changé de fuseau depuis la dernière ouverture de l'app, Noor suit :
     /// un lieu enregistré dans ce fuseau, sinon la ville principale du fuseau, signalée par « ≈ ».
-    func resolve(phone: String = NoorData.canon(TimeZone.current.identifier)) -> NoorPlace? {
+    func resolve(phone: String = NoorData.canon(TimeZone.autoupdatingCurrent.identifier)) -> NoorPlace? {
         let base = places.first { $0.id == here } ?? places.first
         if !follow || phoneZone.isEmpty || phone == phoneZone { return base }
         if let p = places.first(where: { NoorData.canon($0.tz) == phone }) { return p }

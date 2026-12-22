@@ -27,11 +27,12 @@ import World from './sheets/World.jsx';
 
 const SHEETS = { ask: Ask, calendar: Calendar, calibrate: Calibrate, flight: Flight, journey: Journey, light: Light, place: Place, add: AddPlace, qibla: Qibla, read: Read, reminders: Reminders, settings: Settings, world: World };
 const TABS = [['today', House, 'Accueil', 'Home'], ['quran', BookOpen, 'Coran', 'Quran'], ['prayers', Mosque, 'Prières', 'Prayers'], ['dhikr', Beads, 'Dhikr', 'Dhikr'], ['widgets', LayoutGrid, 'Widgets', 'Widgets']];
+const NEED = ['world', 'qibla', 'calibrate', 'place']; // sans aucun lieu, on commence par en choisir un
 let count = 0;
 
 export default function App() {
   const s = useStore(), L = useL(), [tab, setTab] = useState('today'), [surah, setSurah] = useState(null), [sheets, setSheets] = useState([]), main = useRef(null), pos = useRef({});
-  const open = useCallback((name, props = {}) => setSheets((l) => [...l, { name, props, k: ++count }]), []), close = (k) => setSheets((l) => l.filter((x) => x.k !== k));
+  const open = useCallback((name, props = {}) => setSheets((l) => [...l, NEED.includes(name) && !get().places.length ? { name: 'add', props: {}, k: ++count } : { name, props, k: ++count }]), []), close = (k) => setSheets((l) => l.filter((x) => x.k !== k));
   const goTab = useCallback((t) => { setSheets([]); setTab((old) => { pos.current[old] = main.current?.scrollTop || 0; return t; }); }, []);
   const goSurah = useCallback((id, verse) => { setSurah({ id, verse }); goTab('quran'); }, [goTab]);
 

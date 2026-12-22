@@ -20,18 +20,21 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
 
     @objc func setItems(_ call: CAPPluginCall) {
         let d = NoorStore.defaults
-        var changed = false
+        var changed = Set<String>()
         for (key, value) in call.getObject("items") ?? [:] {
             guard let text = value as? String, d.string(forKey: key) != text else { continue }
-            d.set(text, forKey: key); changed = true
+            d.set(text, forKey: key); changed.insert(key)
         }
-        // Les widgets ne se rechargent que si quelque chose a changé : iOS compte chaque rechargement.
-        if changed {
+        // iOS compte les rechargements : on ne touche qu'aux widgets concernés.
+        if changed.contains("noor.v2") {
             WidgetCenter.shared.reloadAllTimelines()
-            if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
             NoorShortcuts.updateAppShortcutParameters()
             DispatchQueue.main.async { NoorRouter.quickActions(NoorStore.state) }
+        } else {
+            if changed.contains("marks") || changed.contains("done") { for k in [NoorKind.moment, NoorKind.prayers] { WidgetCenter.shared.reloadTimelines(ofKind: k) } }
+            if changed.contains("dhikr") { WidgetCenter.shared.reloadTimelines(ofKind: NoorKind.dhikr) }
         }
+        if #available(iOS 18.0, *), changed.contains("dhikr") { ControlCenter.shared.reloadControls(ofKind: "com.hormend.noor.control.dhikr") }
         call.resolve()
     }
 

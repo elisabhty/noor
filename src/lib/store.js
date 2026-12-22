@@ -121,9 +121,13 @@ export function sharedState(s = state) {
 let timer;
 function queueSync() { clearTimeout(timer); timer = setTimeout(syncNative, 200); }
 const recent = (marks) => Object.fromEntries(Object.entries(marks).sort().slice(-21));
+let planned = '';
 export async function syncNative() {
-  await pushShared({ 'noor.v2': sharedState(), marks: recent(state.marks), done: state.done, dhikr: state.dhikr });
-  await planReminders(false);
+  const s = sharedState(), k = today();
+  await pushShared({ 'noor.v2': s, marks: recent(state.marks), done: state.done, dhikr: state.dhikr });
+  // Les rappels ne sont reprogrammés que si quelque chose les concerne a changé, et une fois par jour.
+  const sign = JSON.stringify([k, phoneZone(), s.lang, s.here, s.places, s.madhab, s.adjust, s.every, s.reason, s.flags, s.remind, state.marks[k], state.done.kahf]);
+  if (sign !== planned) { planned = sign; await planReminders(false); }
 }
 
 // Un geste fait depuis un widget, la Dynamic Island ou le Centre de contrôle : l'app relit.

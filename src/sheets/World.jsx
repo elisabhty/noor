@@ -26,20 +26,20 @@ export default function World({ onClose, open }) {
         {calls.length > 0 && <AdhanLine calls={calls} />}
         <Ruler places={[here, ...rest]} base={+now} value={value} onChange={(v) => setPicked(Math.abs(v - now) < 60000 ? null : v)} windows={Object.fromEntries(Object.entries(wins).map(([k, w]) => [k, w.list]))} />
         {rest.length > 0 && <p className="-mt-3 text-[.875rem] leading-snug text-mute">{L('Fais glisser une bande : toutes les heures suivent. Les points sont les prières. En vert, personne ne dort ni ne prie.', 'Drag any band and every time follows. Dots are prayers. In green, no one is asleep or praying.')}</p>}
-        {rest.map((p) => {
+        {(rest.some((p) => p.label) ? rest.filter((p) => p.label) : rest).map((p) => {
           const w = wins[p.id]?.best; if (!w) return null;
           return (
             <Card key={p.id} className="flex items-center gap-3 !p-4">
               <Phone size={20} className="shrink-0 text-leaf" aria-hidden />
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setPicked(+w.from)}>
-                <span className="block font-semibold">{L(`Appeler ${nameOf(p, lang)}`, `Call ${nameOf(p, lang)}`)}</span>
+                <span className="block font-semibold">{p.label ? L(`Appeler ${p.label}`, `Call ${p.label}`) : L(`Appeler à ${p.fr}`, `Call ${p.en}`)}</span>
                 <span className="block text-[.9375rem] leading-snug text-mute">{fmtDate(w.from, here.tz, lang, { weekday: 'long' })} {fmtTime(w.from, here.tz, lang)} – {fmtTime(w.to, here.tz, lang)}{', '}{L(`${fmtTime(w.from, p.tz, lang)} là-bas`, `${fmtTime(w.from, p.tz, lang)} there`)}</span>
               </button>
               {isNative && <IconBtn icon={BellRing} on={set[p.id]} label={L('Me le rappeler', 'Remind me')} onClick={async () => { const r = await remindAt(w.from, L(`Appeler ${nameOf(p, lang)}`, `Call ${nameOf(p, lang)}`), L(`Il est ${fmtTime(w.from, p.tz, lang)} là-bas, c’est le bon moment.`, `It’s ${fmtTime(w.from, p.tz, lang)} there, a good time.`), 'noor://world'); if (r?.ok) setSet((x) => ({ ...x, [p.id]: true })); }} />}
             </Card>
           );
         })}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.6rem),1fr))] gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
           <Btn kind={rest.length ? 'soft' : 'gold'} className="flex-1" onClick={() => open('add')}><Plus size={18} aria-hidden />{L('Ajouter un lieu', 'Add a place')}</Btn>
           <Btn kind="soft" className="flex-1" onClick={() => open('flight')}><Plane size={18} aria-hidden />{L('Prières en vol', 'In-flight prayers')}</Btn>
         </div>
