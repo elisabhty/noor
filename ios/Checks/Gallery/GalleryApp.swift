@@ -40,7 +40,7 @@ struct GalleryApp: App {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let marks = ["2026-12-22": ["fajr": 1.0, "dhuhr": 1.0]]
         // nom, instant, langue
-        let scenes: [(String, String, String)] = [("aprem", "2026-12-22T15:20:00Z", "fr"), ("asr", "2026-12-22T13:44:00Z", "fr"), ("nuit", "2026-12-22T21:10:00Z", "fr"), ("aube", "2026-12-23T07:20:00Z", "fr"), ("vendredi", "2026-12-25T10:05:00Z", "fr"), ("ramadan", "2027-02-18T16:40:00Z", "fr"), ("ete", "2027-06-21T18:30:00Z", "en")]
+        let scenes: [(String, String, String)] = [("aprem", "2026-12-22T15:20:00Z", "fr"), ("asr", "2026-12-22T13:44:00Z", "fr"), ("nuit", "2026-12-22T21:10:00Z", "fr"), ("aube", "2026-12-23T07:20:00Z", "fr"), ("calme", "2026-12-22T19:00:00Z", "fr"), ("vendredi", "2026-12-25T10:05:00Z", "fr"), ("ramadan", "2027-02-18T16:40:00Z", "fr"), ("ete", "2027-06-21T18:30:00Z", "en")]
         for (n, iso, lang) in scenes {
             let d = at(iso), s = state(lang), ctx = NoorContext(madhab: "shafi", flags: s.flags, marks: marks), here = s.places[0]
             for (k, f, size) in sizes {
@@ -55,7 +55,7 @@ struct GalleryApp: App {
                 save("\(n)-verset-\(k)", size, ZStack { SkyView(place: here, date: d); NoorTheme.glass.opacity(0.55) }, VerseView(e: VerseEntry(date: d, s: s, place: here, verse: v?.verse, why: v.map { NoorVerses.why($0.why, lang) } ?? ""), family: f))
             }
             save("\(n)-date-s", sizes[0].2, SkyView(place: here, date: d), CalendarView(e: CalendarEntry(date: d, s: s, place: here), family: .systemSmall))
-            if #available(iOS 27.0, *) { save("\(n)-noor-page", CGSize(width: 364, height: 594), SkyView(place: here, date: d), MomentView(e: MomentEntry(d, s, here, ctx), family: .systemExtraLargePortrait)) }
+            if #available(iOS 27.0, *) { save("\(n)-noor-page", CGSize(width: 364, height: 594), SkyView(place: here, date: d), MomentView(e: MomentEntry(d, s, here, ctx, max: MomentProvider.letters(.systemExtraLargePortrait)), family: .systemExtraLargePortrait)) }
         }
         // Les prières d'un proche, et le dhikr.
         let d = at("2026-12-22T15:20:00Z"), s = state(), mam = s.places[1], ctx = NoorContext(madhab: "shafi", flags: s.flags, marks: marks)

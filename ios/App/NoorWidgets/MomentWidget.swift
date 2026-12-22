@@ -11,20 +11,22 @@ struct MomentEntry: TimelineEntry {
         let left = s.next.date.timeIntervalSince(date)
         return TimelineEntryRelevance(score: s.urgent ? 90 : s.moment != nil ? 45 : 15, duration: s.urgent ? min(left, 1800) : left)
     }
-    init(_ date: Date, _ state: NoorState, _ place: NoorPlace, _ ctx: NoorContext) {
+    /// `max` : la longueur du verset, en lettres. On en choisit un qui tient en entier, on n'en coupe jamais un.
+    init(_ date: Date, _ state: NoorState, _ place: NoorPlace, _ ctx: NoorContext, max: Int = 150) {
         self.date = date
         s = NoorSnapshot(date, state: state, place: place, context: ctx)
-        verse = NoorVerses.pick(place, date, state, max: 150)?.verse
+        verse = NoorVerses.pick(place, date, state, max: max)?.verse
     }
 }
 
 struct MomentProvider: TimelineProvider {
-    private func now() -> MomentEntry { let s = NoorStore.state; return MomentEntry(Date(), s, NoorSnapshot.here(s), NoorStore.context(s)) }
-    func placeholder(in context: Context) -> MomentEntry { now() }
-    func getSnapshot(in context: Context, completion: @escaping (MomentEntry) -> Void) { completion(now()) }
+    static func letters(_ family: WidgetFamily) -> Int { if #available(iOS 27.0, *), family == .systemExtraLargePortrait { return 110 }; return 150 }
+    private func now(_ context: Context) -> MomentEntry { let s = NoorStore.state; return MomentEntry(Date(), s, NoorSnapshot.here(s), NoorStore.context(s), max: Self.letters(context.family)) }
+    func placeholder(in context: Context) -> MomentEntry { now(context) }
+    func getSnapshot(in context: Context, completion: @escaping (MomentEntry) -> Void) { completion(now(context)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<MomentEntry>) -> Void) {
-        let s = NoorStore.state, place = NoorSnapshot.here(s), ctx = NoorStore.context(s)
-        completion(Timeline(entries: NoorSnapshot.steps(place, s, ctx, from: Date(), hours: 12, minutes: NoorMinutes.needed).map { MomentEntry($0, s, place, ctx) }, policy: .atEnd))
+        let s = NoorStore.state, place = NoorSnapshot.here(s), ctx = NoorStore.context(s), letters = Self.letters(context.family)
+        completion(Timeline(entries: NoorSnapshot.steps(place, s, ctx, from: Date(), hours: 12, minutes: NoorMinutes.needed).map { MomentEntry($0, s, place, ctx, max: letters) }, policy: .atEnd))
     }
 }
 
@@ -124,7 +126,7 @@ struct MomentView: View {
         }
         .frame(height: height)
     }
-    @ViewBuilder private func lower(lines: Int) -> some View {
+    @ViewBuilder private func lower(lines: Int, size: CGFloat = 14) -> some View {
         if let m = s.moment {
             HStack(spacing: 12) {
                 Image(systemName: NoorIcon.symbol(m.rule.icon)).font(.system(size: 18, weight: .semibold)).foregroundStyle(NoorTheme.gold).frame(width: 38, height: 38).background(NoorTheme.gold.opacity(0.18), in: Circle()).widgetAccentable()
@@ -134,16 +136,16 @@ struct MomentView: View {
             }
             .fixedSize(horizontal: false, vertical: true).modifier(OpenLink(url: m.rule.act == "pray" ? nil : NoorLink.of(m)))
         }
-        if let v = e.verse { VerseText(v: v, lang: s.lang, size: 14, lines: s.moment == nil ? lines + 2 : 4, arabic: s.moment == nil).frame(maxWidth: .infinity, alignment: .leading).layoutPriority(1).modifier(OpenLink(url: NoorLink.verse(v))) }
+        if let v = e.verse { VerseText(v: v, lang: s.lang, size: size, lines: s.moment == nil ? lines + 2 : 4, arabic: s.moment == nil).frame(maxWidth: .infinity, alignment: .leading).layoutPriority(1).modifier(OpenLink(url: NoorLink.verse(v))) }
     }
 
     // Pleine page (iOS 27) : tout Noor sur un écran.
     private var page: some View {
         VStack(spacing: 0) {
-            top(height: 190)
+            top(height: 162)
             FiveColumns(s: s).padding(.vertical, 10).glass().padding(.horizontal, 12)
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 12) { lower(lines: 6) }.frame(maxHeight: .infinity, alignment: .center)
+                VStack(alignment: .leading, spacing: 10) { lower(lines: 4, size: 13) }.frame(maxHeight: .infinity, alignment: .center)
                 VStack(spacing: 6) { ForEach(Array(([s.place] + s.others).prefix(4)), id: \.id) { PlaceRow(place: $0, me: s.place, date: s.date, state: s.state).frame(height: 46) } }
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 16)
