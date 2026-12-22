@@ -54,12 +54,15 @@ do { var s = NoorDhikrState(); s.seq = true; var bad = 0, e = ""; for x in json[
 run("reminders") { x in
     let s = try! JSONDecoder().decode(NoorState.self, from: JSONSerialization.data(withJSONObject: x["state"]!)), now = date(x["t"])
     let marks = (x["marks"] as! [String: [String: NSNumber]]).mapValues { $0.mapValues(\.doubleValue) }
-    let all = NoorReminder.list(s, marks: marks, done: x["done"] as! [String: String], from: now, limit: 9999)
+    let wake = (x["alarm"] as! [NSNumber]).last.map { Date(timeIntervalSince1970: $0.doubleValue) }
+    let all = NoorReminder.list(s, marks: marks, done: x["done"] as! [String: String], alarmsEnd: wake, from: now, limit: 9999)
     let got = all.map { "\($0.id) \(Int($0.at.timeIntervalSince1970.rounded(.down)))" }.sorted(), want = (x["want"] as! [[Any]]).map { "\($0[0]) \(Int(num($0[1])))" }.sorted()
     if got != want { return "\(s.places[0].fr) \(Set(got).symmetricDifference(want).sorted().prefix(4))" }
     if zip(all, all.dropFirst()).contains(where: { $0.at > $1.at }) { return "pas dans l'ordre" }
     if all.contains(where: { $0.title.isEmpty || $0.body.isEmpty || $0.title.contains("{") }) { return "texte vide" }
-    if NoorReminder.list(s, marks: marks, done: [:], from: now).count > 58 { return "trop de rappels" }
+    let kept = NoorReminder.list(s, marks: marks, done: [:], alarmsEnd: wake, from: now)
+    if kept.count > 59 { return "trop de rappels" }
+    if all.contains(where: { $0.id == "renew" }), !kept.contains(where: { $0.id == "renew" }) { return "relance absente" }
     let alarm = NoorReminder.alarms(s, from: now).map { Int($0.timeIntervalSince1970.rounded(.down)) }
     return alarm == (x["alarm"] as! [NSNumber]).map(\.intValue) ? nil : "réveil \(alarm) \(x["alarm"]!)"
 }

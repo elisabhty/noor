@@ -6,7 +6,8 @@ struct NoorReminder {
     var category = ""
 
     /// Tout ce qui doit sonner dans les prochains jours. iOS garde 64 rappels au plus : on prend les plus proches.
-    static func list(_ s: NoorState, marks: [String: [String: Double]], done: [String: String], place: NoorPlace? = nil, from now: Date = Date(), days: Int = 9, limit: Int = 58) -> [NoorReminder] {
+    /// `alarmsEnd` : le dernier réveil de Fajr vraiment programmé.
+    static func list(_ s: NoorState, marks: [String: [String: Double]], done: [String: String], alarmsEnd: Date? = nil, place: NoorPlace? = nil, from now: Date = Date(), days: Int = 9, limit: Int = 58) -> [NoorReminder] {
         guard let r = s.remind, let place = place ?? s.resolve() else { return [] }
         let fr = s.lang == "fr", lang = s.lang, paused = s.flags.contains("pause"), start = NoorTime.day(now, place.tz)
         var out: [NoorReminder] = []
@@ -46,11 +47,20 @@ struct NoorReminder {
                 out.append(NoorReminder(id: "iftar-\(p.id)-\(c.key)", at: m, title: fr ? "Iftar chez \(p.title(lang))" : "Iftar for \(p.title(lang))", body: fr ? "Il est \(NoorTime.clock(m, p.tz, lang)) à \(p.city(lang)). Un message lui ferait plaisir." : "It’s \(NoorTime.clock(m, p.tz, lang)) in \(p.city(lang)). A message would make them happy.", url: "place/\(p.id)"))
             }
         }
-        return Array(out.filter { $0.at > now }.sorted { $0.at < $1.at }.prefix(limit))
+        let ready = Array(out.filter { $0.at > now }.sorted { $0.at < $1.at }.prefix(limit))
+        // Le dernier maillon. À chaque passage dans l'app, ou quand iOS la réveille, il recule de plusieurs jours :
+        // il ne sort que si rien ne s'est passé depuis longtemps. Sans lui, les rappels s'arrêteraient en silence.
+        let daily = r.verse?.on == true || (!paused && (r.prayers ?? [:]).values.contains { $0.on == true || $0.last == true })
+        let end = daily ? ready.last?.at.addingTimeInterval(60) : nil, wake = alarmsEnd?.addingTimeInterval(6 * 3600)
+        guard let at = [end, wake].compactMap({ $0 }).filter({ $0 > now }).min() else { return ready }
+        let alarm = at == wake
+        let renew = NoorReminder(id: "renew", at: at, title: alarm ? (fr ? "Ton réveil de Fajr s’arrête ici" : "Your Fajr alarm stops here") : (fr ? "Tes rappels s’arrêtent ici" : "Your reminders stop here"),
+                                 body: fr ? "Ouvre Noor un instant : elle prépare les jours suivants." : "Open Noor for a moment: it will prepare the next days.", url: "today")
+        return (ready + [renew]).sorted { $0.at < $1.at }
     }
 
     /// Réveil de Fajr : une sonnerie par matin.
-    static func alarms(_ s: NoorState, place: NoorPlace? = nil, from now: Date = Date(), count: Int = 4) -> [Date] {
+    static func alarms(_ s: NoorState, place: NoorPlace? = nil, from now: Date = Date(), count: Int = 7) -> [Date] {
         guard let a = s.remind?.alarm, a.on == true, !s.flags.contains("pause"), let place = place ?? s.resolve() else { return [] }
         let start = NoorTime.day(now, place.tz), m = Double(a.minutes ?? 20) * 60
         return (0...count).map { i -> Date in

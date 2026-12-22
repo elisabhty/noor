@@ -52,7 +52,7 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
     @objc func planReminders(_ call: CAPPluginCall) {
         let ask = call.getBool("ask") ?? false
         Task {
-            let r = await NoorPlanner.shared.plan(ask: ask), alarm = await NoorAlarms.plan(ask: ask)
+            let alarm = await NoorAlarms.plan(ask: ask), r = await NoorPlanner.shared.plan(ask: ask)
             call.resolve(["ok": r.ok, "count": r.count, "alarm": alarm])
         }
     }

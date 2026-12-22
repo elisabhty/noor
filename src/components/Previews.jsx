@@ -71,7 +71,7 @@ export function PlacesMedium({ x }) {
       <div className="flex h-full flex-col gap-1 p-1.5">{rows.map((p, i) => { const c = skyAt(sunAt(x.now, p.lat, p.lng).alt), st = stateAt(p, x.now, x.s.madhab); return (
         <div key={p.id} className="flex flex-1 items-center gap-2 rounded-[17px] px-3" style={{ background: `linear-gradient(100deg, ${c[0]}, ${c[1]} 70%, ${c[2]} 260%)` }}>
           <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-bold">{i ? nameOf(p, x.lang) : cityOf(p, x.lang)}</span><span className="block truncate text-[11px] text-cream/85">{i ? diffLabel(diff(p.tz, rows[0].tz, x.now), x.lang) : x.lang === 'fr' ? 'toi' : 'you'}</span></span>
-          <span className="text-right text-[11px]"><span className="block">{prayerName(st.next.key, x.lang)}</span><span className="block tabular-nums">{fmtTime(st.next.at, p.tz, x.lang)}</span></span><span className="min-w-[58px] text-right text-[21px] font-bold tabular-nums">{short(fmtTime(x.now, p.tz, x.lang))}</span></div>); })}</div>
+          <span className="text-right text-[11px]"><span className="block">{prayerName(st.next.key, x.lang)}</span><span className="block tabular-nums">{fmtTime(st.next.at, p.tz, x.lang)}</span></span><span className={`min-w-[58px] text-right font-bold tabular-nums ${x.lang === 'fr' ? 'text-[21px]' : 'text-[17px]'}`}>{fmtTime(x.now, p.tz, x.lang)}</span></div>); })}</div>
     </Frame>
   );
 }

@@ -19,7 +19,7 @@ export default function Reminders({ onClose }) {
   const tomorrow = here && dayTimes(here, addDays(civil(now, here.tz), 1), s.madhab), a = r.alarm;
   const rings = tomorrow && fmtTime(a.mode === 'fajr' ? tomorrow[0] : a.mode === 'suhoor' ? tomorrow[0] - a.minutes * 60000 : tomorrow[1] - a.minutes * 60000, here.tz, lang);
   return (
-    <Sheet tall title={L('Rappels et réveil', 'Reminders and alarm')} sub={L('Ils suivent les heures de ton lieu, même en voyage et même si tu n’ouvres pas Noor.', 'They follow your place’s times, even when travelling and even if you don’t open Noor.')} onClose={onClose}>
+    <Sheet tall title={L('Rappels et réveil', 'Reminders and alarm')} sub={L('Noor les prépare plusieurs jours à l’avance, aux heures de ton lieu. En voyage, ouvre-la une fois à l’arrivée.', 'Noor prepares them several days ahead, at your place’s times. When travelling, open it once on arrival.')} onClose={onClose}>
       <div className="flex flex-col gap-6 pb-8">
         {!isNative && <Card className="!bg-gold/10 leading-snug">{L('Les rappels sonnent sur l’app iPhone. Tu peux déjà les régler ici.', 'Reminders ring in the iPhone app. You can already set them here.')}</Card>}
         {denied && <Card className="!bg-ember/15 leading-snug">{L('Les notifications de Noor sont coupées. Ouvre Réglages, Noor, puis Notifications.', 'Noor’s notifications are off. Open Settings, Noor, then Notifications.')}</Card>}
@@ -32,7 +32,7 @@ export default function Reminders({ onClose }) {
         <Group title={L('Avant que le temps finisse', 'Before the time ends')} foot={L('Seulement si la prière n’est pas cochée, 30 minutes avant la fin.', 'Only if the prayer isn’t ticked, 30 minutes before the end.')}>
           {FIVE.filter((k) => k !== 'isha').map((k) => <Row key={k} title={prayerName(k, lang)} right={<Toggle on={r.prayers[k]?.last} label={L(`Fin de ${prayerName(k, 'fr')}`, `End of ${prayerName(k, 'en')}`)} onChange={(v) => { prayer(k, { last: v }); if (v && !s.track) set({ track: true, trackedSince: s.trackedSince || today(s) }); if (v && isNative) planReminders(true); }} />} />)}
         </Group>
-        <Group title={L('Réveil de Fajr', 'Fajr alarm')} foot={cap.alarm || !isNative ? L('Un vrai réveil : il sonne même en silencieux. Il se règle seul chaque jour.', 'A real alarm: it rings even in silent mode. It sets itself every day.') : L('Il faut iOS 26 ou plus.', 'Requires iOS 26 or later.')}>
+        <Group title={L('Réveil de Fajr', 'Fajr alarm')} foot={cap.alarm || !isNative ? L('Un vrai réveil : il sonne même en silencieux. Noor suit le soleil et l’avance ou le recule de quelques minutes chaque jour.', 'A real alarm: it rings even in silent mode. Noor follows the sun and moves it by a few minutes each day.') : L('Il faut iOS 26 ou plus.', 'Requires iOS 26 or later.')}>
           <Row title={L('Me réveiller', 'Wake me up')} sub={a.on && rings ? L(`Demain à ${rings}`, `Tomorrow at ${rings}`) : undefined} right={<Toggle on={a.on} label={L('Réveil de Fajr', 'Fajr alarm')} onChange={(v) => save({ alarm: { ...a, on: v } }, v)} />} />
           {a.on && <><Pick on={a.mode === 'last'} title={L('Dormir le plus possible', 'Sleep as long as possible')} sub={L('20 minutes avant le lever du soleil', '20 minutes before sunrise')} onClick={() => save({ alarm: { on: true, mode: 'last', minutes: 20 } })} />
             <Pick on={a.mode === 'fajr'} title={L('À l’heure de Fajr', 'At Fajr time')} onClick={() => save({ alarm: { on: true, mode: 'fajr', minutes: 0 } })} />

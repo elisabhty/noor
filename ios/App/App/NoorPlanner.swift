@@ -9,17 +9,17 @@ final class NoorPlanner: NSObject, UNUserNotificationCenterDelegate {
 
     typealias Item = NoorReminder
 
-    /// Reprogramme tout. `ask` : la personne vient d'activer un rappel, on peut demander l'autorisation.
+    /// Reprogramme tout, après les réveils. `ask` : la personne vient d'activer un rappel, on peut demander l'autorisation.
     @discardableResult func plan(ask: Bool) async -> (ok: Bool, count: Int) {
-        let s = NoorStore.state, list = NoorReminder.list(s, marks: NoorStore.marks, done: NoorStore.done)
+        let s = NoorStore.state, list = NoorReminder.list(s, marks: NoorStore.marks, done: NoorStore.done, alarmsEnd: NoorAlarms.end), wanted = list.contains { $0.id != "renew" }
         var status = await center.notificationSettings().authorizationStatus
-        if status == .notDetermined && ask && !list.isEmpty {
+        if status == .notDetermined && ask && wanted {
             _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
             status = await center.notificationSettings().authorizationStatus
         }
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { !$0.hasPrefix("once-") }
         center.removePendingNotificationRequests(withIdentifiers: old)
-        guard status == .authorized || status == .provisional || status == .ephemeral else { return (list.isEmpty, 0) }
+        guard status == .authorized || status == .provisional || status == .ephemeral else { return (!wanted, 0) }
         let done = UNNotificationAction(identifier: "PRAYED", title: s.lang == "fr" ? "J’ai prié" : "I prayed", options: [], icon: UNNotificationActionIcon(systemImageName: "checkmark"))
         center.setNotificationCategories([UNNotificationCategory(identifier: "prayer", actions: [done], intentIdentifiers: [])])
         for x in list { try? await center.add(NoorPlanner.request(x)) }
@@ -50,8 +50,8 @@ final class NoorPlanner: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func refreshEverything() async {
-        await plan(ask: false)
         await NoorAlarms.plan(ask: false)
+        await plan(ask: false)
         await NoorIsland.refresh(start: false)
         WidgetCenter.shared.reloadAllTimelines()
     }

@@ -57,9 +57,14 @@ out.reminders = N(400, () => {
     if (remind.verse.on) want.push([`verse-${k}`, remind.verse.prayer ? five[remind.verse.prayer] + 10 * M : at(c, 450)]);
     const kc = addDays(civil(now, kin.tz), i); if (hijriOf(kc, adjust).month === 9) want.push([`iftar-k-${keyOf(kc)}`, +dayTimes(kin, kc, madhab)[4]]);
   }
-  const alarm = []; if (remind.alarm.on && !pausing) for (let i = 0; i < 6 && alarm.length < 4; i++) { const t = dayTimes(here, addDays(c0, i), madhab), x = remind.alarm.mode === 'fajr' ? +t[0] : remind.alarm.mode === 'suhoor' ? +t[0] - remind.alarm.minutes * M : +t[1] - remind.alarm.minutes * M; if (x > +now && i <= 4) alarm.push(sec(x)); }
+  const alarm = []; if (remind.alarm.on && !pausing) for (let i = 0; i <= 7 && alarm.length < 7; i++) { const t = dayTimes(here, addDays(c0, i), madhab), x = remind.alarm.mode === 'fajr' ? +t[0] : remind.alarm.mode === 'suhoor' ? +t[0] - remind.alarm.minutes * M : +t[1] - remind.alarm.minutes * M; if (x > +now) alarm.push(sec(x)); }
+  // Le message de relance : juste après le dernier rappel quotidien, ou six heures après le dernier réveil.
+  const ready = want.filter(([, x]) => x > +now).sort((a, b) => a[1] - b[1]).map(([a, b]) => [a, sec(b)]);
+  const daily = remind.verse.on || (!pausing && Object.values(prayers).some((o) => o.on || o.last)), ends = [];
+  if (daily && ready.length) ends.push(ready.at(-1)[1] + 60); if (alarm.length) ends.push(alarm.at(-1) + 6 * 3600);
+  if (ends.length) ready.push(['renew', Math.min(...ends)]);
   return { state: { v: 2, lang: pick(['fr', 'en']), name: '', here: 'h', follow: false, phoneZone: here.tz, places: [here, kin], madhab, adjust, sunset: true, every: 'moment', reason: null, flags, weights: {}, hidden: {}, qada: 0, remind }, marks, done, t: sec(now), alarm,
-    want: want.filter(([, x]) => x > sec(now) * 1000).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([a, b]) => [a, sec(b)]) };
+    want: ready };
 });
 writeFileSync(new URL('./cases.json', import.meta.url), JSON.stringify(out));
 console.log(Object.entries(out).map(([k, v]) => `${k} ${v.length}`).join(', '));
