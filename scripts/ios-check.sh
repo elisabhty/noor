@@ -39,9 +39,14 @@ galerie)
   xcodebuild -project ios/Checks/NoorChecks.xcodeproj -scheme NoorGallery -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath build-checks "${sign[@]}" build > sortie/galerie.log 2>&1
   errors sortie/galerie.log
   out="$PWD/sortie/widgets"; app=build-checks/Build/Products/Debug-maccatalyst/NoorGallery.app
-  NOOR_GALERIE="$out" "$app/Contents/MacOS/NoorGallery" > sortie/galerie-app.log 2>&1 & pid=$!
-  for _ in $(seq 1 90); do [ -f "$out/fini.txt" ] && break; kill -0 $pid 2>/dev/null || break; sleep 2; done
-  kill $pid 2>/dev/null; echo "CAPTURE galerie : $(ls "$out" | wc -l) fichiers"; tail -5 sortie/galerie-app.log; [ -f "$out/fini.txt" ] ;;
+  open -n --env NOOR_GALERIE="$out" --stdout "$PWD/sortie/galerie-app.log" --stderr "$PWD/sortie/galerie-err.log" "$app" || echo "open a échoué"
+  for i in $(seq 1 60); do [ -f "$out/fini.txt" ] && break; sleep 2; done
+  echo "CAPTURE galerie : $(ls "$out" | wc -l) fichiers"; tail -5 sortie/galerie-app.log sortie/galerie-err.log
+  if [ ! -f "$out/fini.txt" ]; then
+    pid=$(pgrep -x NoorGallery | head -1); echo "processus : ${pid:-aucun}"; [ -n "$pid" ] && sample "$pid" 2 -file sortie/galerie-pile.txt > /dev/null 2>&1
+    log show --last 4m --style compact --predicate 'process == "NoorGallery" OR eventMessage CONTAINS "NoorGallery"' 2>/dev/null | tail -60 > sortie/galerie-journal.txt; screencapture -x sortie/ecran.png 2>/dev/null; exit 1
+  fi
+  pkill -x NoorGallery; exit 0 ;;
 essai)
   simulator
   xcrun simctl install "$sim" build/Build/Products/Debug-iphonesimulator/App.app; echo "app installée à $(date +%H:%M:%S)"
