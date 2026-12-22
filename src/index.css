@@ -17,6 +17,8 @@
 }
 
 html, body, #root { height: 100%; }
+html { touch-action: manipulation; } /* deux touches rapides sur le dhikr ne doivent pas zoomer */
+button { touch-action: manipulation; }
 body {
   margin: 0; background: var(--color-night); color: var(--color-cream);
   font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
