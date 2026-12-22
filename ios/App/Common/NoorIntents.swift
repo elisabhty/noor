@@ -5,7 +5,7 @@ import WidgetKit
 /// Noms des widgets : l'app s'en sert pour ne rafraîchir que ceux qui changent.
 enum NoorKind {
     static let moment = "NoorMoment", prayers = "NoorPrayers", places = "NoorPlaces", world = "NoorWorld"
-    static let verse = "NoorVerse", dhikr = "NoorDhikr", calendar = "NoorCalendar"
+    static let verse = "NoorVerse", dhikr = "NoorDhikr", calendar = "NoorCalendar", word = "NoorWord"
 }
 
 /// L'app branche ici ce que seul son processus peut faire : retirer un rappel, avancer la Dynamic Island, prévenir la page.

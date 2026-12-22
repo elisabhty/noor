@@ -43,7 +43,7 @@ final class HomeScreenTests: XCTestCase {
         guard tap("Commencer", 60) else { shot("01-echec"); tree("arbre-app", noor); return XCTFail("l'accueil ne s'affiche pas") }
         let name = noor.webViews.textFields.firstMatch
         if name.waitForExistence(timeout: 8) { name.tap(); name.typeText("Elisa\n") }
-        tap("J’ai besoin de paix"); tap("Continuer"); tap("C’est récent"); tap("Continuer"); tap("Je déchiffre lentement"); tap("Continuer")
+        tap("J’ai besoin de paix"); tap("Continuer"); tap("Je prie de temps en temps"); tap("Continuer"); tap("Je déchiffre lentement"); tap("Continuer")
         tap("Continuer"); tap("Mes heures de prière"); tap("Continuer")
         sleep(1); shot("02-ville")
         tap("Paris"); sleep(1); shot("03-ciel"); tap("Continuer")
@@ -59,13 +59,16 @@ final class HomeScreenTests: XCTestCase {
         shot("07-aujourdhui")
         if !noor.webViews.buttons["Prières"].exists { tree("arbre-app", noor) }
         tap("Prières"); sleep(1); shot("08-prieres")
-        tap("Widgets"); sleep(1); shot("09-widgets")
-        tap("Accueil"); sleep(1)
+        // L'espace Apprendre : quelques étapes de la prière guidée, puis le mot du moment.
+        tap("Apprendre"); sleep(1); shot("09-apprendre")
+        tap("Prier avec Noor"); sleep(1); tap("Commencer"); sleep(1); shot("09-priere-1"); for _ in 0..<5 { tap("Suivant") }; shot("09-priere-2"); tap("Arrêter"); sleep(1)
+        tap("La voix des miens"); sleep(1); tap("Enregistrer"); allow(); sleep(3); shot("09-voix"); tap("Terminer"); sleep(1); shot("09-voix-fin"); tap("Fermer"); sleep(1)
+        tap("Accueil"); sleep(1); tap("Tes widgets"); sleep(1); shot("09-widgets"); tap("Fermer"); sleep(1)
     }
 
     func test2Island() {
         noor.activate(); sleep(2)
-        tap("Widgets"); sleep(1)
+        tap("Tes widgets"); sleep(1)
         let island = noor.webViews.switches["Dynamic Island"].firstMatch
         if island.waitForExistence(timeout: 5) { island.tap() } else { tap("Dynamic Island") }
         sleep(3); shot("10-ile-app")
@@ -121,10 +124,10 @@ final class HomeScreenTests: XCTestCase {
     func test3Widgets() {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
         home.swipeLeft(); sleep(1); shot("19-ecran")
-        // Ordre de la galerie : Noor P M G, Les cinq prières P M G, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
-        let all = [("noor-m", 1), ("lieux-m", 7), ("prieres-m", 4), ("dhikr-p", 14), ("date-p", 16), ("monde-m", 9), ("lieux-g", 8), ("prieres-g", 5)]
+        // Ordre de la galerie : Noor P M G, Les cinq prières P M G, Le mot P M, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
+        let all = [("noor-m", 1), ("mot-m", 7), ("prieres-m", 4), ("dhikr-p", 16), ("date-p", 18), ("lieux-m", 9), ("monde-m", 11), ("lieux-g", 10), ("prieres-g", 5)]
         // NOOR_COURT : seulement ceux qu'on touche ensuite.
-        let wanted = ProcessInfo.processInfo.environment["NOOR_COURT"] == nil ? all : [all[3], all[2]]
+        let wanted = ProcessInfo.processInfo.environment["NOOR_COURT"] == nil ? all : [all[3], all[2], all[1]]
         for (i, (name, n)) in wanted.enumerated() {
             guard gallery(i == 0) else { say("ABSENT galerie pour \(name)"); if i == 0 { return XCTFail("la galerie de widgets ne s'ouvre pas") }; continue }
             page(n); shot("30-galerie-\(name)"); if spring(["Ajouter le widget", "Add Widget"], 5, contains: true) { say("posé \(name)") }
@@ -140,7 +143,7 @@ final class HomeScreenTests: XCTestCase {
     /// Cocher et compter depuis l'écran d'accueil, sans ouvrir l'app, puis vérifier que l'app le sait.
     func test4Interact() {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
-        var prayed = false, counted = false
+        var prayed = false, counted = false, heard = false
         func find(_ text: String) -> XCUIElement? {
             let q = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text))
             return (0..<min(q.count, 8)).map { q.element(boundBy: $0) }.reversed().first { $0.isHittable }
@@ -150,11 +153,12 @@ final class HomeScreenTests: XCTestCase {
         for i in 0..<5 {
             if !prayed, let p = find("Dhuhr") { p.tap(); usleep(700_000); shot("60-coche-\(i)-aussitot"); sleep(15); shot("60-coche-\(i)-apres"); prayed = true }
             if !counted, let d = find("Subhan") { for _ in 0..<3 { d.tap(); sleep(2) }; shot("61-dhikr-\(i)-aussitot"); sleep(12); shot("61-dhikr-\(i)-apres"); counted = true }
-            if prayed && counted { break }
+            if !heard, let w = find("J’ai entendu") { w.tap(); sleep(1); shot("61-mot-\(i)-aussitot"); sleep(12); shot("61-mot-\(i)-apres"); heard = true }
+            if prayed && counted && heard { break }
             home.swipeRight(); sleep(2)
         }
-        say("coché \(prayed), compté \(counted)")
-        noor.activate(); sleep(3); tap("Prières"); sleep(1); shot("62-app-prieres"); tap("Dhikr"); sleep(1); shot("63-app-dhikr")
+        say("coché \(prayed), compté \(counted), mot entendu \(heard)")
+        noor.activate(); sleep(3); tap("Prières"); sleep(1); shot("62-app-prieres"); tap("Dhikr"); sleep(1); shot("63-app-dhikr"); tap("Apprendre"); sleep(1); shot("64-app-mot")
     }
 
     /// Les phrases de Siri apparaissent dans l'app Raccourcis.

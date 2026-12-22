@@ -1,6 +1,6 @@
 // Liens noor://… ouverts par les widgets, Siri, les notifications et la Dynamic Island. Seules ces adresses sont acceptées.
-const TABS = ['today', 'quran', 'prayers', 'dhikr', 'widgets'];
-const SHEETS = ['world', 'light', 'calendar', 'reminders', 'qibla', 'flight', 'ask', 'settings', 'journey', 'add'];
+const TABS = ['today', 'quran', 'prayers', 'learn', 'dhikr'];
+const SHEETS = ['world', 'light', 'calendar', 'reminders', 'qibla', 'flight', 'ask', 'settings', 'journey', 'add', 'widgets', 'word', 'pray', 'wudu', 'doubts', 'voices', 'imam', 'words'];
 export function parseLink(url) {
   const m = /^(?:noor:\/\/|#)([a-z]+)(?:\/([\w:-]{1,40}))?(?:\?(.*))?$/i.exec(url || ''); if (!m) return null;
   const [, name, arg] = m, q = new URLSearchParams(m[3] || '');

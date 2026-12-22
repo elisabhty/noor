@@ -10,6 +10,7 @@ const FR = {
   'The world': 'Le monde', 'Day, night, and your people on the map.': 'Le jour, la nuit, et les tiens sur la carte.',
   Verse: 'Verset', 'A verse that fits the moment, or a theme you pick.': 'Un verset qui convient au moment, ou au thème que tu choisis.',
   'Tap to count, without opening the app.': 'Touche pour compter, sans ouvrir l’app.',
+  'The word of your prayer': 'Le mot de ta prière', 'One word to listen for in your next prayer.': 'Un mot à écouter dans ta prochaine prière.', 'I heard this word': 'J’ai entendu ce mot', Word: 'Mot',
   'Hijri date': 'Date hégirienne', 'The Hijri date, and the days until Ramadan.': 'La date hégirienne, et les jours avant le Ramadan.',
   'I prayed': 'J’ai prié', 'Tick the current prayer.': 'Coche la prière en cours.', 'Open the compass.': 'Ouvre la boussole.', 'Dhikr %lld': 'Dhikr %lld',
   'Tick a prayer': 'Cocher une prière', Day: 'Jour', Prayer: 'Prière', 'Count a dhikr': 'Compter un dhikr', 'Ticks the current prayer in Noor.': 'Coche la prière en cours dans Noor.', 'Opens the compass in Noor.': 'Ouvre la boussole de Noor.',
@@ -33,6 +34,7 @@ const PHRASES = {
 };
 const PLIST = {
   NSLocationWhenInUseUsageDescription: ['Noor finds your city to calculate your prayer times and orient the qibla compass. Your location stays on your iPhone.', 'Noor trouve ta ville pour calculer tes heures de prière et orienter la boussole de la qibla. Ta position reste sur ton iPhone.'],
+  NSMicrophoneUsageDescription: ['Noor records the voice of someone you love reciting your prayer. It stays on your iPhone.', 'Noor enregistre la voix de quelqu’un que tu aimes en train de réciter ta prière. Elle reste sur ton iPhone.'],
   NSAlarmKitUsageDescription: ['Noor sets an alarm for Fajr that follows the sun, day after day.', 'Noor règle un réveil pour Fajr qui suit le soleil, jour après jour.'],
 };
 

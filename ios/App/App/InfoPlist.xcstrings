@@ -34,6 +34,23 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor records the voice of someone you love reciting your prayer. It stays on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor enregistre la voix de quelqu’un que tu aimes en train de réciter ta prière. Elle reste sur ton iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

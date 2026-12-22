@@ -11,7 +11,7 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
     public let identifier = "NoorBridgePlugin"
     public let jsName = "NoorBridge"
     public let pluginMethods: [CAPPluginMethod] = [
-        "setItems", "getItems", "startIsland", "stopIsland", "planReminders", "remindAt", "capabilities", "openSettings", "understand", "startHeading", "stopHeading",
+        "setItems", "getItems", "startIsland", "stopIsland", "planReminders", "remindAt", "capabilities", "openSettings", "understand", "startHeading", "stopHeading", "keepAwake", "startSujud", "stopSujud",
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private lazy var compass = CLLocationManager()
@@ -34,6 +34,7 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
             DispatchQueue.main.async { NoorRouter.quickActions(NoorStore.state) }
         } else {
             if changed.contains("marks") || changed.contains("done") { for k in [NoorKind.moment, NoorKind.prayers] { WidgetCenter.shared.reloadTimelines(ofKind: k) } }
+            if changed.contains("words") || changed.contains("wordLast") { WidgetCenter.shared.reloadTimelines(ofKind: NoorKind.word) }
             if changed.contains("dhikr") { WidgetCenter.shared.reloadTimelines(ofKind: NoorKind.dhikr) }
         }
         if #available(iOS 18.0, *), changed.contains("dhikr") { ControlCenter.shared.reloadControls(ofKind: "com.hormend.noor.control.dhikr") }
@@ -84,6 +85,32 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
         }
         Task { let t = await NoorUnderstand.topic(for: text, among: topics); call.resolve(t.map { ["topic": $0] } ?? [:]) }
     }
+
+    // MARK: Prière guidée
+
+    @objc func keepAwake(_ call: CAPPluginCall) { let on = call.getBool("on") ?? false; DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on; call.resolve() } }
+
+    /// Compteur de prosternations. L'iPhone est posé à plat devant soi : son capteur de proximité sent le visage s'approcher.
+    /// iOS éteint l'écran tant qu'on est près, et le rallume quand on se relève.
+    @objc func startSujud(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let d = UIDevice.current
+            d.isProximityMonitoringEnabled = true
+            // Sur un appareil sans capteur, le réglage reste à faux.
+            guard d.isProximityMonitoringEnabled else { call.resolve(["ok": false]); return }
+            NotificationCenter.default.removeObserver(self, name: UIDevice.proximityStateDidChangeNotification, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(self.near), name: UIDevice.proximityStateDidChangeNotification, object: nil)
+            call.resolve(["ok": true])
+        }
+    }
+    @objc func stopSujud(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            NotificationCenter.default.removeObserver(self, name: UIDevice.proximityStateDidChangeNotification, object: nil)
+            UIDevice.current.isProximityMonitoringEnabled = false; call.resolve()
+        }
+    }
+    /// On compte quand la personne se relève : une prosternation finie, une seule fois.
+    @objc private func near() { if !UIDevice.current.proximityState { notifyListeners("sujud", data: [:]) } }
 
     // MARK: Boussole
 

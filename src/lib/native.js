@@ -33,6 +33,17 @@ export async function watchHeading(onHeading) {
   if (!seen) { stop(); return null; }
   return stop;
 }
+// Garder l'écran allumé pendant une prière guidée ou les ablutions.
+let lock = null;
+export async function keepAwake(on) {
+  if (isNative) { safe(() => Bridge.keepAwake({ on })); return; }
+  try { if (on) lock = await navigator.wakeLock?.request('screen'); else { await lock?.release(); lock = null; } } catch { /* pas grave : l'écran suivra son réglage */ }
+}
+// Compteur de prosternations : l'iPhone posé à plat sent qu'on s'approche (capteur de proximité). Renvoie une fonction d'arrêt, ou null.
+export async function watchSujud(onSujud) {
+  if (!isNative) return null;
+  try { const h = await Bridge.addListener('sujud', onSujud), r = await Bridge.startSujud(); if (!r?.ok) { h.remove(); return null; } return () => { h.remove(); Bridge.stopSujud().catch(() => {}); }; } catch { return null; }
+}
 export const onWidgetChange = (f) => { if (isNative) Bridge.addListener('widget', f).catch?.(() => {}); };
 // Adresse à ouvrir : notification touchée, Siri, action rapide de l'icône.
 export const onOpenLink = (f) => { if (isNative) Bridge.addListener('open', ({ url }) => f(url)).catch?.(() => {}); };

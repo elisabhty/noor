@@ -6,6 +6,7 @@ struct NoorWidgetsBundle: WidgetBundle {
     var body: some Widget {
         MomentWidget()
         PrayersWidget()
+        WordWidget()
         PlacesWidget()
         WorldWidget()
         VerseWidget()

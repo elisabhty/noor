@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Check, ChevronDown, ChevronRight, MapPin, Plus, Search, Settings2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, LayoutGrid, MapPin, Plus, Search, Settings2, X } from 'lucide-react';
 import { useStore, set, cityOf, contextOf, editPlace, hereOf, hideMoment, isGuess, lightOf, nameOf, others, paused, setDhikr, setHere, toggleMark, togglePause, today, addPlace, finish } from '../lib/store.js';
 import { cardFor, ramadanNow } from '../lib/cards.js';
 import { FIVE, dayTimes, fiveOf, hijriNow, stateAt } from '../lib/prayer.js';
@@ -12,6 +12,8 @@ import { addDays, civil, diff, diffLabel, fmtDate, fmtLeft, fmtTime, keyOf, phon
 import useNow from '../lib/useNow.js';
 import Noor from '../components/Noor.jsx';
 import Sky, { Night, skyOf } from '../components/Sky.jsx';
+import { LessonCard, WordCard } from '../components/Learning.jsx';
+import { isLearning } from '../lib/salah.js';
 import { VerseActions, VerseBody } from '../components/Verse.jsx';
 import { MomentIcon } from '../components/icons.jsx';
 import { Btn, Card, IconBtn, Label, success, tick, useL } from '../components/ui.jsx';
@@ -77,7 +79,9 @@ export default function Today({ open, goTab, goSurah }) {
       <div className="mx-auto flex max-w-[40rem] flex-col gap-4 pt-4">
         <button type="button" onClick={() => { tick(); open('ask'); }} className="press flex min-h-[3.4rem] w-full items-center gap-3 rounded-full bg-card/80 px-5 text-left text-mute"><Search size={20} className="text-gold" aria-hidden /><span className="flex-1">{L('Demande à Noor', 'Ask Noor')}</span></button>
         {s.travel && <Travel open={open} />}
-        {card && !s.travel && <NowCard card={card} open={open} goTab={goTab} goSurah={goSurah} />}
+        {isLearning(s) && <LessonCard open={open} />}
+        {card && !s.travel && !(isLearning(s) && !['pray', 'iftar'].includes(card.act) && card.kind === 'moment') && <NowCard card={card} open={open} goTab={goTab} goSurah={goSurah} />}
+        <WordCard open={open} />
         {verse && <Card className="rise" key={verse.verse.r}><Label>{WHY[verse.why][lang === 'fr' ? 0 : 1]}</Label><div className="mt-2"><VerseBody v={verse.verse} /></div><div className="mt-4"><VerseActions v={verse.verse} onRead={goSurah} /></div></Card>}
         <section>
           <div className="mb-2 mt-2 flex items-center justify-between"><h2 className="text-[1.25rem] font-bold">{L('Tes lieux', 'Your places')}</h2>{<button type="button" onClick={() => { tick(); open('world'); }} className="flex min-h-11 items-center gap-1 font-semibold text-gold">{L('Carte et fuseaux', 'Map and time zones')}<ChevronRight size={18} aria-hidden /></button>}</div>
@@ -90,6 +94,7 @@ export default function Today({ open, goTab, goSurah }) {
           <span className="flex-1"><Label>{L('Ton parcours', 'Your journey')}</Label><span className="block text-[1.0625rem] font-bold leading-snug">{todo === -1 ? (s.journeyDone.length >= 7 ? L('Terminé. En choisir un autre ?', 'Complete. Choose another?') : L('À demain pour la suite', 'More tomorrow')) : plan.days[todo][lang]}</span></span>
           <span className="flex gap-1" aria-hidden>{plan.days.map((_, i) => <span key={i} className={`h-2 w-2 rounded-full ${s.journeyDone.includes(i) ? 'bg-gold' : 'bg-line'}`} />)}</span>
         </button>
+        <button type="button" onClick={() => { tick(); open('widgets'); }} className="press flex min-h-14 items-center gap-3 rounded-[1.6rem] bg-card/80 px-5 text-left"><LayoutGrid size={20} className="text-gold" aria-hidden /><span className="flex-1 font-semibold">{L('Tes widgets', 'Your widgets')}</span><ChevronRight size={18} className="text-mute" aria-hidden /></button>
         {event && <button type="button" onClick={() => { tick(); open('calendar'); }} className="press mb-2 flex min-h-14 items-center justify-between gap-3 rounded-[1.6rem] bg-card/80 px-5 text-left"><span className="font-semibold">{event.e[lang]}</span><span className="text-mute">{L(`dans ${event.inDays + 1} jour${event.inDays ? 's' : ''}`, `in ${event.inDays + 1} day${event.inDays ? 's' : ''}`)}</span></button>}
       </div>
     </div>

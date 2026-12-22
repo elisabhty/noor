@@ -10,6 +10,7 @@ import { qibla, sunQibla } from './qibla.js';
 import { callWindows } from './call.js';
 import { matchTopics, isCrisis, HELPLINES } from './topics.js';
 import { prayerName } from './moments.js';
+import { RAKAT, askSalah } from './salah.js';
 
 const has = (n, list) => list.find((x) => ` ${n} `.includes(` ${x} `));
 const starts = (n, list) => n.split(' ').some((w) => list.some((x) => w.startsWith(x)));
@@ -120,6 +121,12 @@ export function ask(raw, ctx) {
 
   // Un verset : « 2:255 », « sourate 18 verset 10 », « ayat al kursi ».
   if (has(n, ['ayat al kursi', 'ayat el kursi', 'ayatul kursi', 'ayat koursi', 'ayat al koursi', 'verset du trone', 'throne verse'])) return { kind: 'verses', title: 'Ayat al-Kursi', refs: ['2:255'] };
+  // Prier : gestes, mots, doutes, définitions. Avant les sourates, pour que « je ne connais pas la Fatiha » ouvre la leçon et pas le texte.
+  const p1 = findPrayer(n), pr = askSalah(n, p1?.key);
+  if (pr) {
+    if ('rakat' in pr) return pr.rakat && RAKAT[pr.rakat] ? { kind: 'rakat', title: prayerName(pr.rakat, lang), big: L(`${RAKAT[pr.rakat]} rak’at`, `${RAKAT[pr.rakat]} rak’ahs`), prayer: pr.rakat, sub: RAKAT[pr.rakat] === 4 ? L('Deux en voyage.', 'Two when travelling.') : '' } : { kind: 'rakat', title: L('Les cinq prières', 'The five prayers'), big: L('17 rak’at par jour', '17 rak’ahs a day'), sub: Object.entries(RAKAT).map(([k, v]) => `${prayerName(k, lang)} ${v}`).join(' · ') };
+    return { kind: 'salah', ...pr };
+  }
   const quranic = starts(n, ['sourate', 'surah', 'sura', 'verset', 'verse', 'ayah', 'ayat', 'aya', 'chapitre', 'coran', 'quran']);
   let m = raw.trim().match(/^\D{0,12}(\d{1,3})\s*[:.]\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*$/) || (quranic && n.match(/(\d{1,3})\D+(\d{1,3})(?:\D+(\d{1,3}))?/));
   if (m) { const s = surahs[+m[1] - 1], a = +m[2], b = +(m[3] || m[2]); if (s && a >= 1 && a <= s.n && b >= a && b <= s.n && b - a < 12 && (quranic || +m[1] > 24 || +m[2] > 59 || !findPlace(n, ctx))) return { kind: 'verses', title: `${s.name} ${m[1]}:${a}${b > a ? `-${b}` : ''}`, refs: [`${m[1]}:${a}${b > a ? `-${b}` : ''}`] }; }
@@ -133,7 +140,7 @@ export function ask(raw, ctx) {
     }
   }
 
-  { const bareName = n.replace(/^(al|an|ar|as|ash|at|az|ad|el) /, ''), hit = [...surahNames, ...EXTRA].find(([w]) => w === n || w === bareName); if (hit && !['asr', 'nas'].includes(n)) { const s = surahs[hit[1] - 1]; return { kind: 'surah', title: s.name, sub: `${s[lang]} · ${s.n} ${L('versets', 'verses')}`, id: hit[1] }; } }
+  { const bareName = n.replace(/^(al|an|ar|as|ash|at|az|ad|el) /, ''), hit = [...surahNames, ...EXTRA].find(([w]) => w === n || w === bareName); if (hit && !['asr', 'nas', 'fajr'].includes(n)) { const s = surahs[hit[1] - 1]; return { kind: 'surah', title: s.name, sub: `${s[lang]} · ${s.n} ${L('versets', 'verses')}`, id: hit[1] }; } }
 
   const clock = findClock(n), prayer = findPrayer(n), found = findPlace(n, ctx), place = found?.place || here;
   const date = findDate(n, place ? civil(now, place.tz) : today), day = date?.c || (place ? civil(now, place.tz) : today);
@@ -189,6 +196,9 @@ export function ask(raw, ctx) {
   // Une prière précise.
   if (prayer && place && !(prayer.key === 'asr' && quranic)) {
     const howLong = starts(n, ['combien', 'reste']) || has(n, ['how long', 'time until', 'time left', 'dans combien']);
+    // « Combien de temps il me reste pour Asr ? » pendant Asr : c'est la fin de la prière en cours qui compte.
+    const live = !date && stateAt(place, now, madhab), until = has(n, ['jusqu a quand', 'jusqu a quelle heure', 'until when', 'too late', 'trop tard', 'encore prier', 'still pray', 'fin de']);
+    if (live?.current?.key === prayer.key && now < live.end && (howLong || until)) return { kind: 'prayer', title: L(`${prayerName(prayer.key, 'fr')}, il te reste`, `${prayerName(prayer.key, 'en')}, you have`), big: fmtLeft(live.end - now, lang), sub: L(`jusqu’à ${fmtTime(live.end, place.tz, 'fr')}`, `until ${fmtTime(live.end, place.tz, 'en')}`), place, day };
     let at = dayTimes(place, day, madhab)[PRAYER_KEYS.indexOf(prayer.key)], d = day;
     if (!date && at < now) { d = addDays(day, 1); at = dayTimes(place, d, madhab)[PRAYER_KEYS.indexOf(prayer.key)]; }
     const title = `${prayerName(prayer.key, lang)}${other ? ` ${L('à', 'in')} ${place[lang]}` : ''}${dayName ? `, ${dayName}` : !date && d !== day ? L(', demain', ', tomorrow') : ''}`;

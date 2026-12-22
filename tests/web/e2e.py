@@ -24,7 +24,7 @@ def check(name, cond):
     if cond: ok+=1
     else: bad.append(name); print("✗",name)
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
+    b=p.chromium.launch(executable_path=CHROME,args=["--no-sandbox","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--autoplay-policy=no-user-gesture-required"])
     def page(t="2026-12-22T14:44:00", extra=None, hash="", tz="Europe/Paris", raw=None):
         ctx=b.new_context(viewport={"width":390,"height":844},locale="fr-FR",timezone_id=tz,has_touch=True,reduced_motion="reduce",accept_downloads=True); pg=ctx.new_page(); pg.errs=[]
         pg.on("pageerror",lambda e:pg.errs.append(str(e))); pg.set_default_timeout(6000)
@@ -69,10 +69,30 @@ with sync_playwright() as p:
     # 10. première version reprise
     old={"onboarded":True,"lang":"fr","name":"Elisa","reason":"peace","place":{"name":"Paris","lat":48.8566,"lng":2.3522},"method":"france12","favs":["2:152"],"dhikrTotal":50}
     ctx=b.new_context(viewport={"width":390,"height":844},locale="fr-FR",timezone_id="Europe/Paris"); pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); ctx.add_init_script(f"if(!localStorage.getItem('noor.v2'))localStorage.setItem('noor.v1',{json.dumps(json.dumps(old))})"); pg.goto(BASE+"?t=2026-12-22T14:44:00"); pg.wait_for_timeout(900); check("version 1 reprise sans refaire l’accueil", pg.locator("header").get_by_text("Paris").count()==1 and not errs); ctx.close()
-    # 11. sans aucun lieu
+    # 11. apprendre : ablutions, prière guidée jusqu'au bout, étape cochée
+    B=lambda pg,n,**k: pg.get_by_role("button",name=n,**k).last
+    pg=page(extra={"pray":"new"}); check("première étape sur l'accueil", pg.get_by_text("Te préparer : les ablutions").count()==1); B(pg,"Commencer, 3 min").click()
+    for _ in range(8): B(pg,"Suivant").click()
+    B(pg,"Étape terminée").click(); pg.wait_for_timeout(300); check("ablutions apprises, étape 2", S(pg)["path"]==["wudu"] and pg.get_by_text("étape 2 sur 7").count()==1)
+    pg.goto(f"{BASE}?t=2026-12-22T14:44:00#pray"); pg.reload(); pg.wait_for_timeout(600); B(pg,"Gestes seuls").count(); pg.get_by_role("radio",name="Gestes seuls").click(); B(pg,"Commencer Asr").click(); n=0
+    while pg.get_by_text("C’était un entraînement, ou ta vraie prière ?").count()==0 and n<60: pg.get_by_role("button",name="Suivant").last.click(); n+=1
+    check("Asr : 36 gestes", n==36); B(pg,"J’ai prié Asr").click(); pg.wait_for_timeout(200); check("Asr cochée depuis la prière guidée", S(pg)["marks"]["2026-12-22"].get("asr") is not None)
+    B(pg,"Oui").click(); pg.wait_for_timeout(200); check("mot entendu", S(pg)["words"]["rabb"]["n"]==1); check("aucune erreur 11", not pg.errs); print(pg.errs[:3]); pg.context.close()
+    # 12. le mot : après la prière, on répond, et le mot suivant arrive
+    pg=page(extra={"pray":"five"}); check("le mot d'Asr", pg.get_by_text("Le mot de Asr").count()==1); B(pg,"J’ai prié").click(); pg.wait_for_timeout(300); pg.get_by_role("button",name="Pas cette fois").click(); pg.wait_for_timeout(200); check("pas entendu : le même mot revient à Maghrib", pg.get_by_text("Le mot de Maghrib").count()==1 and not S(pg)["words"].get("rabb")); pg.context.close()
+    # 13. la voix d'un proche : enregistrer, envoyer, recevoir, puis la prière avance seule avec elle
+    pg=page(extra={"pray":"five","voiceBy":"Mamie","auto":True},hash="#voices"); pg.get_by_role("button",name="Enregistrer").nth(4).click(); pg.wait_for_timeout(1500); pg.get_by_role("button",name="Terminer").click(); pg.wait_for_timeout(700); check("voix gardée", pg.get_by_role("button",name="Écouter").or_(pg.get_by_role("button",name="Mamie")).count()>=1)
+    with pg.expect_download() as d: B(pg,"Envoyer ces voix").click()
+    box=d.value.path(); v=json.load(open(box)); check("fichier de voix", v["app"]=="noor-voix" and v["items"][0]["id"]=="takbir" and v["items"][0]["by"]=="Mamie" and v["items"][0]["ms"]>1000 and len(v["items"][0]["data"])>500)
+    pg2=page(extra={"pray":"new"},hash="#voices"); pg2.locator("input[type=file]").set_input_files(files=[{"name":"noor-voix.json","mimeType":"application/json","buffer":open(box,"rb").read()}]); pg2.wait_for_timeout(500); check("voix reçue", pg2.get_by_text("1 voix reçue.").count()==1); check("aucune erreur 13", not pg2.errs); pg2.context.close()
+    pg.goto(f"{BASE}?t=2026-12-22T14:44:00#pray"); pg.reload(); pg.wait_for_timeout(600); B(pg,"Commencer Asr").click(); pg.wait_for_timeout(2300); check("la voix de Mamie joue", pg.get_by_role("button",name="Arrêter").count()>=2); pg.wait_for_timeout(3600); check("la prière avance toute seule", pg.get_by_text("Debout, bras croisés").count()==1); check("aucune erreur 13b", not pg.errs); print(pg.errs[:3]); pg.context.close()
+    # 14. un doute, gardé pour l'imam ; une question d'avis religieux aussi
+    pg=page(hash="#doubts"); B(pg,"J’ai mes règles").click(); pg.wait_for_timeout(300); B(pg,"Garder pour mon imam").click(); pg.wait_for_timeout(200); check("question gardée", S(pg)["imam"][0]["q"]=="J’ai mes règles"); B(pg,"Mettre Noor en pause").click(); pg.wait_for_timeout(200); check("pause", S(pg)["pauses"][0]["to"] is None); pg.context.close()
+    pg=page(hash="#ask?q=ai%20je%20le%20droit%20de%20prier%20avec%20du%20vernis"); check("pas d'avis religieux", pg.get_by_text("Ça, c’est pour un imam.").count()==1); B(pg,"Garder pour mon imam").click(); pg.wait_for_timeout(200); check("gardée pour l'imam", len(S(pg)["imam"])==1); pg.context.close()
+    # 15. sans aucun lieu
     pg=page(raw={"onboarded":True,"lang":"fr"}); check("invite à choisir une ville", pg.get_by_role("button",name="Choisir ma ville").count()==1)
-    for t in ["Coran","Prières","Dhikr","Widgets"]: pg.locator("nav").get_by_role("button",name=t).click(); pg.wait_for_timeout(250)
-    for h in ["world","light","calendar","qibla","flight","settings","ask","reminders","journey","calibrate/x","place/x"]:
+    for t in ["Coran","Prières","Apprendre","Dhikr"]: pg.locator("nav").get_by_role("button",name=t).click(); pg.wait_for_timeout(250)
+    for h in ["world","light","calendar","qibla","flight","settings","ask","reminders","journey","calibrate/x","place/x","widgets","pray","wudu","word","words","doubts","voices","imam"]:
         pg.evaluate("h=>{location.hash=h}",h); pg.reload(); pg.wait_for_timeout(500)
     check("aucune erreur sans lieu", not pg.errs); print(pg.errs[:4]); pg.context.close(); b.close()
 print(ok,"réussis,",len(bad),"ratés",bad)

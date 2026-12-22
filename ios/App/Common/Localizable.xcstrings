@@ -307,6 +307,23 @@
         }
       }
     },
+    "I heard this word": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I heard this word"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J’ai entendu ce mot"
+          }
+        }
+      }
+    },
     "I prayed": {
       "extractionState": "manual",
       "localizations": {
@@ -371,6 +388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prochaine prière"
+          }
+        }
+      }
+    },
+    "One word to listen for in your next prayer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One word to listen for in your next prayer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mot à écouter dans ta prochaine prière."
           }
         }
       }
@@ -681,6 +715,23 @@
         }
       }
     },
+    "The word of your prayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The word of your prayer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot de ta prière"
+          }
+        }
+      }
+    },
     "The world": {
       "extractionState": "manual",
       "localizations": {
@@ -881,6 +932,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quand appeler"
+          }
+        }
+      }
+    },
+    "Word": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot"
           }
         }
       }

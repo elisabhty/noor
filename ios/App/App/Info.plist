@@ -68,6 +68,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Noor finds your city to calculate your prayer times and orient the qibla compass. Your location stays on your iPhone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Noor records the voice of someone you love reciting your prayer. It stays on your iPhone.</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Noor sets an alarm for Fajr that follows the sun, day after day.</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>

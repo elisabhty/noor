@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { BookOpen, House, LayoutGrid } from 'lucide-react';
+import { BookOpen, GraduationCap, House } from 'lucide-react';
 import { useStore, get, onOpen, pullWidgets, setDhikr, today } from './lib/store.js';
 import { onOpenLink, onWidgetChange } from './lib/native.js';
 import { parseLink } from './lib/links.js';
@@ -11,22 +11,31 @@ import Today from './screens/Today.jsx';
 import Quran from './screens/Quran.jsx';
 import Prayers from './screens/Prayers.jsx';
 import Dhikr from './screens/Dhikr.jsx';
+import Learn from './screens/Learn.jsx';
+import { PlusSheet } from './screens/Paywall.jsx';
 import Widgets from './screens/Widgets.jsx';
 import Ask from './sheets/Ask.jsx';
 import Calendar from './sheets/Calendar.jsx';
 import Calibrate from './sheets/Calibrate.jsx';
+import Doubts, { Imam } from './sheets/Doubts.jsx';
 import Flight from './sheets/Flight.jsx';
 import Journey from './sheets/Journey.jsx';
 import Light from './sheets/Light.jsx';
+import Phrase from './sheets/Phrase.jsx';
 import Place, { AddPlace } from './sheets/Place.jsx';
+import Pray from './sheets/Pray.jsx';
 import Qibla from './sheets/Qibla.jsx';
 import Read from './sheets/Read.jsx';
 import Reminders from './sheets/Reminders.jsx';
 import Settings from './sheets/Settings.jsx';
+import Voices from './sheets/Voices.jsx';
+import Word, { AllWords } from './sheets/Word.jsx';
 import World from './sheets/World.jsx';
+import Wudu from './sheets/Wudu.jsx';
 
-const SHEETS = { ask: Ask, calendar: Calendar, calibrate: Calibrate, flight: Flight, journey: Journey, light: Light, place: Place, add: AddPlace, qibla: Qibla, read: Read, reminders: Reminders, settings: Settings, world: World };
-const TABS = [['today', House, 'Accueil', 'Home'], ['quran', BookOpen, 'Coran', 'Quran'], ['prayers', Mosque, 'Prières', 'Prayers'], ['dhikr', Beads, 'Dhikr', 'Dhikr'], ['widgets', LayoutGrid, 'Widgets', 'Widgets']];
+const SHEETS = { ask: Ask, calendar: Calendar, calibrate: Calibrate, flight: Flight, journey: Journey, light: Light, place: Place, add: AddPlace, qibla: Qibla, read: Read, reminders: Reminders, settings: Settings, world: World,
+  widgets: Widgets, pray: Pray, phrase: Phrase, wudu: Wudu, word: Word, words: AllWords, doubts: Doubts, imam: Imam, voices: Voices, plus: PlusSheet };
+const TABS = [['today', House, 'Accueil', 'Home'], ['quran', BookOpen, 'Coran', 'Quran'], ['prayers', Mosque, 'Prières', 'Prayers'], ['learn', GraduationCap, 'Apprendre', 'Learn'], ['dhikr', Beads, 'Dhikr', 'Dhikr']];
 const NEED = ['world', 'qibla', 'calibrate', 'place']; // sans aucun lieu, on commence par en choisir un
 let count = 0;
 
@@ -60,8 +69,8 @@ export default function App() {
         {tab === 'today' && <Today key={today(s)} open={open} goTab={goTab} goSurah={goSurah} />}
         {tab === 'quran' && <div className="mx-auto max-w-[40rem]"><Quran open={surah} setOpen={setSurah} /></div>}
         {tab === 'prayers' && <Prayers open={open} />}
+        {tab === 'learn' && <Learn open={open} />}
         {tab === 'dhikr' && <Dhikr />}
-        {tab === 'widgets' && <div className="mx-auto max-w-[28rem]"><Widgets open={open} /></div>}
       </main>
       <nav className="tabs safe-bottom flex border-t border-line/50 bg-night px-2 pt-1.5" aria-label={L('Navigation', 'Navigation')} inert={sheets.length > 0 || undefined}>
         {TABS.map(([k, I, fr, en]) => (

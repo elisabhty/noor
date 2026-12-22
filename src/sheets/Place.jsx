@@ -6,6 +6,7 @@ import { callWindows } from '../lib/call.js';
 import { FIVE, METHODS, PRAYER_KEYS, dayTimes, methodId, stateAt } from '../lib/prayer.js';
 import { prayerName } from '../lib/moments.js';
 import { civil, diff, diffLabel, fmtDate, fmtLeft, fmtTime } from '../lib/tz.js';
+import { FREE, plus } from '../lib/paywall.js';
 import useNow from '../lib/useNow.js';
 import PlaceSearch from '../components/PlaceSearch.jsx';
 import Sky, { Night, skyOf } from '../components/Sky.jsx';
@@ -15,10 +16,10 @@ import { Btn, Group, IconBtn, Option, Row, Sheet, Toggle, useL } from '../compon
 const NAMES = { fr: ['Maman', 'Papa', 'La famille', 'Travail'], en: ['Mum', 'Dad', 'Family', 'Work'] };
 
 // Ajouter un lieu : une ville, puis à qui elle appartient.
-export function AddPlace({ onClose, main, title }) {
+export function AddPlace({ onClose, main, title, open }) {
   const s = useStore(), { lang } = s, L = useL(), [city, setCity] = useState(null), [label, setLabel] = useState('');
   const first = !s.places.length || main;
-  const pick = (c) => { if (first) { addPlace(c, {}, true); onClose(); } else setCity(c); };
+  const pick = (c) => { if (first) { addPlace(c, {}, true); onClose(); } else if (open && !plus(s) && s.places.length >= FREE.places) { onClose(); open('plus'); } else setCity(c); };
   return (
     <Sheet tall title={city ? city[lang] : title || (first ? L('Où es-tu ?', 'Where are you?') : L('Ajouter un lieu', 'Add a place'))} sub={city ? L('Qui est là-bas ?', 'Who is there?') : first ? undefined : L('La ville d’un proche, un voyage, un deuxième chez-toi.', 'A loved one’s city, a trip, a second home.')} onClose={onClose}>
       {!city ? <PlaceSearch onPick={pick} focus={!first} hint={first} /> : (

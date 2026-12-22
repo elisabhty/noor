@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:swift": "node tests/parity/cases.mjs && swift run -c release --package-path tests/parity parity .",
-    "data": "node scripts/build-data.mjs && node scripts/build-map.mjs",
+    "data": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-salah.mjs",
     "strings": "node scripts/build-strings.mjs",
     "assets": "node scripts/build-assets.mjs",
     "ios": "npm run data && npm run strings && vite build && cap sync ios",

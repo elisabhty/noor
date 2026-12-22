@@ -82,6 +82,9 @@
 		B100C55AFE6651222DDE6189 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A08DB37E328266723B2CBF97 /* Assets.xcassets */; };
 		B1F46C339254F979E5F81206 /* NoorReminderList.swift in Sources */ = {isa = PBXBuildFile; fileRef = B120A8D04F82AF28244A36C0 /* NoorReminderList.swift */; };
 		B1AAD8C4DC95B78DFD7956C6 /* NoorReminderList.swift in Sources */ = {isa = PBXBuildFile; fileRef = B120A8D04F82AF28244A36C0 /* NoorReminderList.swift */; };
+		B141744E103737C80C64FB71 /* NoorWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = B126BC38B34895271835359E /* NoorWord.swift */; };
+		B1A70A4FD9C02688225B182D /* NoorWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = B126BC38B34895271835359E /* NoorWord.swift */; };
+		B12D150EB313324C5B0BBE6E /* WordWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B147E45DE3D5DBFF204EA3E8 /* WordWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -174,6 +177,8 @@
 		B18EF6AC2C51A5CDF26CF287 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		B163E7C6E077A984915F9C8B /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		B120A8D04F82AF28244A36C0 /* NoorReminderList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorReminderList.swift; sourceTree = "<group>"; };
+		B126BC38B34895271835359E /* NoorWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorWord.swift; sourceTree = "<group>"; };
+		B147E45DE3D5DBFF204EA3E8 /* WordWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -245,6 +250,7 @@
 		A079EE66870881340903F9F0 /* NoorWidgets */ = {
 			isa = PBXGroup;
 			children = (
+				B147E45DE3D5DBFF204EA3E8 /* WordWidget.swift */,
 				A08DB37E328266723B2CBF97 /* Assets.xcassets */,
 				A0A8888B4525279F06BED303 /* Info.plist */,
 				A04E89D15491D980D719AC10 /* NoorWidgets.entitlements */,
@@ -266,6 +272,7 @@
 		A0AB32D5E3899485AE2FE874 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				B126BC38B34895271835359E /* NoorWord.swift */,
 				B120A8D04F82AF28244A36C0 /* NoorReminderList.swift */,
 				B1CC6DA0E6DCBA72589B36C5 /* NoorCall.swift */,
 				B18DDE2C91C2241058D022DA /* NoorData.swift */,
@@ -440,6 +447,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B141744E103737C80C64FB71 /* NoorWord.swift in Sources */,
 				B1F46C339254F979E5F81206 /* NoorReminderList.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
@@ -470,6 +478,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B12D150EB313324C5B0BBE6E /* WordWidget.swift in Sources */,
+				B1A70A4FD9C02688225B182D /* NoorWord.swift in Sources */,
 				B1AAD8C4DC95B78DFD7956C6 /* NoorReminderList.swift in Sources */,
 				B18B5D04B3988DD5C7FC02F3 /* CalendarWidget.swift in Sources */,
 				B11F0CE56293A9DE60C49F9E /* Controls.swift in Sources */,

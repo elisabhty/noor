@@ -6,6 +6,8 @@ import { pushShared, readShared, startIsland, stopIsland, planReminders } from '
 import { fresh, plusOne } from './dhikr.js';
 import { lightOf, inPause, isPaused } from './tracker.js';
 import { logOpen, learn } from './habits.js';
+import { START, already, heard, slot, slotName, wordNow, wordQueue } from './salah.js';
+import { FREE, plus } from './paywall.js';
 import data from '../data/methods.json' with { type: 'json' };
 
 const KEY = 'noor.v2', OLD = 'noor.v1';
@@ -20,6 +22,8 @@ const defaults = {
   remind: { prayers: {}, verse: { on: false, prayer: '', after: 0, at: 450 }, kahf: false, alarm: { on: false, mode: 'last', minutes: 20 } },
   liveActivity: false, favs: [], reading: null, kahf: null, widgetSeen: 0,
   journeyStart: '', journeyDone: [], premium: false,
+  // Apprendre : où j'en suis avec la prière, mes étapes, mes mots, mes questions pour l'imam.
+  pray: '', path: [], words: { ...START }, wordAt: -1, school: '', shortSurah: 'ikhlas', seated: false, help: 'line', auto: false, pace: 'slow', voiceBy: '', imam: [],
 };
 const parse = (s) => { try { return JSON.parse(s) || null; } catch { return null; } };
 const uid = () => Math.random().toString(36).slice(2, 8);
@@ -111,6 +115,15 @@ const civilKey = (k) => { const [y, m, d] = k.split('-').map(Number); return { y
 export const pauseDays = (s) => { const p = s.pauses.find((x) => !x.to); return p ? Math.round((Date.parse(today(s)) - Date.parse(p.from)) / 86400000) + 1 : 0; };
 export { lightOf, inPause };
 
+// --- Apprendre
+export const wordLimit = (s = state) => (plus(s) ? Infinity : FREE.words);
+export const currentWord = (s, at) => { const h = hereOf(s); return h && s.pray !== 'off' ? wordNow(s, h, at, wordLimit(s)) : null; };
+export const hearWord = (w, yes) => set((s) => ({ words: yes ? heard(s.words, w.id, w.p) : s.words, wordAt: w.p }));
+export const knowWord = (id, p) => set((s) => ({ words: already(s.words, id, p) }));
+export const forgetWord = (id) => set((s) => { const words = { ...s.words }; delete words[id]; return { words }; });
+export const doneStep = (id) => set((s) => ({ path: s.path.includes(id) ? s.path : [...s.path, id], pray: s.pray === 'new' ? 'learning' : s.pray }));
+export const askImam = (q) => set((s) => (s.imam.some((x) => x.q === q) ? {} : { imam: [{ id: uid(), q: q.slice(0, 200), a: '' }, ...s.imam] }));
+
 // --- Partage avec les widgets
 export function sharedState(s = state) {
   return {
@@ -123,8 +136,10 @@ function queueSync() { clearTimeout(timer); timer = setTimeout(syncNative, 200);
 const recent = (marks) => Object.fromEntries(Object.entries(marks).sort().slice(-21));
 let planned = '';
 export async function syncNative() {
-  const s = sharedState(), k = today();
-  await pushShared({ 'noor.v2': s, marks: recent(state.marks), done: state.done, dhikr: state.dhikr });
+  const s = sharedState(), k = today(), h = hereOf(state);
+  // Les prochains mots à écouter : le widget avance dans cette liste à chaque « entendu ».
+  const words = h && state.pray !== 'off' ? wordQueue(state, h, now(), state.lang, wordLimit(state)) : [];
+  await pushShared({ 'noor.v2': s, marks: recent(state.marks), done: state.done, dhikr: state.dhikr, words, wordHeard: [], wordLast: slotName(state.wordAt) });
   // Les rappels ne sont reprogrammés que si quelque chose les concerne a changé, et une fois par jour.
   const sign = JSON.stringify([k, phoneZone(), s.lang, s.here, s.places, s.madhab, s.adjust, s.every, s.reason, s.flags, s.remind, state.marks[k], state.done.kahf]);
   if (sign !== planned) { planned = sign; await planReminders(false); }
@@ -132,8 +147,11 @@ export async function syncNative() {
 
 // Un geste fait depuis un widget, la Dynamic Island ou le Centre de contrôle : l'app relit.
 export async function pullWidgets() {
-  const x = await readShared(['widgetTouch', 'marks', 'done', 'dhikr']); const t = Number(x.widgetTouch) || 0;
+  const x = await readShared(['widgetTouch', 'marks', 'done', 'dhikr', 'wordHeard']); const t = Number(x.widgetTouch) || 0;
   if (t <= state.widgetSeen) return;
+  // Les mots entendus depuis le widget : { id, at (secondes), key }.
+  const h = hereOf(state);
+  if (h) for (const w of parse(x.wordHeard) || []) { const p = slot(new Date(w.at * 1000), w.key, h.tz); if (p > state.wordAt) hearWord({ id: w.id, p }, true); }
   const marks = parse(x.marks) || {}, dhikr = parse(x.dhikr), keep = Object.fromEntries(Object.entries(state.marks).filter(([k]) => !(Object.keys(recent(state.marks)).includes(k))));
   set((s) => ({ widgetSeen: t, marks: { ...keep, ...marks }, done: { ...s.done, ...parse(x.done) }, dhikr: dhikr ? { ...s.dhikr, ...dhikr } : s.dhikr, track: s.track || Object.keys(marks).length > 0, trackedSince: s.trackedSince || Object.keys(marks).sort()[0] || '' }));
 }

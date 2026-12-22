@@ -1,3 +1,5 @@
+import { QUESTIONS } from './questions.mjs';
+import { DOUBTS, ORDER, RAKAT, buildPrayer, heard, perDay, share, slotKey, timesIn, wordFor } from '../src/lib/salah.js';
 // npm test. Vérifie ce qui se voit : heures publiées, fuseaux, moments, questions, reprise des données de la première version.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -73,3 +75,27 @@ test('Demande à Noor : heures, appels, sentiments, détresse', async () => {
   for (const t of ['je veux mourir', 'j’ai envie d’en finir', 'j’ai envie de disparaître', 'je me scarifie', 'I want to kill myself', 'I don’t want to be alive']) assert.equal(q(t, t.startsWith('I') ? 'en' : 'fr').kind, 'crisis', t);
   for (const t of ['j’ai peur de mourir', 'ma grand-mère va mourir', 'comment vivre sa foi']) assert.notEqual(q(t).kind, 'crisis', t);
 });
+
+test('Demande à Noor : les questions de celles et ceux qui apprennent à prier', async () => {
+  const { ask } = await import('../src/lib/ask.js'), { loadCities } = await import('../src/lib/cities.js');
+  await loadCities(async () => readFileSync(new URL('../public/cities.txt', import.meta.url), 'utf8'));
+  const maman = { ...casa, id: 'mam', label: 'Maman' }, ctx = (q) => ({ now: new Date('2026-12-22T15:20:00Z'), lang: /^(how|what|i )/.test(q) ? 'en' : 'fr', here: paris, places: [paris, maman], madhab: 'shafi', adjust: 0, sunset: true }), wrong = [];
+  for (const [q, want] of QUESTIONS) {
+    const r = ask(q, ctx(q)), got = r.kind !== 'salah' ? r.kind : r.ruling ? 'ruling' : r.doubt ? `doubt:${r.doubt.id}` : r.learn ? `learn:${r.learn}` : r.word ? `word:${r.word}` : r.term ? `term:${r.term.t}` : `phrase:${r.phrase}`;
+    if (got !== want) wrong.push(`${q} : ${got} au lieu de ${want}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+test('La prière : le bon nombre de rak’at, de prosternations et de saluts', () => {
+  for (const [k, n] of Object.entries(RAKAT)) { const { steps } = buildPrayer(k), c = (f) => steps.filter(f).length; assert.equal(c((x) => x.pose === 'prostrate'), n * 2); assert.equal(c((x) => x.say.includes('fatiha')), n); assert.equal(c((x) => x.say.includes('ikhlas')), 2); assert.equal(c((x) => x.say.includes('tashahhud')), n > 2 ? 2 : 1); assert.equal(c((x) => x.say[0] === 'salam'), 2); }
+  assert.equal(buildPrayer('isha', { travel: true }).n, 2); assert.equal(buildPrayer('maghrib', { travel: true }).n, 3); assert.equal(buildPrayer('fajr', { school: 'maliki' }).steps.filter((x) => x.say[0] === 'salam').length, 1);
+  assert.ok(buildPrayer('fajr', { seated: true }).steps.every((x) => x.pose.startsWith('chair')));
+});
+test('Le mot de ta prière : dix mots font plus de la moitié, et chaque mot est vraiment dans la prière visée', () => {
+  assert.equal(timesIn('sirat', 'fajr'), 4); assert.equal(perDay('alamin'), 17); // « chemin » deux fois et « mondes » une fois par Al-Fatiha
+  assert.ok(share(Object.fromEntries(ORDER.slice(0, 10).map((w) => [w, { n: 3, at: 0 }]))) > 0.5);
+  assert.equal(share(Object.fromEntries(ORDER.map((w) => [w, { n: 3, at: 0 }]))), 1); // rien n'est oublié : on peut arriver à 100 %
+  let w = {}; for (let p = 1800; p < 1800 + 5 * 45; p++) { const id = wordFor(w, p); assert.ok(timesIn(id, slotKey(p)) > 0); w = heard(w, id, p); }
+  assert.ok(share(w) > 0.85);
+});
+test('Chaque question a une réponse, et une source ou un avis à demander', () => { for (const d of DOUBTS) { assert.ok(d.a[0] && d.a[1]); assert.ok(d.src || d.window); for (const r of d.refs || []) assert.match(r, /^\d+:\d+$/); } });

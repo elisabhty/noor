@@ -63,6 +63,14 @@ struct GalleryApp: App {
         let d = at("2026-12-22T15:20:00Z"), s = state(), mam = s.places[1], ctx = NoorContext(madhab: "shafi", flags: s.flags, marks: marks)
         for (k, f, size) in sizes { save("proche-prieres-\(k)", size, SkyView(place: mam, date: d), PrayersView(e: PrayersEntry(date: d, s: NoorSnapshot(d, state: s, place: mam, context: ctx), me: s.places[0]), family: f)) }
         var x = NoorDhikrState(); x.seq = true; x.idx = 1; x.count = 12
+        // Le mot de la prière : pendant Asr (à entendre), une fois entendu, et entre deux prières.
+        for lang in ["fr", "en"] {
+            let st = state(lang), here = st.places[0], words = WordProvider.sample(lang) + [NoorWord(id: "mustaqim", ar: "مُسْتَقِيم", tr: lang == "fr" ? "moustaqîm" : "mustaqeem", mean: lang == "fr" ? "droit" : "straight", n: ["maghrib": 3, "asr": 4], pct: 26)]
+            let dark = LinearGradient(colors: [NoorTheme.hex(0x17403c), NoorTheme.hex(0x0d2624)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            for (n, iso, count, last) in [("aentendre", "2026-12-22T15:20:00Z", 0, ""), ("entendu", "2026-12-22T15:20:00Z", 1, "2026-12-22:asr"), ("avant", "2026-12-22T09:00:00Z", 0, "")] {
+                for (k, f, size) in sizes.prefix(2) { save("mot-\(n)-\(lang)-\(k)", size, dark, WordView(e: WordProvider.entry(at(iso), st, here, words: words, count: count, last: last), family: f)) }
+            }
+        }
         let green = LinearGradient(colors: [NoorTheme.hex(0x17403c), NoorTheme.hex(0x0d2624)], startPoint: .topLeading, endPoint: .bottomTrailing)
         for (k, f, size) in sizes.prefix(2) { save("dhikr-\(k)", size, green, DhikrView(e: DhikrEntry(date: d, d: x, lang: "fr"), family: f)) }
         // Les mêmes minutes, mais vivantes : contrôle du format affiché par iOS.

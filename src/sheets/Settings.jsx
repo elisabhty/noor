@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Bell, CalendarDays, Download, Globe, MapPin, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { Bell, CalendarDays, Download, Globe, LayoutGrid, MapPin, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useStore, set, exportData, hereOf, importData, nameOf, resetAll } from '../lib/store.js';
 import { fmtTime } from '../lib/tz.js';
 import useNow from '../lib/useNow.js';
@@ -22,6 +22,7 @@ export default function Settings({ onClose, open }) {
           <Row icon={Globe} title={L('Me suivre en voyage', 'Follow me when I travel')} right={<Toggle on={s.follow} label={L('Me suivre en voyage', 'Follow me when I travel')} onChange={(v) => set({ follow: v })} />} />
         </Group>
         <Group title={L('Au quotidien', 'Every day')}>
+          <Row icon={LayoutGrid} title="Widgets" onClick={() => open('widgets')} />
           <Row icon={Bell} title={L('Rappels et réveil', 'Reminders and alarm')} onClick={() => open('reminders')} />
           <Row icon={CalendarDays} title={L('Calendrier et jeûnes', 'Calendar and fasting')} onClick={() => open('calendar')} />
         </Group>

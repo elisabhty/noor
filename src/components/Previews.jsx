@@ -1,11 +1,12 @@
 // Aperçus vivants des widgets natifs (ios/App/NoorWidgets) : mêmes calculs, mêmes textes, même dessin.
 import { Check } from 'lucide-react';
-import { useStore, cityOf, contextOf, hereOf, nameOf, others, paused } from '../lib/store.js';
+import { useStore, currentWord, cityOf, contextOf, hereOf, nameOf, others, paused } from '../lib/store.js';
 import { ramadanNow } from '../lib/cards.js';
 import { FIVE, fiveOf, hijriNow, stateAt } from '../lib/prayer.js';
 import { momentsAt, momentText, prayerName } from '../lib/moments.js';
 import { pickVerse } from '../lib/verses.js';
 import { hijriMonth, untilRamadan, upcoming } from '../lib/hijri.js';
+import { LEX, share } from '../lib/salah.js';
 import { DHIKR } from '../lib/dhikr.js';
 import { skyAt, sunAt } from '../lib/sun.js';
 import { addDays, civil, diff, diffLabel, fmtLeft, fmtTime, keyOf } from '../lib/tz.js';
@@ -81,6 +82,13 @@ export function WorldMedium({ x }) {
 }
 export function VerseMedium({ x }) {
   return <Frame size="m" bg={x.sky} label={x.lang === 'fr' ? 'Verset' : 'Verse'}><div className="glass absolute inset-0" /><div className="relative flex h-full flex-col justify-between p-4"><p className="ar line-clamp-2 text-[17px]" style={{ lineHeight: 1.9 }} lang="ar">{x.verse.ar}</p><p className="line-clamp-3 text-[12.5px] leading-snug text-cream/90">{x.verse[x.lang]}</p><p className="text-[11px] font-semibold text-gold">{x.verse.name} {x.verse.r}</p></div></Frame>;
+}
+export function WordMedium({ x }) {
+  const { lang } = x, i = lang === 'fr' ? 0 : 1, w = currentWord(x.s, x.now) || { id: 'rabb', key: x.st.next.key, times: 26 }, e = LEX[w.id], v = Math.round(share(x.s.words) * 100), name = prayerName(w.key, lang);
+  return <Frame size="m" bg="linear-gradient(160deg,#163b38,#0b1f1e)" label={lang === 'fr' ? `Le mot de ${name} : ${e.tr[0]}, ${e.g[0]}` : `Your word for ${name}: ${e.tr[1]}, ${e.g[1]}`}>
+    <div className="flex h-full items-center gap-3 p-4"><div className="flex h-full min-w-0 flex-1 flex-col"><p className="text-[12px] font-semibold text-gold">{lang === 'fr' ? `Le mot de ${name}` : `Your word for ${name}`}</p><p className="mt-1 text-[21px] font-bold leading-tight">{e.tr[i]}</p><p className="truncate text-[15px]">{e.g[i]}</p>
+      <div className="mt-auto flex items-center gap-2"><span className="rounded-full bg-gold px-3 py-1.5 text-[13px] font-bold text-night">{lang === 'fr' ? 'Entendu' : 'Heard it'}</span><span className="text-[12px] text-cream/85">{v ? (lang === 'fr' ? `${v} % compris` : `${v}% understood`) : lang === 'fr' ? `${w.times} fois` : `${w.times} times`}</span></div></div>
+      <span className="ar shrink-0 text-[52px] !leading-[1.7] text-gold" lang="ar">{e.ar}</span></div></Frame>;
 }
 export function DhikrSmall({ x }) {
   const d = x.s.dhikr, it = DHIKR[d.idx], p = Math.min(1, d.count / it.target), C = 2 * Math.PI * 33;
