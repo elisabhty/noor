@@ -1,73 +1,96 @@
-import Foundation
 import Capacitor
+import CoreLocation
+import Foundation
 import WidgetKit
-import ActivityKit
 
-/// Pont entre l'app web et iOS : écrit dans l'App Group lu par les widgets,
-/// et démarre / arrête la Live Activity de la prochaine prière.
+/// Pont entre la page web et iOS : données des widgets, Dynamic Island, rappels, réveil, boussole, compréhension d'une phrase.
 @objc(NoorBridgePlugin)
-public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin {
+public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate {
     public let identifier = "NoorBridgePlugin"
     public let jsName = "NoorBridge"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "setItems", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "getItems", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "startPrayerActivity", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "endPrayerActivity", returnType: CAPPluginReturnPromise),
-    ]
+        "setItems", "getItems", "startIsland", "stopIsland", "planReminders", "remindAt", "capabilities", "understand", "startHeading", "stopHeading",
+    ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
+
+    private lazy var compass = CLLocationManager()
+
+    override public func load() { NoorRouter.attach(self) }
+
+    // MARK: Données partagées
 
     @objc func setItems(_ call: CAPPluginCall) {
-        let items = call.getObject("items") ?? [:]
-        let defaults = NoorShared.defaults
-        for (key, value) in items {
-            if let text = value as? String { defaults.set(text, forKey: key) }
+        let d = NoorStore.defaults
+        var changed = false
+        for (key, value) in call.getObject("items") ?? [:] {
+            guard let text = value as? String, d.string(forKey: key) != text else { continue }
+            d.set(text, forKey: key); changed = true
         }
-        WidgetCenter.shared.reloadAllTimelines()
+        // Les widgets ne se rechargent que si quelque chose a changé : iOS compte chaque rechargement.
+        if changed {
+            WidgetCenter.shared.reloadAllTimelines()
+            if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
+            NoorShortcuts.updateAppShortcutParameters()
+            DispatchQueue.main.async { NoorRouter.quickActions(NoorStore.state) }
+        }
         call.resolve()
     }
 
     @objc func getItems(_ call: CAPPluginCall) {
-        let keys = call.getArray("keys", String.self) ?? []
         var out = JSObject()
-        for key in keys { out[key] = NoorShared.string(key) }
+        for key in call.getArray("keys", String.self) ?? [] { out[key] = NoorStore.string(key) }
         call.resolve(["items": out])
     }
 
-    @objc func startPrayerActivity(_ call: CAPPluginCall) {
-        guard let name = call.getString("name"), let at = call.getDouble("at") else {
-            call.reject("name et at sont requis")
-            return
-        }
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            call.resolve(["ok": false, "reason": "disabled"])
-            return
-        }
-        let date = Date(timeIntervalSince1970: at)
-        let attributes = PrayerActivityAttributes(city: call.getString("city") ?? "", lang: call.getString("lang") ?? "fr")
-        let state = PrayerActivityAttributes.ContentState(name: name, at: date)
+    // MARK: Dynamic Island, rappels, réveil
+
+    @objc func startIsland(_ call: CAPPluginCall) { Task { let ok = await NoorIsland.refresh(start: true); call.resolve(["ok": ok]) } }
+    @objc func stopIsland(_ call: CAPPluginCall) { Task { await NoorIsland.stop(); call.resolve() } }
+
+    @objc func planReminders(_ call: CAPPluginCall) {
+        let ask = call.getBool("ask") ?? false
         Task {
-            for activity in Activity<PrayerActivityAttributes>.activities {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
-            do {
-                _ = try Activity<PrayerActivityAttributes>.request(
-                    attributes: attributes,
-                    content: ActivityContent(state: state, staleDate: date),
-                    pushType: nil
-                )
-                call.resolve(["ok": true])
-            } catch {
-                call.resolve(["ok": false, "reason": error.localizedDescription])
-            }
+            let r = await NoorPlanner.shared.plan(ask: ask), alarm = await NoorAlarms.plan(ask: ask)
+            call.resolve(["ok": r.ok, "count": r.count, "alarm": alarm])
         }
     }
 
-    @objc func endPrayerActivity(_ call: CAPPluginCall) {
-        Task {
-            for activity in Activity<PrayerActivityAttributes>.activities {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
+    @objc func remindAt(_ call: CAPPluginCall) {
+        guard let at = call.getDouble("at"), let title = call.getString("title") else { call.reject("at et title sont requis"); return }
+        let body = call.getString("body") ?? "", url = call.getString("url") ?? "today"
+        Task { let ok = await NoorPlanner.shared.once(at: Date(timeIntervalSince1970: at), title: title, body: body, url: url); call.resolve(["ok": ok]) }
+    }
+
+    @objc func capabilities(_ call: CAPPluginCall) { call.resolve(["alarm": NoorAlarms.supported, "understand": NoorUnderstand.available]) }
+
+    @objc func understand(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? ""
+        let topics: [(id: String, name: String)] = (call.getArray("topics") ?? []).compactMap { x in
+            guard let o = x as? JSObject, let id = o["id"] as? String, let name = o["name"] as? String else { return nil }
+            return (id, name)
+        }
+        Task { let t = await NoorUnderstand.topic(for: text, among: topics); call.resolve(t.map { ["topic": $0] } ?? [:]) }
+    }
+
+    // MARK: Boussole
+
+    @objc func startHeading(_ call: CAPPluginCall) {
+        guard CLLocationManager.headingAvailable() else { call.reject("Pas de boussole"); return }
+        DispatchQueue.main.async {
+            self.compass.delegate = self
+            self.compass.headingFilter = 1
+            // Le nord géographique demande une position approximative ; sans elle, iOS donne le nord magnétique.
+            if self.compass.authorizationStatus == .notDetermined { self.compass.requestWhenInUseAuthorization() }
+            self.compass.desiredAccuracy = kCLLocationAccuracyThreeKilometers
+            self.compass.startUpdatingLocation(); self.compass.startUpdatingHeading()
             call.resolve()
         }
     }
+    @objc func stopHeading(_ call: CAPPluginCall) { DispatchQueue.main.async { self.compass.stopUpdatingHeading(); self.compass.stopUpdatingLocation(); call.resolve() } }
+
+    public func locationManager(_ manager: CLLocationManager, didUpdateHeading h: CLHeading) {
+        guard h.headingAccuracy >= 0 else { return }
+        notifyListeners("heading", data: ["deg": h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading, "accuracy": h.headingAccuracy])
+    }
+    public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {}
+    public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }

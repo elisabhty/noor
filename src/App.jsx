@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { BookOpen, House, LayoutGrid } from 'lucide-react';
 import { useStore, get, onOpen, pullWidgets, setDhikr, today } from './lib/store.js';
-import { onWidgetChange } from './lib/native.js';
+import { onOpenLink, onWidgetChange } from './lib/native.js';
 import { parseLink } from './lib/links.js';
 import { Beads, Mosque } from './components/icons.jsx';
 import { tick, useL } from './components/ui.jsx';
@@ -42,7 +42,7 @@ export default function App() {
       if (x.seq) setDhikr({ seq: true, idx: 0, count: 0, finished: false }); if (x.salawat) setDhikr({ seq: false, idx: 5, count: 0, finished: false });
       if (x.tab) setTab(x.tab); if (x.sheet) open(x.sheet, x.props);
     };
-    onOpen(); onWidgetChange(() => pullWidgets());
+    onOpen(); onWidgetChange(() => pullWidgets()); onOpenLink(go);
     if (location.hash) go(location.hash);
     const a = CapApp.addListener('appStateChange', ({ isActive }) => { if (isActive) onOpen(); }), b = CapApp.addListener('appUrlOpen', ({ url }) => go(url));
     return () => { a.then((h) => h.remove()); b.then((h) => h.remove()); };

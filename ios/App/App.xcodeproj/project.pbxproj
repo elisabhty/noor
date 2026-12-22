@@ -16,21 +16,70 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
-		A05ED3409767088F77176A61 /* NoorBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0370C14E218CCA90F8D55B9 /* NoorBridgePlugin.swift */; };
-		A00719F3D4B212165AF1956D /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08725530398C3522CABFCAB /* MainViewController.swift */; };
-		A0D65352655F2CADC4209D25 /* NoorShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05B7C89A501B0846585506F /* NoorShared.swift */; };
-		A0977C1C324569A277EB1F61 /* NoorShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05B7C89A501B0846585506F /* NoorShared.swift */; };
-		A0244A4064A4A337258D96A0 /* NoorWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A8884FE30399333318EB9F /* NoorWidgetsBundle.swift */; };
-		A0FF48D9AF14D8EB1401BBB4 /* NoorTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000C1BB9B266CD520FD2322 /* NoorTheme.swift */; };
-		A0FA2652FD07DDE145C504E8 /* VerseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D7194F474FA55BBDCCF02C /* VerseWidget.swift */; };
-		A07BF82F8BF65A1DF81C81DD /* PrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03AAB515C5D0E51A9BEE54E /* PrayerWidget.swift */; };
-		A0C6AE23DEDAC4F932089FC5 /* DhikrWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A078FC2EC03F6DD8D18F9354 /* DhikrWidget.swift */; };
-		A08AD7E0CB6F07B3356A0809 /* HijriWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A025CC83FFBE36D886422A59 /* HijriWidget.swift */; };
-		A008EF8DDF87A8A01C344A71 /* PrayerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08161D1A12819AF3CC62637 /* PrayerLiveActivity.swift */; };
 		A009F7B64DE1555CB28BD9A2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A08DB37E328266723B2CBF97 /* Assets.xcassets */; };
-		A0EBE90950D876D533DB56DB /* verses.json in Resources */ = {isa = PBXBuildFile; fileRef = A02929254F385B5936D652D3 /* verses.json */; };
-		A0AC29599149E67C5EED594A /* AmiriQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A0C029A3253CE440F1E23D8B /* AmiriQuran.ttf */; };
 		A0366B8558C406BB30A02019 /* NoorWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A01E5EECA8F5EA6CBA99B974 /* NoorWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B1640778D3FEFA9CAF4146C9 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B171A19F13C6861439056DE1 /* MainViewController.swift */; };
+		B1D2D79F8146DD3B7ECC719E /* NoorAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1CD0518EB4CDA236C9E5279 /* NoorAlarms.swift */; };
+		B14698D6F03E756232A972A4 /* NoorBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13A0394D7BFDA39EB6EC579 /* NoorBridgePlugin.swift */; };
+		B1D122AC81EA67AFEA601005 /* NoorPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B198401A3575B3A1C9A0A3D7 /* NoorPlanner.swift */; };
+		B1AB525768AACC6875BCCB23 /* NoorRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14359831181FFF3DDCBBB58 /* NoorRouter.swift */; };
+		B1E97C6EC9B56BA86847FF93 /* NoorShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DBE1495D6B1744CA60B652 /* NoorShortcuts.swift */; };
+		B13DA545C94407CFA06A70CA /* NoorUnderstand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1CAE78FCB0D3FBA55096171 /* NoorUnderstand.swift */; };
+		B1E1690E73B663B0DAE7473D /* NoorCall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1CC6DA0E6DCBA72589B36C5 /* NoorCall.swift */; };
+		B143FFB707E730B7353EF88D /* NoorData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18DDE2C91C2241058D022DA /* NoorData.swift */; };
+		B180B1F47DBB742B82B2D2CA /* NoorHijri.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1663B6137992F562F1F4602 /* NoorHijri.swift */; };
+		B15697D3F39AE152FF91705C /* NoorMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F2B59167E9754E1B06981D /* NoorMoments.swift */; };
+		B179CAC81C0072073ECEEB1B /* NoorPrayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1386C830F31B1B97DB1F634 /* NoorPrayer.swift */; };
+		B1F6A8520D21236F3F052A45 /* NoorSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A29999E93A4CD7D7D31165 /* NoorSnapshot.swift */; };
+		B14070E6A0418CE65B28003C /* NoorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16512A85FEB0E7A2D43D7D4 /* NoorState.swift */; };
+		B15C59241A8E8E669781920A /* NoorSun.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10B351E3388BCE2B2576C53 /* NoorSun.swift */; };
+		B1EC391963443E89B3D631E5 /* NoorTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1792117E0487072C6DBDE50 /* NoorTime.swift */; };
+		B1ADCE78B4A267DBD8C9DC27 /* NoorVerses.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10181EF679DE9D90B445167 /* NoorVerses.swift */; };
+		B196C5CFE5BB56C3DE8A7234 /* NoorActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A93FE2574B27ABCECC6016 /* NoorActivity.swift */; };
+		B1845BB7EC0CA159F776099C /* NoorIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BB45E8D19D86BAB725609D /* NoorIntents.swift */; };
+		B1AB8A39AD360E487A9621E3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B108869180A41E5E91AD1CB5 /* Theme.swift */; };
+		B18B5D04B3988DD5C7FC02F3 /* CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B8B244A89F41249C0FE96B /* CalendarWidget.swift */; };
+		B11F0CE56293A9DE60C49F9E /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C39F3E1873EE7196010AB6 /* Controls.swift */; };
+		B1B123A92F4BA1FF6820844E /* DhikrWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10907DA70C1556A336FB2D4 /* DhikrWidget.swift */; };
+		B174716BC321EA1C993685EA /* LiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B320B4FE0BD320D6B268D4 /* LiveActivity.swift */; };
+		B19D1930B05B280343E28B32 /* MomentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17A02AEA14E60BCFF60347F /* MomentWidget.swift */; };
+		B1174500D36C361D93F03660 /* NoorWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D04783AE994023E7F6D2E6 /* NoorWidgetsBundle.swift */; };
+		B1E209AED8D4E63DEFABCFAB /* PlacesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10495ECFA689BB49368A1A5 /* PlacesWidget.swift */; };
+		B150A1CED05A4517E19EDAE2 /* PrayersWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18AE2BBF5D65754E5BE5B65 /* PrayersWidget.swift */; };
+		B154F1F3B1F99FEB050CD02C /* VerseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11349A4A1B1F9F9257F8A62 /* VerseWidget.swift */; };
+		B1D3A4201C7F1211ED4730F4 /* NoorCall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1CC6DA0E6DCBA72589B36C5 /* NoorCall.swift */; };
+		B1FD5CCB7948AF1ED0AD3E43 /* NoorData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18DDE2C91C2241058D022DA /* NoorData.swift */; };
+		B1A10811DE60D494AECBFDA9 /* NoorHijri.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1663B6137992F562F1F4602 /* NoorHijri.swift */; };
+		B18D4421C4956D7913BC72D4 /* NoorMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F2B59167E9754E1B06981D /* NoorMoments.swift */; };
+		B1F61E0DFB5A6F8063D7B0D3 /* NoorPrayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1386C830F31B1B97DB1F634 /* NoorPrayer.swift */; };
+		B1BC75227FF0928C18BD5B59 /* NoorSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A29999E93A4CD7D7D31165 /* NoorSnapshot.swift */; };
+		B1B4A8B05B86EE2EA3D116C7 /* NoorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16512A85FEB0E7A2D43D7D4 /* NoorState.swift */; };
+		B10629852018DBD7A46846C2 /* NoorSun.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10B351E3388BCE2B2576C53 /* NoorSun.swift */; };
+		B1AFCABBBA9E59B827FBF833 /* NoorTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1792117E0487072C6DBDE50 /* NoorTime.swift */; };
+		B15F22E63CEC085C0C4180FA /* NoorVerses.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10181EF679DE9D90B445167 /* NoorVerses.swift */; };
+		B19FEE57830E44E90C6B4B82 /* NoorActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A93FE2574B27ABCECC6016 /* NoorActivity.swift */; };
+		B1C11AC15B6C88A4383F655E /* NoorIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BB45E8D19D86BAB725609D /* NoorIntents.swift */; };
+		B144F32E270A370074F197ED /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B108869180A41E5E91AD1CB5 /* Theme.swift */; };
+		B191A89A8BEFE87302FCA771 /* methods.json in Resources */ = {isa = PBXBuildFile; fileRef = B1DA6C150322F3F6CA89C905 /* methods.json */; };
+		B10DAC8A2B9D0AF8A9985D04 /* moments.json in Resources */ = {isa = PBXBuildFile; fileRef = B1DDAA3D687F001D2982AEF0 /* moments.json */; };
+		B1B627753F876C06BACB606B /* sky.json in Resources */ = {isa = PBXBuildFile; fileRef = B1648A851ECD2FEBEBD9B535 /* sky.json */; };
+		B1DB5A3CF828F51AEDAB2F3F /* verses.json in Resources */ = {isa = PBXBuildFile; fileRef = B1BC319F9B9DB3472B3BE190 /* verses.json */; };
+		B1EA6045E51B53454CED2416 /* zonefixes.json in Resources */ = {isa = PBXBuildFile; fileRef = B11A26027BD11E4A5742F4CE /* zonefixes.json */; };
+		B1E644ACFF6C6AF2E90E2288 /* zones.json in Resources */ = {isa = PBXBuildFile; fileRef = B18216F9D10F2E8DF89A076A /* zones.json */; };
+		B1DD188E6C6831FD38C709ED /* AmiriQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B15D9A0E59EF4A47E747A3BB /* AmiriQuran.ttf */; };
+		B1391E835DB671CD084142F3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B1BFFB1F1C4EA150901CDAC9 /* Localizable.xcstrings */; };
+		B183E08F98E6015E8686FFC4 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B18EF6AC2C51A5CDF26CF287 /* AppShortcuts.xcstrings */; };
+		B15066516A4829CD14ECD78B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B163E7C6E077A984915F9C8B /* InfoPlist.xcstrings */; };
+		B12BF060401450C0E2611FC2 /* land.json in Resources */ = {isa = PBXBuildFile; fileRef = B15D543AE02C80A9D70D64A2 /* land.json */; };
+		B190FA000D4559402CF1878B /* methods.json in Resources */ = {isa = PBXBuildFile; fileRef = B1DA6C150322F3F6CA89C905 /* methods.json */; };
+		B18161D5AF667E157BC66B9A /* moments.json in Resources */ = {isa = PBXBuildFile; fileRef = B1DDAA3D687F001D2982AEF0 /* moments.json */; };
+		B11DD12D4C199F375A6E1913 /* sky.json in Resources */ = {isa = PBXBuildFile; fileRef = B1648A851ECD2FEBEBD9B535 /* sky.json */; };
+		B12EDB4C91FA6CAF2E93B214 /* verses.json in Resources */ = {isa = PBXBuildFile; fileRef = B1BC319F9B9DB3472B3BE190 /* verses.json */; };
+		B11053736BB15624B4AAF95C /* zonefixes.json in Resources */ = {isa = PBXBuildFile; fileRef = B11A26027BD11E4A5742F4CE /* zonefixes.json */; };
+		B1878D443D20ADFBCBD06434 /* zones.json in Resources */ = {isa = PBXBuildFile; fileRef = B18216F9D10F2E8DF89A076A /* zones.json */; };
+		B1525CE47C16E89C94600CDD /* AmiriQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B15D9A0E59EF4A47E747A3BB /* AmiriQuran.ttf */; };
+		B17DC130036F59D23ABB7FD6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B1BFFB1F1C4EA150901CDAC9 /* Localizable.xcstrings */; };
+		B100C55AFE6651222DDE6189 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A08DB37E328266723B2CBF97 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -77,23 +126,51 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
-		A0370C14E218CCA90F8D55B9 /* NoorBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorBridgePlugin.swift; sourceTree = "<group>"; };
-		A08725530398C3522CABFCAB /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		A01CA1BE57ECEC5BA4C13599 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
-		A05B7C89A501B0846585506F /* NoorShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorShared.swift; sourceTree = "<group>"; };
-		A0A8884FE30399333318EB9F /* NoorWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorWidgetsBundle.swift; sourceTree = "<group>"; };
-		A000C1BB9B266CD520FD2322 /* NoorTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorTheme.swift; sourceTree = "<group>"; };
-		A0D7194F474FA55BBDCCF02C /* VerseWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerseWidget.swift; sourceTree = "<group>"; };
-		A03AAB515C5D0E51A9BEE54E /* PrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerWidget.swift; sourceTree = "<group>"; };
-		A078FC2EC03F6DD8D18F9354 /* DhikrWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DhikrWidget.swift; sourceTree = "<group>"; };
-		A025CC83FFBE36D886422A59 /* HijriWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HijriWidget.swift; sourceTree = "<group>"; };
-		A08161D1A12819AF3CC62637 /* PrayerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerLiveActivity.swift; sourceTree = "<group>"; };
 		A08DB37E328266723B2CBF97 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A02929254F385B5936D652D3 /* verses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = verses.json; sourceTree = "<group>"; };
-		A0C029A3253CE440F1E23D8B /* AmiriQuran.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AmiriQuran.ttf; sourceTree = "<group>"; };
 		A0A8888B4525279F06BED303 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A04E89D15491D980D719AC10 /* NoorWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NoorWidgets.entitlements; sourceTree = "<group>"; };
 		A01E5EECA8F5EA6CBA99B974 /* NoorWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NoorWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1CC6DA0E6DCBA72589B36C5 /* NoorCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorCall.swift; sourceTree = "<group>"; };
+		B18DDE2C91C2241058D022DA /* NoorData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorData.swift; sourceTree = "<group>"; };
+		B1663B6137992F562F1F4602 /* NoorHijri.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorHijri.swift; sourceTree = "<group>"; };
+		B1F2B59167E9754E1B06981D /* NoorMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorMoments.swift; sourceTree = "<group>"; };
+		B1386C830F31B1B97DB1F634 /* NoorPrayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorPrayer.swift; sourceTree = "<group>"; };
+		B1A29999E93A4CD7D7D31165 /* NoorSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorSnapshot.swift; sourceTree = "<group>"; };
+		B16512A85FEB0E7A2D43D7D4 /* NoorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorState.swift; sourceTree = "<group>"; };
+		B10B351E3388BCE2B2576C53 /* NoorSun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorSun.swift; sourceTree = "<group>"; };
+		B1792117E0487072C6DBDE50 /* NoorTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorTime.swift; sourceTree = "<group>"; };
+		B10181EF679DE9D90B445167 /* NoorVerses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorVerses.swift; sourceTree = "<group>"; };
+		B1A93FE2574B27ABCECC6016 /* NoorActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorActivity.swift; sourceTree = "<group>"; };
+		B1BB45E8D19D86BAB725609D /* NoorIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorIntents.swift; sourceTree = "<group>"; };
+		B108869180A41E5E91AD1CB5 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B1B8B244A89F41249C0FE96B /* CalendarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidget.swift; sourceTree = "<group>"; };
+		B1C39F3E1873EE7196010AB6 /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		B10907DA70C1556A336FB2D4 /* DhikrWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DhikrWidget.swift; sourceTree = "<group>"; };
+		B1B320B4FE0BD320D6B268D4 /* LiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity.swift; sourceTree = "<group>"; };
+		B17A02AEA14E60BCFF60347F /* MomentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentWidget.swift; sourceTree = "<group>"; };
+		B1D04783AE994023E7F6D2E6 /* NoorWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorWidgetsBundle.swift; sourceTree = "<group>"; };
+		B10495ECFA689BB49368A1A5 /* PlacesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesWidget.swift; sourceTree = "<group>"; };
+		B18AE2BBF5D65754E5BE5B65 /* PrayersWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayersWidget.swift; sourceTree = "<group>"; };
+		B11349A4A1B1F9F9257F8A62 /* VerseWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerseWidget.swift; sourceTree = "<group>"; };
+		B171A19F13C6861439056DE1 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		B1CD0518EB4CDA236C9E5279 /* NoorAlarms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorAlarms.swift; sourceTree = "<group>"; };
+		B13A0394D7BFDA39EB6EC579 /* NoorBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorBridgePlugin.swift; sourceTree = "<group>"; };
+		B198401A3575B3A1C9A0A3D7 /* NoorPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorPlanner.swift; sourceTree = "<group>"; };
+		B14359831181FFF3DDCBBB58 /* NoorRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorRouter.swift; sourceTree = "<group>"; };
+		B1DBE1495D6B1744CA60B652 /* NoorShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorShortcuts.swift; sourceTree = "<group>"; };
+		B1CAE78FCB0D3FBA55096171 /* NoorUnderstand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorUnderstand.swift; sourceTree = "<group>"; };
+		B15D543AE02C80A9D70D64A2 /* land.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = land.json; sourceTree = "<group>"; };
+		B1DA6C150322F3F6CA89C905 /* methods.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = methods.json; sourceTree = "<group>"; };
+		B1DDAA3D687F001D2982AEF0 /* moments.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = moments.json; sourceTree = "<group>"; };
+		B1648A851ECD2FEBEBD9B535 /* sky.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = sky.json; sourceTree = "<group>"; };
+		B1BC319F9B9DB3472B3BE190 /* verses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = verses.json; sourceTree = "<group>"; };
+		B11A26027BD11E4A5742F4CE /* zonefixes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = zonefixes.json; sourceTree = "<group>"; };
+		B18216F9D10F2E8DF89A076A /* zones.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = zones.json; sourceTree = "<group>"; };
+		B15D9A0E59EF4A47E747A3BB /* AmiriQuran.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AmiriQuran.ttf; sourceTree = "<group>"; };
+		B1BFFB1F1C4EA150901CDAC9 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		B18EF6AC2C51A5CDF26CF287 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		B163E7C6E077A984915F9C8B /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -121,7 +198,8 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
-					A0AB32D5E3899485AE2FE874 /* Shared */,
+				A0AB32D5E3899485AE2FE874 /* Shared */,
+				B18CA3B267BD004FEB026830 /* Common */,
 				A079EE66870881340903F9F0 /* NoorWidgets */,
 			);
 			sourceTree = "<group>";
@@ -147,9 +225,16 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
-					A0370C14E218CCA90F8D55B9 /* NoorBridgePlugin.swift */,
-					A08725530398C3522CABFCAB /* MainViewController.swift */,
 				A01CA1BE57ECEC5BA4C13599 /* App.entitlements */,
+				B171A19F13C6861439056DE1 /* MainViewController.swift */,
+				B1CD0518EB4CDA236C9E5279 /* NoorAlarms.swift */,
+				B13A0394D7BFDA39EB6EC579 /* NoorBridgePlugin.swift */,
+				B198401A3575B3A1C9A0A3D7 /* NoorPlanner.swift */,
+				B14359831181FFF3DDCBBB58 /* NoorRouter.swift */,
+				B1DBE1495D6B1744CA60B652 /* NoorShortcuts.swift */,
+				B1CAE78FCB0D3FBA55096171 /* NoorUnderstand.swift */,
+				B18EF6AC2C51A5CDF26CF287 /* AppShortcuts.xcstrings */,
+				B163E7C6E077A984915F9C8B /* InfoPlist.xcstrings */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -157,18 +242,20 @@
 		A079EE66870881340903F9F0 /* NoorWidgets */ = {
 			isa = PBXGroup;
 			children = (
-				A0A8884FE30399333318EB9F /* NoorWidgetsBundle.swift */,
-				A000C1BB9B266CD520FD2322 /* NoorTheme.swift */,
-				A0D7194F474FA55BBDCCF02C /* VerseWidget.swift */,
-				A03AAB515C5D0E51A9BEE54E /* PrayerWidget.swift */,
-				A078FC2EC03F6DD8D18F9354 /* DhikrWidget.swift */,
-				A025CC83FFBE36D886422A59 /* HijriWidget.swift */,
-				A08161D1A12819AF3CC62637 /* PrayerLiveActivity.swift */,
 				A08DB37E328266723B2CBF97 /* Assets.xcassets */,
-				A02929254F385B5936D652D3 /* verses.json */,
-				A0C029A3253CE440F1E23D8B /* AmiriQuran.ttf */,
 				A0A8888B4525279F06BED303 /* Info.plist */,
 				A04E89D15491D980D719AC10 /* NoorWidgets.entitlements */,
+				B1B8B244A89F41249C0FE96B /* CalendarWidget.swift */,
+				B1C39F3E1873EE7196010AB6 /* Controls.swift */,
+				B10907DA70C1556A336FB2D4 /* DhikrWidget.swift */,
+				B1B320B4FE0BD320D6B268D4 /* LiveActivity.swift */,
+				B17A02AEA14E60BCFF60347F /* MomentWidget.swift */,
+				B1D04783AE994023E7F6D2E6 /* NoorWidgetsBundle.swift */,
+				B10495ECFA689BB49368A1A5 /* PlacesWidget.swift */,
+				B18AE2BBF5D65754E5BE5B65 /* PrayersWidget.swift */,
+				B11349A4A1B1F9F9257F8A62 /* VerseWidget.swift */,
+				B15D9A0E59EF4A47E747A3BB /* AmiriQuran.ttf */,
+				B1E59F57612DA78E11C41669 /* Data */,
 			);
 			path = NoorWidgets;
 			sourceTree = "<group>";
@@ -176,9 +263,43 @@
 		A0AB32D5E3899485AE2FE874 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				A05B7C89A501B0846585506F /* NoorShared.swift */,
+				B1CC6DA0E6DCBA72589B36C5 /* NoorCall.swift */,
+				B18DDE2C91C2241058D022DA /* NoorData.swift */,
+				B1663B6137992F562F1F4602 /* NoorHijri.swift */,
+				B1F2B59167E9754E1B06981D /* NoorMoments.swift */,
+				B1386C830F31B1B97DB1F634 /* NoorPrayer.swift */,
+				B1A29999E93A4CD7D7D31165 /* NoorSnapshot.swift */,
+				B16512A85FEB0E7A2D43D7D4 /* NoorState.swift */,
+				B10B351E3388BCE2B2576C53 /* NoorSun.swift */,
+				B1792117E0487072C6DBDE50 /* NoorTime.swift */,
+				B10181EF679DE9D90B445167 /* NoorVerses.swift */,
 			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		B1E59F57612DA78E11C41669 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				B15D543AE02C80A9D70D64A2 /* land.json */,
+				B1DA6C150322F3F6CA89C905 /* methods.json */,
+				B1DDAA3D687F001D2982AEF0 /* moments.json */,
+				B1648A851ECD2FEBEBD9B535 /* sky.json */,
+				B1BC319F9B9DB3472B3BE190 /* verses.json */,
+				B11A26027BD11E4A5742F4CE /* zonefixes.json */,
+				B18216F9D10F2E8DF89A076A /* zones.json */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		B18CA3B267BD004FEB026830 /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				B1A93FE2574B27ABCECC6016 /* NoorActivity.swift */,
+				B1BB45E8D19D86BAB725609D /* NoorIntents.swift */,
+				B108869180A41E5E91AD1CB5 /* Theme.swift */,
+				B1BFFB1F1C4EA150901CDAC9 /* Localizable.xcstrings */,
+			);
+			path = Common;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -277,6 +398,17 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				B191A89A8BEFE87302FCA771 /* methods.json in Resources */,
+				B10DAC8A2B9D0AF8A9985D04 /* moments.json in Resources */,
+				B1B627753F876C06BACB606B /* sky.json in Resources */,
+				B1DB5A3CF828F51AEDAB2F3F /* verses.json in Resources */,
+				B1EA6045E51B53454CED2416 /* zonefixes.json in Resources */,
+				B1E644ACFF6C6AF2E90E2288 /* zones.json in Resources */,
+				B1DD188E6C6831FD38C709ED /* AmiriQuran.ttf in Resources */,
+				B1391E835DB671CD084142F3 /* Localizable.xcstrings in Resources */,
+				B183E08F98E6015E8686FFC4 /* AppShortcuts.xcstrings in Resources */,
+				B15066516A4829CD14ECD78B /* InfoPlist.xcstrings in Resources */,
+				B100C55AFE6651222DDE6189 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -285,8 +417,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				A009F7B64DE1555CB28BD9A2 /* Assets.xcassets in Resources */,
-				A0EBE90950D876D533DB56DB /* verses.json in Resources */,
-				A0AC29599149E67C5EED594A /* AmiriQuran.ttf in Resources */,
+				B12BF060401450C0E2611FC2 /* land.json in Resources */,
+				B190FA000D4559402CF1878B /* methods.json in Resources */,
+				B18161D5AF667E157BC66B9A /* moments.json in Resources */,
+				B11DD12D4C199F375A6E1913 /* sky.json in Resources */,
+				B12EDB4C91FA6CAF2E93B214 /* verses.json in Resources */,
+				B11053736BB15624B4AAF95C /* zonefixes.json in Resources */,
+				B1878D443D20ADFBCBD06434 /* zones.json in Resources */,
+				B1525CE47C16E89C94600CDD /* AmiriQuran.ttf in Resources */,
+				B17DC130036F59D23ABB7FD6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -299,9 +438,26 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
-					A05ED3409767088F77176A61 /* NoorBridgePlugin.swift in Sources */,
-					A00719F3D4B212165AF1956D /* MainViewController.swift in Sources */,
-				A0D65352655F2CADC4209D25 /* NoorShared.swift in Sources */,
+				B1640778D3FEFA9CAF4146C9 /* MainViewController.swift in Sources */,
+				B1D2D79F8146DD3B7ECC719E /* NoorAlarms.swift in Sources */,
+				B14698D6F03E756232A972A4 /* NoorBridgePlugin.swift in Sources */,
+				B1D122AC81EA67AFEA601005 /* NoorPlanner.swift in Sources */,
+				B1AB525768AACC6875BCCB23 /* NoorRouter.swift in Sources */,
+				B1E97C6EC9B56BA86847FF93 /* NoorShortcuts.swift in Sources */,
+				B13DA545C94407CFA06A70CA /* NoorUnderstand.swift in Sources */,
+				B1E1690E73B663B0DAE7473D /* NoorCall.swift in Sources */,
+				B143FFB707E730B7353EF88D /* NoorData.swift in Sources */,
+				B180B1F47DBB742B82B2D2CA /* NoorHijri.swift in Sources */,
+				B15697D3F39AE152FF91705C /* NoorMoments.swift in Sources */,
+				B179CAC81C0072073ECEEB1B /* NoorPrayer.swift in Sources */,
+				B1F6A8520D21236F3F052A45 /* NoorSnapshot.swift in Sources */,
+				B14070E6A0418CE65B28003C /* NoorState.swift in Sources */,
+				B15C59241A8E8E669781920A /* NoorSun.swift in Sources */,
+				B1EC391963443E89B3D631E5 /* NoorTime.swift in Sources */,
+				B1ADCE78B4A267DBD8C9DC27 /* NoorVerses.swift in Sources */,
+				B196C5CFE5BB56C3DE8A7234 /* NoorActivity.swift in Sources */,
+				B1845BB7EC0CA159F776099C /* NoorIntents.swift in Sources */,
+				B1AB8A39AD360E487A9621E3 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -309,14 +465,28 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A0244A4064A4A337258D96A0 /* NoorWidgetsBundle.swift in Sources */,
-				A0FF48D9AF14D8EB1401BBB4 /* NoorTheme.swift in Sources */,
-				A0FA2652FD07DDE145C504E8 /* VerseWidget.swift in Sources */,
-				A07BF82F8BF65A1DF81C81DD /* PrayerWidget.swift in Sources */,
-				A0C6AE23DEDAC4F932089FC5 /* DhikrWidget.swift in Sources */,
-				A08AD7E0CB6F07B3356A0809 /* HijriWidget.swift in Sources */,
-				A008EF8DDF87A8A01C344A71 /* PrayerLiveActivity.swift in Sources */,
-				A0977C1C324569A277EB1F61 /* NoorShared.swift in Sources */,
+				B18B5D04B3988DD5C7FC02F3 /* CalendarWidget.swift in Sources */,
+				B11F0CE56293A9DE60C49F9E /* Controls.swift in Sources */,
+				B1B123A92F4BA1FF6820844E /* DhikrWidget.swift in Sources */,
+				B174716BC321EA1C993685EA /* LiveActivity.swift in Sources */,
+				B19D1930B05B280343E28B32 /* MomentWidget.swift in Sources */,
+				B1174500D36C361D93F03660 /* NoorWidgetsBundle.swift in Sources */,
+				B1E209AED8D4E63DEFABCFAB /* PlacesWidget.swift in Sources */,
+				B150A1CED05A4517E19EDAE2 /* PrayersWidget.swift in Sources */,
+				B154F1F3B1F99FEB050CD02C /* VerseWidget.swift in Sources */,
+				B1D3A4201C7F1211ED4730F4 /* NoorCall.swift in Sources */,
+				B1FD5CCB7948AF1ED0AD3E43 /* NoorData.swift in Sources */,
+				B1A10811DE60D494AECBFDA9 /* NoorHijri.swift in Sources */,
+				B18D4421C4956D7913BC72D4 /* NoorMoments.swift in Sources */,
+				B1F61E0DFB5A6F8063D7B0D3 /* NoorPrayer.swift in Sources */,
+				B1BC75227FF0928C18BD5B59 /* NoorSnapshot.swift in Sources */,
+				B1B4A8B05B86EE2EA3D116C7 /* NoorState.swift in Sources */,
+				B10629852018DBD7A46846C2 /* NoorSun.swift in Sources */,
+				B1AFCABBBA9E59B827FBF833 /* NoorTime.swift in Sources */,
+				B15F22E63CEC085C0C4180FA /* NoorVerses.swift in Sources */,
+				B19FEE57830E44E90C6B4B82 /* NoorActivity.swift in Sources */,
+				B1C11AC15B6C88A4383F655E /* NoorIntents.swift in Sources */,
+				B144F32E270A370074F197ED /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -457,7 +627,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -465,7 +635,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.hormend.noor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -480,7 +650,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -488,7 +658,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hormend.noor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -504,7 +674,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = NoorWidgets/NoorWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NoorWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -513,7 +683,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hormend.noor.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -531,7 +701,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = NoorWidgets/NoorWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NoorWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -540,7 +710,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hormend.noor.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

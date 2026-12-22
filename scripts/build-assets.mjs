@@ -2,7 +2,7 @@
 // images de l'app (WebP), images des widgets, icône, écran de lancement, favicon.
 // Les mascottes elles-mêmes viennent de scripts/mascot/make_mascot.py.
 import sharp from 'sharp';
-import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const path = (p) => new URL(p, root).pathname;
@@ -71,6 +71,4 @@ for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x
 await sharp(icon).resize(64).png().toFile(path('public/favicon.png'));
 await sharp(icon).resize(180).png().toFile(path('public/apple-touch-icon.png'));
 
-// 5. Les versets et la police coranique sont aussi embarqués dans l'extension de widgets.
-copyFileSync(path('src/data/verses.json'), path('ios/App/NoorWidgets/verses.json'));
 console.log('Images générées : app, widgets, icône, lancement, favicon.');

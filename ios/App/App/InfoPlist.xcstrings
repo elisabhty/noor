@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAlarmKitUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor sets an alarm for Fajr that follows the sun, day after day."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor règle un réveil pour Fajr qui suit le soleil, jour après jour."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor finds your city to calculate your prayer times and orient the qibla compass. Your location stays on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor trouve ta ville pour calculer tes heures de prière et orienter la boussole de la qibla. Ta position reste sur ton iPhone."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

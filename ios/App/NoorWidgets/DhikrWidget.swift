@@ -2,121 +2,85 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// Bouton « +1 » du widget : compte sans ouvrir l'app (iOS 17+).
-struct DhikrIncrementIntent: AppIntent {
-    static var title: LocalizedStringResource = "Dhikr +1"
-    static var isDiscoverable: Bool = false
+// Le compteur de dhikr : tout le widget est un bouton.
 
-    func perform() async throws -> some IntentResult {
-        NoorDhikr.increment()
-        return .result()
-    }
-}
-
-struct DhikrEntry: TimelineEntry {
-    let date: Date
-    let item: NoorDhikrItem
-    let count: Int
-}
+struct DhikrEntry: TimelineEntry { let date: Date, d: NoorDhikrState, lang: String }
 
 struct DhikrProvider: TimelineProvider {
-    private func entry(at date: Date) -> DhikrEntry {
-        DhikrEntry(date: date, item: NoorDhikr.current, count: NoorDhikr.count(on: date))
-    }
-
-    func placeholder(in context: Context) -> DhikrEntry { entry(at: Date()) }
-
-    func getSnapshot(in context: Context, completion: @escaping (DhikrEntry) -> Void) {
-        completion(entry(at: Date()))
-    }
-
+    private func entry(_ at: Date) -> DhikrEntry { let s = NoorStore.state, p = NoorSnapshot.here(s); return DhikrEntry(date: at, d: NoorStore.dhikr.on(NoorTime.day(at, p.tz).key), lang: s.lang) }
+    func placeholder(in context: Context) -> DhikrEntry { entry(Date()) }
+    func getSnapshot(in context: Context, completion: @escaping (DhikrEntry) -> Void) { completion(entry(Date())) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<DhikrEntry>) -> Void) {
-        let now = Date()
-        var entries = [entry(at: now)]
-        // À minuit, le compteur du jour repart de zéro.
-        let start = Calendar.current.startOfDay(for: now)
-        if let midnight = Calendar.current.date(byAdding: .day, value: 1, to: start) {
-            entries.append(entry(at: midnight))
-        }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        // À minuit, heure du lieu, le compteur du jour repart de zéro.
+        let now = Date(), midnight = NoorTime.nextMidnight(now, NoorSnapshot.here(NoorStore.state).tz)
+        completion(Timeline(entries: [entry(now), entry(midnight)], policy: .atEnd))
     }
 }
 
-struct DhikrWidgetView: View {
-    @Environment(\.widgetFamily) private var family
-    let entry: DhikrEntry
-
-    private var done: Bool { entry.count >= entry.item.target }
-
-    private var counter: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text("\(entry.count)")
-                .font(.system(size: 36, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(done ? NoorTheme.leaf : NoorTheme.cream)
-                .contentTransition(.numericText())
-            Text("/ \(entry.item.target)")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
-                .foregroundStyle(NoorTheme.mute)
-        }
-    }
-
-    private var plus: some View {
-        Button(intent: DhikrIncrementIntent()) {
-            Text("+1")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(NoorTheme.night)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 7)
-                .background(NoorTheme.gold, in: Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var phrase: some View {
-        Text(entry.item.ar)
-            .font(NoorTheme.arabic(18))
-            .foregroundStyle(NoorTheme.cream)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
+struct DhikrView: View {
+    let e: DhikrEntry
+    let family: WidgetFamily
+    private var item: NoorDhikrItem { NoorDhikr.items[min(e.d.idx, NoorDhikr.items.count - 1)] }
+    private var full: Bool { e.d.seq ? e.d.finished : e.d.count >= item.target }
+    private var parts: [Double] {
+        e.d.seq ? (0..<3).map { e.d.finished || $0 < e.d.idx ? 1 : $0 == e.d.idx ? Double(e.d.count) / Double(NoorDhikr.items[$0].target) : 0 } : [min(1, Double(e.d.count) / Double(item.target))]
     }
 
     var body: some View {
-        if family == .systemMedium {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    phrase
-                    Text(entry.item.tr)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundStyle(NoorTheme.mute)
+        switch family {
+        case .accessoryCircular:
+            Gauge(value: parts.reduce(0, +) / Double(parts.count)) { Text("Dhikr") } currentValueLabel: { Text("\(e.d.finished ? 100 : e.d.count)") }.gaugeStyle(.accessoryCircularCapacity).widgetURL(NoorLink.url("dhikr"))
+        case .systemMedium:
+            Button(intent: DhikrTapIntent()) {
+                HStack(spacing: 16) {
+                    ring(104, 9)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.ar).font(NoorTheme.arabic(23)).lineLimit(1).minimumScaleFactor(0.5)
+                        Text(item.tr).noor(15, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(full ? (e.lang == "fr" ? "Qu’Allah accepte." : "May Allah accept.") : e.lang == "fr" ? item.fr : item.en).noor(12.5).foregroundStyle(NoorTheme.cream.opacity(0.85)).lineLimit(2)
+                    }
                     Spacer(minLength: 0)
-                    counter
                 }
-                Spacer(minLength: 0)
-                VStack(spacing: 10) {
-                    NoorMark(height: 54, mood: done ? .wow : .calm)
-                    plus.frame(width: 96)
+                .padding(18).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).noorRoot().accessibilityLabel(label)
+        default:
+            Button(intent: DhikrTapIntent()) {
+                VStack(spacing: 5) {
+                    Text(item.ar).font(NoorTheme.arabic(17)).lineLimit(1).minimumScaleFactor(0.5).frame(height: 28)
+                    ring(84, 8)
+                    Text(full ? (e.lang == "fr" ? "C’est fait" : "Done") : item.tr).noor(11.5, .semibold).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.6)
                 }
+                .padding(10).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
             }
-        } else {
-            VStack(spacing: 4) {
-                phrase
-                Spacer(minLength: 0)
-                counter
-                Spacer(minLength: 0)
-                plus
-            }
+            .buttonStyle(.plain).noorRoot().accessibilityLabel(label)
         }
+    }
+    private var label: String { e.lang == "fr" ? "\(item.tr), \(e.d.count) sur \(item.target). Toucher pour compter." : "\(item.tr), \(e.d.count) of \(item.target). Tap to count." }
+
+    private func ring(_ size: CGFloat, _ w: CGFloat) -> some View {
+        let n = Double(parts.count), gap = parts.count > 1 ? 0.035 : 0, len = 1 / n - gap
+        return ZStack {
+            ForEach(Array(parts.enumerated()), id: \.offset) { i, p in
+                let a = Double(i) / n + gap / 2
+                Circle().trim(from: a, to: a + len).stroke(NoorTheme.line, style: StrokeStyle(lineWidth: w, lineCap: .round))
+                if p > 0 { Circle().trim(from: a, to: a + len * p).stroke(full ? NoorTheme.leaf : NoorTheme.gold, style: StrokeStyle(lineWidth: w, lineCap: .round)).widgetAccentable() }
+            }
+            .rotationEffect(.degrees(-90))
+            Text("\(e.d.finished ? 100 : e.d.count)").noor(size * 0.32, .bold).monospacedDigit().contentTransition(.numericText()).invalidatableContent()
+        }
+        .frame(width: size, height: size)
     }
 }
 
 struct DhikrWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "NoorDhikr", provider: DhikrProvider()) { entry in
-            DhikrWidgetView(entry: entry).noorBackground()
+        StaticConfiguration(kind: NoorKind.dhikr, provider: DhikrProvider()) { e in
+            Family { DhikrView(e: e, family: $0) }.containerBackground(for: .widget) { LinearGradient(colors: [NoorTheme.hex(0x17403c), NoorTheme.hex(0x0d2624)], startPoint: .topLeading, endPoint: .bottomTrailing) }
         }
         .configurationDisplayName("Dhikr")
-        .description(NoorShared.L("Compte ton dhikr depuis l’écran d’accueil.", "Count your dhikr from the Home Screen."))
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Tap to count, without opening the app.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
+        .contentMarginsDisabled()
     }
 }

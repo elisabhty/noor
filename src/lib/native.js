@@ -33,3 +33,5 @@ export async function watchHeading(onHeading) {
   return stop;
 }
 export const onWidgetChange = (f) => { if (isNative) Bridge.addListener('widget', f).catch?.(() => {}); };
+// Adresse à ouvrir : notification touchée, Siri, action rapide de l'icône.
+export const onOpenLink = (f) => { if (isNative) Bridge.addListener('open', ({ url }) => f(url)).catch?.(() => {}); };
