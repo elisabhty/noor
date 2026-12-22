@@ -43,9 +43,9 @@ export const Toggle = ({ on, onChange, label }) => (
 );
 
 // Listes groupées, comme dans Réglages.
-export const Group = ({ title, foot, children }) => (
+export const Group = ({ title, foot, children, level: H = 'h3' }) => (
   <section>
-    {title && <h3 className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{title}</h3>}
+    {title && <H className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{title}</H>}
     <div className="divide-y divide-line/40 overflow-hidden rounded-[1.4rem] bg-card/80">{children}</div>
     {foot && <p className="mt-2 px-1 text-[.8125rem] leading-snug text-mute">{foot}</p>}
   </section>

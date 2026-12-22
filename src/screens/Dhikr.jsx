@@ -31,7 +31,7 @@ export default function Dhikr() {
       </div>
       <p className="ar mt-5 text-center text-[2.3rem]" lang="ar">{item.ar}</p>
       <p className="mt-1 text-center text-mute">{st.seq && <span className="font-semibold text-cream">{item.tr}. </span>}{item[lang]}</p>
-      <button type="button" onClick={count} aria-label={L(`${item.tr}, ${st.count} sur ${item.target}. Toucher pour compter`, `${item.tr}, ${st.count} of ${item.target}. Tap to count`)} className="press relative mt-5 flex aspect-square w-full max-w-[18.5rem] items-center justify-center rounded-full">
+      <button type="button" onClick={count} className="press relative mt-5 flex aspect-square w-full max-w-[18.5rem] items-center justify-center rounded-full">
         <svg viewBox="0 0 270 270" className="absolute inset-0 -rotate-90" aria-hidden>
           <circle cx="135" cy="135" r={R - 7} fill="rgba(22,54,52,.8)" />
           {parts.map((p, i) => <g key={i} transform={`rotate(${(i * 360) / parts.length} 135 135)`} fill="none" strokeWidth="14" strokeLinecap={st.seq ? 'round' : 'round'}>
@@ -39,7 +39,7 @@ export default function Dhikr() {
             {p > 0 && <circle cx="135" cy="135" r={R} stroke={full ? '#58cbaa' : '#f4bd50'} strokeDasharray={`${Math.max(0.001, C * (len - (st.seq ? 0.02 : 0)) * p)} ${C}`} style={{ transition: 'stroke-dasharray .2s ease' }} />}</g>)}
         </svg>
         <span key={bump} className="pop relative flex flex-col items-center"><Noor size={62} mood={full ? 'wow' : 'calm'} light={full ? 1 : 0.4 + parts.reduce((a, b) => a + b, 0) / parts.length / 2} still />
-          <span className="text-[4rem] font-bold leading-none tabular-nums">{st.finished ? 100 : st.count}</span><span className="mt-1 text-mute">{st.finished ? L('sur 100', 'of 100') : L(`sur ${item.target}`, `of ${item.target}`)}</span></span>
+          <span className="sr-only">{L(`Compter ${item.tr}, `, `Count ${item.tr}, `)}</span><span className="text-[4rem] font-bold leading-none tabular-nums">{st.finished ? 100 : st.count}</span>{' '}<span className="mt-1 text-mute">{st.finished ? L('sur 100', 'of 100') : L(`sur ${item.target}`, `of ${item.target}`)}</span></span>
       </button>
       <p className={`mt-4 text-center font-semibold ${full ? 'text-leaf' : 'text-mute'}`} aria-live="polite">{full ? L('C’est fait. Qu’Allah accepte.', 'Done. May Allah accept.') : L('Touche pour compter', 'Tap to count')}</p>
       {st.seq && <p className="mt-1 text-[.8125rem] text-mute">{refText('m596', lang)}</p>}

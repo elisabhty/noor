@@ -21,8 +21,8 @@ export default function Prayers({ open }) {
         <Night place={p} date={now} moon={[338, 78]} />
         <div className="safe-top relative px-5">
           <h1 className="pt-3 text-[1.9rem] font-bold leading-tight">{L('Prières', 'Prayers')}</h1>
-          <div className="scroll -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist" aria-label={L('Lieux', 'Places')}>
-            {[here, ...others(s)].map((x) => <button key={x.id} type="button" role="tab" aria-selected={x === p} onClick={() => { tick(); setSel(x.id); setShift(0); }} className={`min-h-10 shrink-0 rounded-full px-4 font-semibold ${x === p ? 'bg-gold text-night' : 'bg-night/35'}`}>{nameOf(x, lang)}</button>)}
+          <div className="scroll -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1"><div role="tablist" aria-label={L('Lieux', 'Places')} className="contents">
+            {[here, ...others(s)].map((x) => <button key={x.id} type="button" role="tab" aria-selected={x === p} onClick={() => { tick(); setSel(x.id); setShift(0); }} className={`min-h-10 shrink-0 rounded-full px-4 font-semibold ${x === p ? 'bg-gold text-night' : 'bg-night/35'}`}>{nameOf(x, lang)}</button>)}</div>
             <button type="button" aria-label={L('Ajouter un lieu', 'Add a place')} onClick={() => { tick(); open('add'); }} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-night/35"><Plus size={18} aria-hidden /></button>
           </div>
         </div>
@@ -60,7 +60,7 @@ export default function Prayers({ open }) {
         <Tile icon={Plane} title={L('Prières en vol', 'In-flight prayers')} onClick={() => open('flight')} />
       </div>
       <div className="mt-6">
-        <Group title={L('La nuit et le jeûne', 'Night and fasting')}>
+        <Group level="h2" title={L('La nuit et le jeûne', 'Night and fasting')}>
           <Row icon={Moon} tint="text-mute" title={L('Milieu de la nuit', 'Middle of the night')} value={<span className="font-semibold tabular-nums text-cream">{fmtTime(n.midnight, p.tz, lang)}</span>} />
           <Row icon={MoonStar} tint="text-mute" title={L('Dernier tiers de la nuit', 'Last third of the night')} value={<span className="font-semibold tabular-nums text-cream">{fmtTime(n.lastThird, p.tz, lang)}</span>} />
           <Row title={L('Durée du jeûne', 'Length of the fast')} value={<span className="font-semibold tabular-nums text-cream">{fmtLeft(fastLength(p, day, s.madhab), lang)}</span>} />

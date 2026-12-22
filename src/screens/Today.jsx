@@ -30,10 +30,11 @@ export function FiveRow({ place, now, day }) {
       {fiveOf(place, day, s.madhab).map((p) => {
         const on = !!s.marks[key]?.[p.key], due = p.at <= now, cur = st.current?.key === p.key && +st.current.at === +p.at, next = +st.next.at === +p.at, time = fmtTime(p.at, place.tz, lang);
         return (
-          <button key={p.key} type="button" disabled={!due} aria-pressed={due ? on : undefined} aria-label={`${prayerName(p.key, lang)}, ${time}${due ? `, ${on ? L('faite', 'done') : L('à cocher', 'not ticked')}` : ''}`}
+          <button key={p.key} type="button" disabled={!due} aria-pressed={due ? on : undefined}
             onClick={() => { if (on) tick(); else success(); toggleMark(key, p.key); }} className="press flex flex-col items-center gap-1 rounded-2xl py-2 disabled:opacity-100">
             <span className={`text-[min(.8125rem,4vw)] font-semibold ${next ? 'text-gold' : 'text-cream/90'}`}>{prayerName(p.key, lang)}</span>
-            <span className={`text-[min(.9375rem,4.4vw)] font-bold tabular-nums ${next ? 'text-gold' : ''}`}>{time.replace(/ [AP]M/, '')}</span>
+            <span className={`text-[min(.9375rem,4.4vw)] font-bold tabular-nums ${next ? 'text-gold' : ''}`}>{' '}{time.replace(/ [AP]M/, '')}</span>
+            {due && <span className="sr-only">, {on ? L('faite', 'done') : L('à cocher', 'not ticked')}</span>}
             <span className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full ${on ? 'pop bg-gold text-night' : due && !rest ? `border-2 ${cur ? 'border-gold bg-gold/15' : 'border-cream/55'}` : ''}`}>{on ? <Check size={16} strokeWidth={3.5} aria-hidden /> : due ? null : <span className={`h-1.5 w-1.5 rounded-full ${next ? 'bg-gold' : 'bg-cream/45'}`} />}</span>
           </button>
         );
