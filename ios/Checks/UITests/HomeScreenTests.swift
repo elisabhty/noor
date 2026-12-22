@@ -30,7 +30,8 @@ final class HomeScreenTests: XCTestCase {
             for q in [web.buttons.matching(p), web.descendants(matching: .any).matching(p)] {
                 for i in (0..<min(q.count, 4)).reversed() where q.element(boundBy: i).isHittable { q.element(boundBy: i).tap(); usleep(500_000); return true }
             }
-            usleep(400_000)
+            // Il est là mais plus bas : on fait défiler, comme avec le doigt.
+            if web.buttons.matching(p).firstMatch.exists { web.swipeUp(); usleep(600_000) } else { usleep(400_000) }
         } while Date() < end
         say("ABSENT \(label)"); missing.append(label); return false
     }

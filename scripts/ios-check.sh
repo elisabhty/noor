@@ -95,6 +95,7 @@ if os.path.exists(m):
     for t in json.load(open(m)):
         for a in t.get('attachments',[]):
             n=re.sub(r'_\d+_[0-9A-F-]+(?=\.)','',a.get('suggestedHumanReadableName') or a['exportedFileName'])
+            n=re.sub(r'["<>|*?:`\\/\r\n]','',n) # GitHub refuse ces signes dans un nom de fichier
             shutil.copy('sortie/pieces/'+a['exportedFileName'],'sortie/captures/'+n)
 print('CAPTURES',len(os.listdir('sortie/captures')))
 PY

@@ -14,7 +14,7 @@ export default function Word({ id, onClose, open }) {
   return (
     <Sheet tall title={x.tr[i]} sub={x.g[i]} onClose={onClose}>
       <div className="flex flex-col gap-4 pb-8">
-        <Card className="!bg-gold/12 !text-center"><Ar className="block text-[4.4rem] !leading-[1.6] text-gold">{x.ar}</Ar><p className="leading-snug">{x.hint[i]}</p></Card>
+        <Card className="!bg-gold/12 !text-center"><Ar className="block text-[4.4rem] !leading-[1.6] text-gold">{x.ar}</Ar><p className="mt-4 leading-snug">{x.hint[i]}</p></Card>
         <div className="grid grid-cols-5 text-center" aria-label={L('Combien de fois par prière', 'How many times per prayer')}>{FIVE.map((k) => <span key={k}><span className={`block text-[min(.8125rem,3.8vw)] ${here && k === key ? 'font-semibold text-gold' : 'text-mute'}`}>{prayerName(k, lang)}</span><span className={`block text-[1.35rem] font-bold tabular-nums ${here && k === key ? 'text-gold' : ''}`}>{timesIn(me, k)}</span></span>)}</div>
         <p className="-mt-2 text-center text-[.9375rem] text-mute">{L(`Tu le dis au moins ${perDay(me)} fois par jour.`, `You say it at least ${perDay(me)} times a day.`)}</p>
         <section><h3 className="mb-2 px-1 text-[1.0625rem] font-bold">{L('Tu l’entends ici', 'You hear it here')}</h3><div className="flex flex-col divide-y divide-line/30 rounded-[1.6rem] bg-card/80 px-5">{lines.map(({ p, l }) => <div key={p} className="py-4"><p className="mb-1 text-[.8125rem] font-semibold text-mute">{PHRASES[p].name[i]}</p><Words line={l} mark={me} className="text-[1.6rem]" /></div>)}</div></section>
