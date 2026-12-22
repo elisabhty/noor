@@ -1,0 +1,38 @@
+{
+  "default": "mwl",
+  "methods": {
+    "france12": { "fr": "France · 12°", "en": "France · 12°", "noteFr": "Musulmans de France (UOIF)", "noteEn": "Musulmans de France (UOIF)", "f": 12, "i": 12 },
+    "france15": { "fr": "France · 15°", "en": "France · 15°", "noteFr": "Suivie par une partie des mosquées", "noteEn": "Used by some mosques", "f": 15, "i": 15 },
+    "deg18": { "fr": "18° · 18°", "en": "18° · 18°", "noteFr": "Grande Mosquée de Paris, Libye, Palestine, Soudan", "noteEn": "Grand Mosque of Paris, Libya, Palestine, Sudan", "f": 18, "i": 18 },
+    "mwl": { "fr": "Ligue islamique mondiale", "en": "Muslim World League", "noteFr": "Fajr 18°, Icha 17°", "noteEn": "Fajr 18°, Isha 17°", "f": 18, "i": 17, "adj": { "dhuhr": 1 } },
+    "morocco": { "fr": "Maroc", "en": "Morocco", "noteFr": "Ministère des Habous", "noteEn": "Ministry of Habous", "f": 19, "i": 17, "adj": { "dhuhr": 5, "maghrib": 5 } },
+    "algeria": { "fr": "Algérie", "en": "Algeria", "noteFr": "Fajr 18°, Icha 17°", "noteEn": "Fajr 18°, Isha 17°", "f": 18, "i": 17, "adj": { "maghrib": 3 } },
+    "tunisia": { "fr": "Tunisie", "en": "Tunisia", "noteFr": "Fajr 18°, Icha 18°", "noteEn": "Fajr 18°, Isha 18°", "f": 18, "i": 18, "adj": { "dhuhr": 7, "maghrib": 1 } },
+    "egypt": { "fr": "Égypte", "en": "Egypt", "noteFr": "Autorité égyptienne de topographie", "noteEn": "Egyptian General Authority of Survey", "f": 19.5, "i": 17.5, "adj": { "dhuhr": 1 } },
+    "makkah": { "fr": "Umm al-Qura", "en": "Umm al-Qura", "noteFr": "Arabie saoudite", "noteEn": "Saudi Arabia", "f": 18.5, "int": 90, "ramadanInt": 120 },
+    "gulf": { "fr": "Région du Golfe", "en": "Gulf region", "noteFr": "Fajr 19,5°, Icha 90 min", "noteEn": "Fajr 19.5°, Isha 90 min", "f": 19.5, "int": 90 },
+    "dubai": { "fr": "Émirats arabes unis", "en": "United Arab Emirates", "noteFr": "Fajr et Icha 18,2°", "noteEn": "Fajr and Isha 18.2°", "f": 18.2, "i": 18.2, "adj": { "sunrise": -3, "dhuhr": 3, "asr": 3, "maghrib": 3 } },
+    "kuwait": { "fr": "Koweït", "en": "Kuwait", "noteFr": "Fajr 18°, Icha 17,5°", "noteEn": "Fajr 18°, Isha 17.5°", "f": 18, "i": 17.5 },
+    "qatar": { "fr": "Qatar", "en": "Qatar", "noteFr": "Fajr 18°, Icha 90 min", "noteEn": "Fajr 18°, Isha 90 min", "f": 18, "int": 90 },
+    "jordan": { "fr": "Jordanie", "en": "Jordan", "noteFr": "Fajr 18°, Icha 18°", "noteEn": "Fajr 18°, Isha 18°", "f": 18, "i": 18, "adj": { "maghrib": 5 } },
+    "turkey": { "fr": "Turquie (Diyanet)", "en": "Türkiye (Diyanet)", "noteFr": "Présidence des affaires religieuses", "noteEn": "Presidency of Religious Affairs", "f": 18, "i": 17, "adj": { "sunrise": -7, "dhuhr": 5, "asr": 4, "maghrib": 7 } },
+    "karachi": { "fr": "Karachi", "en": "Karachi", "noteFr": "Pakistan, Inde, Bangladesh", "noteEn": "Pakistan, India, Bangladesh", "f": 18, "i": 18, "adj": { "dhuhr": 1 } },
+    "tehran": { "fr": "Téhéran", "en": "Tehran", "noteFr": "Université de Téhéran", "noteEn": "University of Tehran", "f": 17.7, "i": 14, "m": 4.5 },
+    "singapore": { "fr": "Singapour", "en": "Singapore", "noteFr": "Fajr 20°, Icha 18°", "noteEn": "Fajr 20°, Isha 18°", "f": 20, "i": 18, "adj": { "dhuhr": 1 }, "round": "up" },
+    "malaysia": { "fr": "Malaisie (JAKIM)", "en": "Malaysia (JAKIM)", "noteFr": "Fajr 18°, Icha 18°", "noteEn": "Fajr 18°, Isha 18°", "f": 18, "i": 18, "adj": { "dhuhr": 1 }, "round": "up" },
+    "indonesia": { "fr": "Indonésie (Kemenag)", "en": "Indonesia (Kemenag)", "noteFr": "Fajr 20°, Icha 18°", "noteEn": "Fajr 20°, Isha 18°", "f": 20, "i": 18, "adj": { "fajr": 2, "dhuhr": 2, "asr": 2, "maghrib": 2, "isha": 2 } },
+    "isna": { "fr": "Amérique du Nord (ISNA)", "en": "North America (ISNA)", "noteFr": "Fajr 15°, Icha 15°", "noteEn": "Fajr 15°, Isha 15°", "f": 15, "i": 15, "adj": { "dhuhr": 1 } },
+    "moonsighting": { "fr": "Moonsighting Committee", "en": "Moonsighting Committee", "noteFr": "Royaume-Uni et pays du Nord", "noteEn": "UK and northern countries", "f": 18, "i": 18, "adj": { "dhuhr": 5, "maghrib": 3 }, "moon": true },
+    "russia": { "fr": "Russie", "en": "Russia", "noteFr": "Fajr 16°, Icha 15°", "noteEn": "Fajr 16°, Isha 15°", "f": 16, "i": 15 },
+    "portugal": { "fr": "Portugal", "en": "Portugal", "noteFr": "Communauté islamique de Lisbonne", "noteEn": "Islamic Community of Lisbon", "f": 18, "int": 77, "adj": { "maghrib": 3 } }
+  },
+  "countries": {
+    "FR": "france12", "MC": "france12", "GP": "france12", "MQ": "france12", "GF": "france12",
+    "MA": "morocco", "EH": "morocco", "DZ": "algeria", "TN": "tunisia", "LY": "deg18", "SD": "deg18", "PS": "deg18",
+    "EG": "egypt", "SY": "egypt", "LB": "egypt", "IQ": "egypt", "SA": "makkah", "YE": "makkah", "BH": "makkah",
+    "OM": "gulf", "AE": "dubai", "KW": "kuwait", "QA": "qatar", "JO": "jordan", "TR": "turkey",
+    "PK": "karachi", "IN": "karachi", "BD": "karachi", "AF": "karachi", "LK": "karachi", "NP": "karachi", "MM": "karachi",
+    "IR": "tehran", "SG": "singapore", "MY": "malaysia", "BN": "malaysia", "ID": "indonesia",
+    "US": "isna", "CA": "isna", "GB": "moonsighting", "IE": "moonsighting", "RU": "russia", "PT": "portugal"
+  }
+}
