@@ -4,7 +4,7 @@
 #   ./scripts/ios-check.sh galerie    dessine tous les widgets, à des dates et des lieux choisis
 #   ./scripts/ios-check.sh simulateur démarre un iPhone, en français (NOOR_IOS=18, 26 ou 27)
 #   ./scripts/ios-check.sh lancement  y installe l'app (déjà compilée), la lance, garde une photo et ses données
-#   ./scripts/ios-check.sh essai      fait l'accueil dans l'app, pose de vrais widgets, photographie
+#   ./scripts/ios-check.sh essai      fait l'accueil dans l'app, pose de vrais widgets, photographie (NOOR_COURT=1 : deux widgets au lieu de huit)
 set -u
 mkdir -p sortie/widgets sortie/captures
 sign=(ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=)

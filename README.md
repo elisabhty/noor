@@ -53,8 +53,8 @@ npm test            # heures publiées, fuseaux, moments, questions, reprise des
 npm run test:swift  # app et widgets répondent pareil (demande Swift)
 ```
 
-À la demande, GitHub (onglet *Actions*, « iOS ») compile l'app avec Xcode 27, dessine tous les widgets et essaie l'app sur un simulateur.
-Les images sont dans les pièces jointes `galerie` et `essai`.
+À la demande, GitHub (onglet *Actions*, « iOS ») compile l'app avec Xcode 27, dessine tous les widgets, puis fait l'accueil
+et pose de vrais widgets sur des iPhone simulés (iOS 18 et iOS 26). Les images sont dans les pièces jointes `galerie`, `essai-18` et `essai-26`.
 
 ## Changer les données
 
