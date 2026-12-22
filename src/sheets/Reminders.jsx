@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore, set, hereOf, today } from '../lib/store.js';
-import { capabilities, isNative, planReminders } from '../lib/native.js';
+import { capabilities, isNative, openSettings, planReminders } from '../lib/native.js';
 import { favouriteMoment } from '../lib/habits.js';
 import { FIVE, dayTimes } from '../lib/prayer.js';
 import { prayerName } from '../lib/moments.js';
@@ -12,7 +12,8 @@ const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 6
 
 export default function Reminders({ onClose }) {
   const s = useStore(), { lang, remind: r } = s, L = useL(), now = useNow(), here = hereOf(s), [cap, setCap] = useState({ alarm: false }), [denied, setDenied] = useState(false), fav = here && favouriteMoment(s.opens, here, now, s.madhab);
-  useEffect(() => { capabilities().then(setCap); }, []);
+  // Au retour des Réglages d'iOS, l'état des notifications a pu changer.
+  useEffect(() => { const look = () => capabilities().then((c) => { setCap(c); setDenied(!!c.denied); }), back = () => { if (!document.hidden) look(); }; look(); document.addEventListener('visibilitychange', back); return () => document.removeEventListener('visibilitychange', back); }, []);
   const save = async (patch, ask) => { set({ remind: { ...r, ...patch } }); if (ask && isNative) { await new Promise((x) => setTimeout(x, 260)); const x = await planReminders(true); setDenied(x?.ok === false); } };
   const prayer = (k, patch) => save({ prayers: { ...r.prayers, [k]: { ...r.prayers[k], ...patch } } }, patch.on);
   const all = FIVE.every((k) => r.prayers[k]?.on), before = r.prayers.fajr?.before ?? r.prayers.dhuhr?.before ?? 0;
@@ -22,7 +23,7 @@ export default function Reminders({ onClose }) {
     <Sheet tall title={L('Rappels et réveil', 'Reminders and alarm')} sub={L('Noor les prépare plusieurs jours à l’avance, aux heures de ton lieu. En voyage, ouvre-la une fois à l’arrivée.', 'Noor prepares them several days ahead, at your place’s times. When travelling, open it once on arrival.')} onClose={onClose}>
       <div className="flex flex-col gap-6 pb-8">
         {!isNative && <Card className="!bg-gold/10 leading-snug">{L('Les rappels sonnent sur l’app iPhone. Tu peux déjà les régler ici.', 'Reminders ring in the iPhone app. You can already set them here.')}</Card>}
-        {denied && <Card className="!bg-ember/15 leading-snug">{L('Les notifications de Noor sont coupées. Ouvre Réglages, Noor, puis Notifications.', 'Noor’s notifications are off. Open Settings, Noor, then Notifications.')}</Card>}
+        {denied && <Card className="flex flex-col gap-3 !bg-ember/15 leading-snug"><p role="status">{L('Les notifications de Noor sont coupées : rien ne sonnera.', 'Noor’s notifications are off: nothing will ring.')}</p><Btn kind="soft" onClick={openSettings}>{L('Ouvrir les réglages', 'Open Settings')}</Btn></Card>}
         <Group title={L('À l’heure de chaque prière', 'At each prayer time')}>
           <Row title={L('Toutes les prières', 'All prayers')} right={<Toggle on={all} label={L('Toutes les prières', 'All prayers')} onChange={(v) => save({ prayers: Object.fromEntries(FIVE.map((k) => [k, { ...r.prayers[k], on: v }])) }, v)} />} />
           {FIVE.map((k) => <Row key={k} title={prayerName(k, lang)} right={<Toggle on={r.prayers[k]?.on} label={prayerName(k, lang)} onChange={(v) => prayer(k, { on: v })} />} />)}

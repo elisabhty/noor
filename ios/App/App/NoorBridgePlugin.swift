@@ -1,6 +1,8 @@
 import Capacitor
 import CoreLocation
 import Foundation
+import UIKit
+import UserNotifications
 import WidgetKit
 
 /// Pont entre la page web et iOS : données des widgets, Dynamic Island, rappels, réveil, boussole, compréhension d'une phrase.
@@ -9,7 +11,7 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
     public let identifier = "NoorBridgePlugin"
     public let jsName = "NoorBridge"
     public let pluginMethods: [CAPPluginMethod] = [
-        "setItems", "getItems", "startIsland", "stopIsland", "planReminders", "remindAt", "capabilities", "understand", "startHeading", "stopHeading",
+        "setItems", "getItems", "startIsland", "stopIsland", "planReminders", "remindAt", "capabilities", "openSettings", "understand", "startHeading", "stopHeading",
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private lazy var compass = CLLocationManager()
@@ -63,7 +65,16 @@ public class NoorBridgePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDel
         Task { let ok = await NoorPlanner.shared.once(at: Date(timeIntervalSince1970: at), title: title, body: body, url: url); call.resolve(["ok": ok]) }
     }
 
-    @objc func capabilities(_ call: CAPPluginCall) { call.resolve(["alarm": NoorAlarms.supported, "understand": NoorUnderstand.available]) }
+    /// `denied` : la personne a refusé les notifications ; l'app le dit et propose les Réglages, au lieu de promettre des rappels muets.
+    @objc func capabilities(_ call: CAPPluginCall) {
+        Task {
+            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            call.resolve(["alarm": NoorAlarms.supported, "understand": NoorUnderstand.available, "denied": status == .denied])
+        }
+    }
+    @objc func openSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) }; call.resolve() }
+    }
 
     @objc func understand(_ call: CAPPluginCall) {
         let text = call.getString("text") ?? ""

@@ -13,7 +13,8 @@ export const stopIsland = () => safe(() => Bridge.stopIsland());
 // Rappels : l'iPhone les programme seul, à partir des réglages partagés. Renvoie { ok, count, alarm }.
 export const planReminders = (ask = false) => safe(() => Bridge.planReminders({ ask }), { ok: false, reason: 'web' });
 export const remindAt = (at, title, body, url) => safe(() => Bridge.remindAt({ at: Math.round(+at / 1000), title, body, url }), { ok: false, reason: 'web' });
-export const capabilities = () => safe(() => Bridge.capabilities(), { alarm: false, understand: false });
+export const capabilities = () => safe(() => Bridge.capabilities(), { alarm: false, understand: false, denied: false });
+export const openSettings = () => safe(() => Bridge.openSettings());
 // Sur les iPhone avec Apple Intelligence : comprendre une phrase libre et la ranger dans un de nos thèmes. Rien ne sort du téléphone.
 export const understand = (text, topics) => safe(() => Bridge.understand({ text, topics }), { topic: null });
 

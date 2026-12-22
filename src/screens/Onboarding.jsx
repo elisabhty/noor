@@ -23,7 +23,7 @@ const LEVEL = [['Je lis l’arabe', 'I read Arabic'], ['Je déchiffre lentement'
 const WANTS = [['Un verset sur mon écran d’accueil', 'A verse on my Home Screen'], ['Mes heures de prière', 'My prayer times'], ['Un parcours de 7 jours', 'A 7-day journey'], ['Compter mon dhikr', 'Counting my dhikr'], ['Lire le Coran', 'Reading the Quran'], ['La date hégirienne', 'The Hijri date']];
 
 export default function Onboarding() {
-  const s = useStore(), { lang } = s, L = useL(), n = s.name.trim(), [step, setStep] = useState(0), [add, setAdd] = useState(false), now = useNow(15000), here = hereOf(s), rest = others(s), i = lang === 'fr' ? 0 : 1;
+  const s = useStore(), { lang } = s, L = useL(), n = s.name.trim(), [step, setStep] = useState(0), [add, setAdd] = useState(false), [refused, setRefused] = useState(false), now = useNow(15000), here = hereOf(s), rest = others(s), i = lang === 'fr' ? 0 : 1;
   const next = () => setStep((x) => x + 1), finish = () => set({ onboarded: true, journeyStart: today(), journeyDone: [] }), verse = usePassage('20:2');
   useEffect(() => { if (step === 11) { const id = setTimeout(next, 2400); return () => clearTimeout(id); } }, [step]);
   const plan = useMemo(() => journey(s.reason), [s.reason]);
@@ -76,7 +76,11 @@ export default function Onboarding() {
       body = <><Head title={L('Quel est ton moment avec le Coran ?', 'When is your moment with the Quran?')} sub={L('L’heure suit le soleil, toute l’année et en voyage.', 'The time follows the sun, all year and when you travel.')} />
         <div className="flex flex-col gap-3">{[['fajr', Sun, L('Le matin, après Fajr', 'In the morning, after Fajr')], ['maghrib', Sunset, L('Au coucher, après Maghrib', 'At sunset, after Maghrib')], ['isha', Moon, L('Le soir, après Icha', 'In the evening, after Isha')]].map(([k, I, t]) => <Option key={k} icon={I} on={cur === k} onClick={() => pick(k)}><span className="block">{t}</span><span className="block text-[.9375rem] font-normal text-mute">{when(k)}</span></Option>)}</div>
         <div className="mt-6 flex items-center gap-4 rounded-[1.6rem] bg-card/80 p-5"><Bell size={26} className="shrink-0 text-gold" aria-hidden /><p className="flex-1 leading-snug"><span className="block font-bold">{L('Un rappel par jour', 'One reminder a day')}</span><span className="block text-[.9375rem] text-mute">{L('Rien d’autre sans ton accord.', 'Nothing else without your say.')}</span></p>
-          <Btn small kind={v.on ? 'leaf' : 'gold'} onClick={async () => { set({ remind: { ...s.remind, verse: { ...v, on: true, prayer: cur, after: 10 } } }); if (isNative) { await new Promise((r) => setTimeout(r, 260)); await planReminders(true); } }}>{v.on ? <><Check size={16} aria-hidden />{L('Activé', 'On')}</> : L('Activer', 'Turn on')}</Btn></div></>; break;
+          <Btn small kind={v.on ? 'leaf' : 'gold'} onClick={async () => {
+            const on = { ...v, on: true, prayer: cur, after: 10 }; setRefused(false); set({ remind: { ...s.remind, verse: on } }); if (!isNative) return;
+            await new Promise((r) => setTimeout(r, 260)); const r = await planReminders(true); if (r?.ok === false) { set({ remind: { ...s.remind, verse: { ...on, on: false } } }); setRefused(true); }
+          }}>{v.on ? <><Check size={16} aria-hidden />{L('Activé', 'On')}</> : L('Activer', 'Turn on')}</Btn></div>
+        {refused && <p role="status" className="mt-3 px-2 text-center text-[.9375rem] leading-snug text-mute">{L('Pas de souci. Tu pourras changer d’avis dans Rappels et réveil.', 'No problem. You can change your mind in Reminders and alarm.')}</p>}</>; break;
     }
     case 10:
       body = <><Head title={n ? L(`${n}, quelle est ton intention ?`, `${n}, what is your intention?`) : L('Quelle est ton intention ?', 'What is your intention?')} sub={L('Tu la retrouveras en haut de ton parcours. Personne d’autre ne la voit.', 'You will find it at the top of your journey. No one else sees it.')} /><textarea value={s.intention} onChange={(e) => set({ intention: e.target.value.slice(0, 200) })} rows={4} aria-label={L('Ton intention', 'Your intention')} placeholder={L('Lire un peu chaque jour, sans pression', 'Read a little every day, no pressure')} className="w-full resize-none rounded-[1.6rem] bg-card/80 px-5 py-4 text-[1.0625rem] outline-none placeholder:text-mute focus:ring-2 focus:ring-gold" /></>;
