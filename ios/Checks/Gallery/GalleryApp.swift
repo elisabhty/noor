@@ -23,8 +23,8 @@ struct GalleryApp: App {
     static func state(_ lang: String = "fr") -> NoorState { var s = NoorState(); s.lang = lang; s.here = "par"; s.follow = false; s.places = places(lang); s.reason = "peace"; s.flags = ["track"]; return s }
     static func at(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
 
-    static func save(_ name: String, _ size: CGSize, _ background: some View, _ content: some View) {
-        let view = content.frame(width: size.width, height: size.height).background(background).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.colorScheme, .dark)
+    static func save(_ name: String, _ size: CGSize, _ background: some View, _ content: some View, frozen: Bool = true) {
+        let view = content.frame(width: size.width, height: size.height).background(background).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.colorScheme, .dark).environment(\.noorFrozen, frozen)
         let r = ImageRenderer(content: view); r.scale = 3
         guard let png = r.uiImage?.pngData() else { print("GALERIE échec \(name)"); return }
         try? png.write(to: folder.appending(path: "\(name).png"))
@@ -57,6 +57,11 @@ struct GalleryApp: App {
         var x = NoorDhikrState(); x.seq = true; x.idx = 1; x.count = 12
         let green = LinearGradient(colors: [NoorTheme.hex(0x17403c), NoorTheme.hex(0x0d2624)], startPoint: .topLeading, endPoint: .bottomTrailing)
         for (k, f, size) in sizes.prefix(2) { save("dhikr-\(k)", size, green, DhikrView(e: DhikrEntry(date: d, d: x, lang: "fr"), family: f)) }
+        // Les mêmes minutes, mais vivantes : contrôle du format affiché par iOS.
+        for lang in ["fr", "en"] {
+            let live = HStack(spacing: 24) { LeftText(until: Date().addingTimeInterval(4320), now: Date(), lang: lang); LeftText(until: Date().addingTimeInterval(1500), now: Date(), lang: lang); ClockText(tz: "Africa/Casablanca", date: Date(), lang: lang); ClockText(tz: "Asia/Riyadh", date: Date(), lang: lang) }.noor(20, .bold).noorRoot()
+            save("vivant-\(lang)", CGSize(width: 420, height: 60), NoorTheme.night, live, frozen: false)
+        }
         // Dynamic Island et écran verrouillé.
         for (n, iso) in [("avant", "2026-12-22T15:20:00Z"), ("heure", "2026-12-22T15:57:30Z")] {
             let snap = NoorSnapshot(at(iso), state: s, place: s.places[0], context: ctx)

@@ -27,13 +27,18 @@ extension View {
     func noorRoot() -> some View { foregroundStyle(NoorTheme.cream).dynamicTypeSize(...DynamicTypeSize.xLarge) }
 }
 
+/// La galerie de contrôle fige l'heure ; partout ailleurs, les minutes avancent seules.
+private struct FrozenKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues { var noorFrozen: Bool { get { self[FrozenKey.self] } set { self[FrozenKey.self] = newValue } } }
+
 /// Temps restant : « 1 h 12 ». Se met à jour seul depuis iOS 18.
 struct LeftText: View {
+    @Environment(\.noorFrozen) private var frozen
     let until: Date, now: Date, lang: String
     var body: some View {
         if until <= now {
             Text(lang == "fr" ? "maintenant" : "now")
-        } else if #available(iOS 18.0, *) {
+        } else if #available(iOS 18.0, *), !frozen {
             Text(TimeDataSource<Date>.currentDate, format: .offset(to: until.addingTimeInterval(59), allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never))
                 .environment(\.locale, Locale(identifier: lang == "fr" ? "fr_FR" : "en_US"))
         } else {
@@ -44,9 +49,10 @@ struct LeftText: View {
 
 /// L'heure d'un lieu, à la minute, dans son fuseau. Se met à jour seule depuis iOS 18.
 struct ClockText: View {
+    @Environment(\.noorFrozen) private var frozen
     let tz: String, date: Date, lang: String
     var body: some View {
-        if #available(iOS 18.0, *) {
+        if #available(iOS 18.0, *), !frozen {
             Text(TimeDataSource<Date>.currentDate, format: style)
         } else {
             Text(NoorTime.short(date, tz, lang))

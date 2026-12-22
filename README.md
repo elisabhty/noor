@@ -13,7 +13,7 @@ Version web de démonstration : https://elisabhty.github.io/noor/
   souhour, Al-Kahf, jours blancs, dix dernières nuits, jeûnes à rattraper… Ce que tu masques s'efface, ce que tu utilises remonte.
 - **Demande à Noor.** Une question en français ou en anglais : une heure, une ville, une date, ou un ressenti. Noor calcule, ou
   montre un passage du Coran ; elle n'écrit jamais de texte religieux. Une phrase qui dit un danger ouvre une ligne d'écoute.
-- **Des heures justes.** Méthode choisie selon le pays, 23 méthodes, « Caler sur ma mosquée » qui retrouve l'angle suivi.
+- **Des heures justes.** Méthode choisie selon le pays parmi 24, et « Caler sur ma mosquée » qui retrouve l'angle suivi.
 - **Tout reste sur le téléphone.** Aucun compte, aucun serveur.
 
 ## Où trouver quoi
@@ -74,6 +74,6 @@ et mettre les prix d'App Store Connect.
 - Texte arabe (Uthmani) : Noble Qur'an Encyclopedia (quranenc.com), via le paquet `quran-json`. Les tanwin « ouverts » y sont codés à
   l'ancienne ; `scripts/build-data.mjs` les convertit en codes Unicode officiels, sans rien changer d'autre.
 - Traductions : Muhammad Hamidullah (français), Saheeh International (anglais), via `quran-json`. **À régler avant l'App Store :** ce
-  paquet signale qu'il n'a pas les droits de redistribution. quranenc.com publie les deux avec des conditions de reprise claires.
+  paquet signale qu'il n'a pas les droits de redistribution. quranenc.com publie la traduction de Hamidullah, corrigée, avec des conditions de reprise claires (texte inchangé, source et version citées).
 - Heures de prière : algorithme de la bibliothèque `adhan` (MIT). Villes et fuseaux : GeoNames (CC BY 4.0). Carte : Natural Earth.
 - Police arabe : Amiri Quran (SIL Open Font License). Icônes : Lucide (ISC).

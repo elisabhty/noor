@@ -1,48 +1,54 @@
 #!/bin/bash
-# Contrôle de la partie iPhone, sur un Mac avec Xcode : compile, dessine les widgets, essaie l'app et les widgets sur un simulateur.
-# Les images arrivent dans sortie/. Utilisé par .github/workflows/ios.yml.
+# Contrôle de la partie iPhone, sur un Mac avec Xcode. Les images arrivent dans sortie/.
+#   ./scripts/ios-check.sh app        compile l'app et les widgets
+#   ./scripts/ios-check.sh galerie    dessine tous les widgets, à des dates et des lieux choisis
+#   ./scripts/ios-check.sh essai      fait l'accueil dans l'app, pose de vrais widgets, photographie
 set -u
 mkdir -p sortie/widgets sortie/captures
 sign=(ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=)
 errors() { grep -E "error:|BUILD (SUCCEEDED|FAILED)|TEST (SUCCEEDED|FAILED)" "$1" | sed "s|$PWD/||" | sort -u | head -60; }
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
-echo "::group::App et widgets"
-xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build "${sign[@]}" build > sortie/app.log 2>&1; app=$?
-errors sortie/app.log
-grep "warning:" sortie/app.log | grep -E "ios/App/(App|Common|Shared|NoorWidgets)" | sed "s|$PWD/||" | sort -u | head -30
-echo "::endgroup::"
-[ $app -eq 0 ] || exit 1
-
-echo "::group::Simulateur"
-which xcodegen > /dev/null || brew install --quiet xcodegen
-(cd ios/Checks && xcodegen generate --quiet)
-sim=$(xcrun simctl list devices available -j | python3 -c "
+simulator() {
+  which xcodegen > /dev/null || brew install --quiet xcodegen
+  (cd ios/Checks && xcodegen generate --quiet)
+  sim=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
 d=json.load(sys.stdin)['devices']
 print([x['udid'] for k in sorted(d) for x in d[k] if 'iOS-27-0' in k and x['name']=='iPhone 17'][0])")
-xcrun simctl boot "$sim"; xcrun simctl bootstatus "$sim" -b | tail -1
-xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLanguages -array fr-FR en
-xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLocale -string fr_FR
-xcrun simctl shutdown "$sim"; xcrun simctl boot "$sim"; xcrun simctl bootstatus "$sim" -b | tail -1
-xcrun simctl ui "$sim" appearance dark
-echo "::endgroup::"
+  if ! xcrun simctl list devices booted | grep -q "$sim"; then
+    xcrun simctl boot "$sim"; limit 420 xcrun simctl bootstatus "$sim" -b | tail -1
+    xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLanguages -array fr-FR en
+    xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLocale -string fr_FR
+    xcrun simctl shutdown "$sim"; xcrun simctl boot "$sim"; limit 420 xcrun simctl bootstatus "$sim" -b | tail -1
+    xcrun simctl ui "$sim" appearance dark
+  fi
+  echo "simulateur $sim prêt à $(date +%H:%M:%S)"
+}
 
-echo "::group::Galerie des widgets"
-xcodebuild -project ios/Checks/NoorChecks.xcodeproj -scheme NoorGallery -configuration Debug -destination "id=$sim" -derivedDataPath build-checks "${sign[@]}" build > sortie/galerie.log 2>&1
-errors sortie/galerie.log
-xcrun simctl install "$sim" build-checks/Build/Products/Debug-iphonesimulator/NoorGallery.app && xcrun simctl launch "$sim" com.hormend.noor.gallery
-data=$(xcrun simctl get_app_container "$sim" com.hormend.noor.gallery data)
-for _ in $(seq 1 60); do [ -f "$data/Documents/widgets/fini.txt" ] && break; sleep 2; done
-cp "$data"/Documents/widgets/* sortie/widgets/ 2>/dev/null; echo "CAPTURE galerie : $(ls sortie/widgets | wc -l) fichiers"
-xcrun simctl terminate "$sim" com.hormend.noor.gallery
-echo "::endgroup::"
-
-echo "::group::App et vrais widgets"
-xcrun simctl install "$sim" build/Build/Products/Debug-iphonesimulator/App.app
-xcodebuild test -project ios/Checks/NoorChecks.xcodeproj -scheme NoorUITests -destination "id=$sim" -derivedDataPath build-checks -resultBundlePath sortie/essai.xcresult "${sign[@]}" > sortie/essai.log 2>&1
-errors sortie/essai.log; grep -E "CAPTURE|ABSENT|XCTAssert|failed" sortie/essai.log | head -60
-xcrun xcresulttool export attachments --path sortie/essai.xcresult --output-path sortie/pieces > /dev/null 2>&1
-python3 - <<'PY'
+case "$1" in
+app)
+  xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build "${sign[@]}" build > sortie/app.log 2>&1; ok=$?
+  errors sortie/app.log
+  grep "warning:" sortie/app.log | grep -E "ios/App/(App|Common|Shared|NoorWidgets)" | sed "s|$PWD/||" | sort -u | head -30
+  exit $ok ;;
+galerie)
+  simulator
+  limit 900 xcodebuild -project ios/Checks/NoorChecks.xcodeproj -scheme NoorGallery -configuration Debug -destination "id=$sim" -derivedDataPath build-checks "${sign[@]}" build > sortie/galerie.log 2>&1
+  errors sortie/galerie.log
+  xcrun simctl install "$sim" build-checks/Build/Products/Debug-iphonesimulator/NoorGallery.app && xcrun simctl launch "$sim" com.hormend.noor.gallery
+  data=$(xcrun simctl get_app_container "$sim" com.hormend.noor.gallery data)
+  for _ in $(seq 1 90); do [ -f "$data/Documents/widgets/fini.txt" ] && break; sleep 2; done
+  cp "$data"/Documents/widgets/* sortie/widgets/ 2>/dev/null; echo "CAPTURE galerie : $(ls sortie/widgets | wc -l) fichiers"
+  xcrun simctl io "$sim" screenshot sortie/captures/galerie.png > /dev/null 2>&1; xcrun simctl terminate "$sim" com.hormend.noor.gallery; exit 0 ;;
+essai)
+  simulator
+  xcrun simctl install "$sim" build/Build/Products/Debug-iphonesimulator/App.app
+  limit 1500 xcodebuild test -project ios/Checks/NoorChecks.xcodeproj -scheme NoorUITests -destination "id=$sim" -derivedDataPath build-checks -resultBundlePath sortie/essai.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 "${sign[@]}" > sortie/essai.log 2>&1
+  errors sortie/essai.log; grep -E "CAPTURE|ABSENT|XCTAssert|failed|passed" sortie/essai.log | head -80
+  xcrun simctl io "$sim" screenshot sortie/captures/fin.png > /dev/null 2>&1
+  xcrun xcresulttool export attachments --path sortie/essai.xcresult --output-path sortie/pieces > /dev/null 2>&1
+  python3 - <<'PY'
 import json,shutil,os,re
 m='sortie/pieces/manifest.json'
 if os.path.exists(m):
@@ -52,7 +58,7 @@ if os.path.exists(m):
             shutil.copy('sortie/pieces/'+a['exportedFileName'],'sortie/captures/'+n)
 print('CAPTURE',sorted(os.listdir('sortie/captures')))
 PY
-rm -rf sortie/essai.xcresult sortie/pieces
-xcrun simctl spawn "$sim" log show --last 12m --style compact --predicate 'process == "NoorWidgets" OR process == "App"' 2>/dev/null | grep -iE "error|fault|crash" | grep -v "nw_\|boringssl\|WebKit" | head -40 > sortie/journal.txt
-echo "::endgroup::"
-exit 0
+  rm -rf sortie/essai.xcresult sortie/pieces
+  xcrun simctl spawn "$sim" log show --last 15m --style compact --predicate 'process == "NoorWidgets" OR process == "App"' 2>/dev/null | grep -iE "error|fault|crash" | grep -v "nw_\|boringssl\|WebKit" | head -60 > sortie/journal.txt
+  exit 0 ;;
+esac
