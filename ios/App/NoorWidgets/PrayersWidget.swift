@@ -19,7 +19,7 @@ struct PrayersProvider: AppIntentTimelineProvider {
     func snapshot(for c: PlaceConfiguration, in context: Context) async -> PrayersEntry { let s = NoorStore.state; return entry(Date(), s, place(c, s), NoorStore.context(s)) }
     func timeline(for c: PlaceConfiguration, in context: Context) async -> Timeline<PrayersEntry> {
         let s = NoorStore.state, p = place(c, s), ctx = NoorStore.context(s)
-        return Timeline(entries: NoorSnapshot.steps(p, s, ctx, from: Date(), hours: 12, verse: false, minutes: NoorMinutes.needed, limit: 80).map { entry($0, s, p, ctx) }, policy: .atEnd)
+        return Timeline(entries: NoorSnapshot.steps(p, s, ctx, from: Date(), hours: 8, verse: false, minutes: NoorMinutes.needed, limit: 80).map { entry($0, s, p, ctx) }, policy: .atEnd)
     }
 }
 
@@ -89,9 +89,13 @@ struct PrayersView: View {
             VStack(spacing: 0) { ForEach(s.five, id: \.key.rawValue) { row($0) } }.glass(20).padding([.horizontal, .bottom], 10)
         }
     }
-    private func row(_ p: NoorPrayer) -> some View {
-        let on = s.done(p), due = p.date <= s.date, next = p.date == s.next.date, shift = NoorTime.diff(s.place.tz, e.me.tz, p.date) != 0
-        let line = HStack(spacing: 10) {
+    @ViewBuilder private func row(_ p: NoorPrayer) -> some View {
+        let due = p.date <= s.date
+        if mine && due && !s.paused { PrayerTick(prayer: p, on: s.done(p), fr: s.fr) { line(p, $0, due) } } else { line(p, s.done(p), due).accessibilityElement(children: .combine) }
+    }
+    private func line(_ p: NoorPrayer, _ on: Bool, _ due: Bool) -> some View {
+        let next = p.date == s.next.date, shift = NoorTime.diff(s.place.tz, e.me.tz, p.date) != 0
+        return HStack(spacing: 10) {
             if mine {
                 Image(systemName: on ? "checkmark.circle.fill" : due && !s.paused ? "circle" : "circle.fill").font(.system(size: on || due ? 18 : 5, weight: .semibold)).foregroundStyle(on ? NoorTheme.gold : NoorTheme.cream.opacity(0.7)).frame(width: 22)
             }
@@ -101,7 +105,6 @@ struct PrayersView: View {
             Text(NoorTime.clock(p.date, s.place.tz, s.lang)).noor(16.5, .bold).monospacedDigit()
         }
         .lineLimit(1).foregroundStyle(next ? NoorTheme.gold : NoorTheme.cream).padding(.horizontal, 14).frame(maxHeight: .infinity).contentShape(Rectangle()).widgetAccentable(next)
-        return Group { if mine && due && !s.paused { Button(intent: PrayedIntent(p)) { line }.buttonStyle(.plain) } else { line } }.accessibilityElement(children: .combine)
     }
 
     private var lock: some View {

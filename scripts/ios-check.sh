@@ -23,7 +23,7 @@ shared() {
 }
 journal() {
   local t; t=$(mktemp); limit 180 xcrun simctl spawn "$1" log show --last "$2" --style compact --predicate 'process == "App" OR process == "NoorWidgets"' > "$t" 2>&1
-  grep -iE "error|fault|crash|noor|capacitor" "$t" | grep -v "nw_\|boringssl\|WebKit" | head -150 > "$3"
+  grep -iE "error|fault|crash|noor|capacitor" "$t" | grep -v "nw_\|boringssl\|WebKit" | tail -400 > "$3"
 }
 SIM="$PWD/sortie/.simulateur"
 

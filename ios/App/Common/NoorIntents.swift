@@ -30,8 +30,9 @@ struct PrayedIntent: LiveActivityIntent {
         guard let k = NoorKey(rawValue: prayer), let d = NoorDay(key: day) else { return .result() }
         let p = NoorPrayer(key: k, date: Date(), day: d)
         NoorStore.toggleMark(p)
+        // Les widgets d'abord : les rappels et la Dynamic Island peuvent attendre une seconde.
+        NoorIntentSupport.redraw()
         await NoorHooks.prayed?(p, NoorStore.marks[d.key]?[k.rawValue] != nil)
-        WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }
 }
@@ -45,8 +46,8 @@ struct PrayedNowIntent: LiveActivityIntent {
         let s = NoorSnapshot(Date()), p = s.current ?? s.previous, name = p.key.name(s.lang)
         if s.done(p) { return .result(dialog: IntentDialog(stringLiteral: s.fr ? "\(name) est déjà cochée." : "\(name) is already ticked.")) }
         NoorStore.toggleMark(p)
+        NoorIntentSupport.redraw()
         await NoorHooks.prayed?(p, true)
-        WidgetCenter.shared.reloadAllTimelines()
         return .result(dialog: IntentDialog(stringLiteral: s.fr ? "C’est noté pour \(name). Qu’Allah accepte." : "\(name) is ticked. May Allah accept."))
     }
 }
@@ -71,6 +72,8 @@ struct DhikrTapIntent: AppIntent {
 }
 
 enum NoorIntentSupport {
+    /// Les seuls widgets qui montrent les prières cochées.
+    static func redraw() { for k in [NoorKind.prayers, NoorKind.moment] { WidgetCenter.shared.reloadTimelines(ofKind: k) } }
     @discardableResult static func countDhikr() -> NoorDhikrState {
         let s = NoorStore.state, place = NoorSnapshot.here(s), now = Date(), today = NoorTime.day(now, place.tz).key
         let was = NoorStore.dhikr.on(today), next = NoorStore.dhikr.plusOne(today)

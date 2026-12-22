@@ -70,7 +70,7 @@ final class NoorPlanner: NSObject, UNUserNotificationCenterDelegate {
             let parts = id.split(separator: "-").map(String.init)
             if parts.count == 5, let d = NoorDay(key: parts[1...3].joined(separator: "-")), let k = NoorKey(rawValue: parts[4]) {
                 let p = NoorPrayer(key: k, date: Date(), day: d)
-                if NoorStore.marks[d.key]?[k.rawValue] == nil { NoorStore.toggleMark(p); await NoorHooks.prayed?(p, true); WidgetCenter.shared.reloadAllTimelines() }
+                if NoorStore.marks[d.key]?[k.rawValue] == nil { NoorStore.toggleMark(p); NoorIntentSupport.redraw(); await NoorHooks.prayed?(p, true) }
             }
         } else if let url = info["url"] as? String { NoorRouter.open(url) }
     }

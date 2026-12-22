@@ -268,6 +268,20 @@ struct PrayedButton: View {
     }
 }
 
+/// Une prière à cocher. Un interrupteur, et pas un bouton : iOS montre la coche dès le toucher, sans attendre le widget suivant.
+struct PrayerTick<Cell: View>: View {
+    let prayer: NoorPrayer, on: Bool, fr: Bool
+    @ViewBuilder let cell: (Bool) -> Cell
+    private struct Style: ToggleStyle {
+        let cell: (Bool) -> Cell
+        func makeBody(configuration: Configuration) -> some View { cell(configuration.isOn).contentShape(Rectangle()) }
+    }
+    var body: some View {
+        Toggle(isOn: on, intent: PrayedIntent(prayer)) { EmptyView() }.toggleStyle(Style(cell: cell))
+            .accessibilityElement(children: .combine).accessibilityValue(on ? (fr ? "faite" : "done") : (fr ? "à cocher" : "not ticked"))
+    }
+}
+
 /// Les cinq prières du jour, en colonnes. On touche une prière déjà commencée pour la cocher.
 struct FiveColumns: View {
     let s: NoorSnapshot
@@ -275,18 +289,19 @@ struct FiveColumns: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(s.five, id: \.key.rawValue) { p in
-                let on = s.done(p), due = p.date <= s.date, next = p.date == s.next.date
-                let cell = VStack(spacing: 2) {
-                    Text(p.key.name(s.lang)).noor(11, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(NoorTime.short(p.date, s.place.tz, s.lang)).noor(13.5, .bold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                    if tick { mark(on, due).frame(height: 15) }
-                }
-                .foregroundStyle(next ? NoorTheme.gold : NoorTheme.cream).widgetAccentable(next).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity).contentShape(Rectangle())
-                if tick && due && !s.paused {
-                    Button(intent: PrayedIntent(p)) { cell }.buttonStyle(.plain).accessibilityValue(on ? (s.fr ? "faite" : "done") : (s.fr ? "à cocher" : "not ticked"))
-                } else { cell.accessibilityElement(children: .combine) }
+                let due = p.date <= s.date
+                if tick && due && !s.paused { PrayerTick(prayer: p, on: s.done(p), fr: s.fr) { cell(p, $0, due) } } else { cell(p, s.done(p), due).accessibilityElement(children: .combine) }
             }
         }
+    }
+    private func cell(_ p: NoorPrayer, _ on: Bool, _ due: Bool) -> some View {
+        let next = p.date == s.next.date
+        return VStack(spacing: 2) {
+            Text(p.key.name(s.lang)).noor(11, .semibold).lineLimit(1).minimumScaleFactor(0.7)
+            Text(NoorTime.short(p.date, s.place.tz, s.lang)).noor(13.5, .bold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            if tick { mark(on, due).frame(height: 15) }
+        }
+        .foregroundStyle(next ? NoorTheme.gold : NoorTheme.cream).widgetAccentable(next).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity).contentShape(Rectangle())
     }
     @ViewBuilder private func mark(_ on: Bool, _ due: Bool) -> some View {
         if on {

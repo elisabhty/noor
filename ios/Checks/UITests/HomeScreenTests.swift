@@ -121,16 +121,11 @@ final class HomeScreenTests: XCTestCase {
     func test3Widgets() {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
         home.swipeLeft(); sleep(1); shot("19-ecran")
-        // Une première visite de la galerie, page par page, telle qu'une personne la voit.
-        guard gallery(true) else { return XCTFail("la galerie de widgets ne s'ouvre pas") }
-        for i in 0..<20 { shot(String(format: "galerie-%02d", i)); page(1) }
-        XCUIDevice.shared.press(.home); sleep(1)
         // Ordre de la galerie : Noor P M G, Les cinq prières P M G, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
         let wanted = [("noor-m", 1), ("lieux-m", 7), ("prieres-m", 4), ("dhikr-p", 14), ("date-p", 16), ("monde-m", 9), ("lieux-g", 8), ("prieres-g", 5)]
-        home.swipeLeft(); sleep(1)
-        for (name, n) in wanted {
-            guard gallery(false) else { say("ABSENT galerie pour \(name)"); continue }
-            page(n); if spring(["Ajouter le widget", "Add Widget"], 5, contains: true) { say("posé \(name)") }
+        for (i, (name, n)) in wanted.enumerated() {
+            guard gallery(i == 0) else { say("ABSENT galerie pour \(name)"); if i == 0 { return XCTFail("la galerie de widgets ne s'ouvre pas") }; continue }
+            page(n); shot("30-galerie-\(name)"); if spring(["Ajouter le widget", "Add Widget"], 5, contains: true) { say("posé \(name)") }
             sleep(1)
         }
         XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
@@ -144,15 +139,17 @@ final class HomeScreenTests: XCTestCase {
     func test4Interact() {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
         var prayed = false, counted = false
+        func find(_ text: String) -> XCUIElement? {
+            let q = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text))
+            return (0..<min(q.count, 8)).map { q.element(boundBy: $0) }.reversed().first { $0.isHittable }
+        }
         for i in 0..<6 {
-            let p = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Dhuhr'")).firstMatch, d = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'dhikr' OR label CONTAINS 'Subhan'")).firstMatch
-            if !prayed, p.exists, p.isHittable { p.tap(); sleep(3); shot("60-coche-\(i)"); sleep(12); shot("60-coche-\(i)-apres"); prayed = true }
-            if !counted, d.exists, d.isHittable { for _ in 0..<3 { d.tap(); usleep(900_000) }; sleep(2); shot("61-dhikr-\(i)"); counted = true }
+            if !prayed, let p = find("Dhuhr") { p.tap(); usleep(700_000); shot("60-coche-\(i)-aussitot"); sleep(15); shot("60-coche-\(i)-apres"); prayed = true }
+            if !counted, let d = find("Subhan") { for _ in 0..<3 { d.tap(); sleep(2) }; shot("61-dhikr-\(i)-aussitot"); sleep(12); shot("61-dhikr-\(i)-apres"); counted = true; tree("arbre-widgets", home) }
             if prayed && counted { break }
             home.swipeLeft(); sleep(2)
         }
         say("coché \(prayed), compté \(counted)")
-        if !prayed || !counted { tree("arbre-widgets", home) }
         noor.activate(); sleep(3); tap("Prières"); sleep(1); shot("62-app-prieres"); tap("Dhikr"); sleep(1); shot("63-app-dhikr")
     }
 

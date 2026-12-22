@@ -26,7 +26,7 @@ struct MomentProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (MomentEntry) -> Void) { completion(now(context)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<MomentEntry>) -> Void) {
         let s = NoorStore.state, place = NoorSnapshot.here(s), ctx = NoorStore.context(s), letters = Self.letters(context.family)
-        completion(Timeline(entries: NoorSnapshot.steps(place, s, ctx, from: Date(), hours: 12, minutes: NoorMinutes.needed).map { MomentEntry($0, s, place, ctx, max: letters) }, policy: .atEnd))
+        completion(Timeline(entries: NoorSnapshot.steps(place, s, ctx, from: Date(), hours: 8, minutes: NoorMinutes.needed).map { MomentEntry($0, s, place, ctx, max: letters) }, policy: .atEnd))
     }
 }
 
