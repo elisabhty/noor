@@ -51,7 +51,9 @@ print([x['udid'] for k in sorted(d) for x in d[k] if 'iOS-27' in k and x['name']
   plutil -create xml1 "$prefs/com.apple.Accessibility.plist" 2>/dev/null; plutil -replace ReduceMotionEnabled -bool true "$prefs/com.apple.Accessibility.plist"
   limit 300 xcrun simctl boot "$sim"; say "démarrage demandé"
   limit 900 xcrun simctl bootstatus "$sim" -b | tail -3; say "simulateur prêt"
-  limit 60 xcrun simctl ui "$sim" appearance dark; exit 0 ;;
+  limit 60 xcrun simctl ui "$sim" appearance dark
+  # Le premier démarrage continue en coulisses : on attend que la machine se calme, cinq minutes au plus.
+  for i in $(seq 1 20); do load=$(sysctl -n vm.loadavg | awk '{print $2}'); say "charge $load"; awk "BEGIN{exit !(${load/,/.} < 6)}" && break; sleep 15; done; exit 0 ;;
 lancement)
   sim=$(cat "$SIM")
   limit 300 xcrun simctl install "$sim" build/Build/Products/Debug-iphonesimulator/App.app; say "installée ($?)"
@@ -66,7 +68,7 @@ essai)
   which xcodegen > /dev/null || brew install --quiet xcodegen
   (cd ios/Checks && xcodegen generate --quiet)
   limit 2400 xcodebuild test -project ios/Checks/NoorChecks.xcodeproj -scheme NoorUITests -destination "id=$sim" -derivedDataPath build-checks -resultBundlePath sortie/essai.xcresult \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 "${sign[@]}" > sortie/essai.log 2>&1; say "essai fini ($?)"
+    -collect-test-diagnostics never -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 "${sign[@]}" > sortie/essai.log 2>&1; say "essai fini ($?)"
   errors sortie/essai.log; grep -E "ETAPE|XCTAssert|failed|passed" sortie/essai.log | head -120
   limit 60 xcrun simctl io "$sim" screenshot sortie/captures/fin.png > /dev/null 2>&1
   limit 200 xcrun xcresulttool export attachments --path sortie/essai.xcresult --output-path sortie/pieces > /dev/null 2>&1

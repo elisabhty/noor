@@ -40,4 +40,5 @@ schemes:
     build: { targets: { NoorGallery: all } }
   NoorUITests:
     build: { targets: { NoorUITests: [test] } }
-    test: { targets: [NoorUITests], captureScreenshotsAutomatically: false }
+    # Sans débogueur : l'attacher sur une machine lente suffisait à faire abandonner Xcode au bout de cinq minutes.
+    test: { targets: [NoorUITests], captureScreenshotsAutomatically: false, debugEnabled: false }
