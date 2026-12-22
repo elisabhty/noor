@@ -16,6 +16,7 @@ export function insightText(x, lang) {
     case 'late': return fr ? [`Tu pries souvent ${P(x.prayer)} en toute fin de temps.`, 'Me prévenir dès l’heure venue'] : [`You often pray ${P(x.prayer)} right at the end.`, 'Alert me as soon as it starts'];
     case 'up': return fr ? [`Belle semaine : ${n(x.to)} prières par jour, contre ${n(x.from)} la semaine d’avant.`] : [`A good week: ${n(x.to)} prayers a day, up from ${n(x.from)}.`];
     case 'steady': return fr ? ['Tu tiens tes prières presque chaque jour. Continue comme ça.'] : ['You keep your prayers almost every day. Keep going.'];
+    case 'start': return fr ? [`Commence par une seule prière. ${P(x.prayer)} est la plus facile pour toi en ce moment.`] : [`Start with one prayer. ${P(x.prayer)} is the easiest for you right now.`];
     default: return fr ? [`${P(x.prayer)} est ton point fort : ${x.pct} % des jours.`] : [`${P(x.prayer)} is your strong point: ${x.pct}% of days.`];
   }
 }
@@ -34,9 +35,9 @@ export default function Light({ onClose, open }) {
         {streak > 1 && <p className="mt-3 rounded-full bg-gold/15 px-4 py-1.5 font-semibold text-gold">{L(`${streak} jours de suite`, `${streak} days in a row`)}</p>}
       </div>
       {here && <div className="mt-6 rounded-[1.6rem] bg-card/80 p-4">
-        <div className="grid grid-cols-[4.4rem_repeat(7,1fr)] items-center gap-y-2">
-          <span />{week.map((c) => <span key={keyOf(c)} className={`text-center text-[.75rem] font-semibold ${keyOf(c) === k0 ? 'text-gold' : 'text-mute'}`}>{fmtCivil(c, lang, { weekday: 'narrow' })}<span className="block tabular-nums">{c.d}</span></span>)}
-          {FIVE.map((p) => [<span key={p} className="text-[.875rem] font-medium">{prayerName(p, lang)}</span>, ...week.map((c) => {
+        <div className="grid grid-cols-[minmax(0,4.4rem)_repeat(7,minmax(0,1fr))] items-center gap-y-2">
+          <span />{week.map((c) => <span key={keyOf(c)} className={`text-center text-[min(.75rem,4vw)] font-semibold ${keyOf(c) === k0 ? 'text-gold' : 'text-mute'}`}>{fmtCivil(c, lang, { weekday: 'narrow' })}<span className="block tabular-nums">{c.d}</span></span>)}
+          {FIVE.map((p) => [<span key={p} className="text-[min(.875rem,4.4vw)] font-medium">{prayerName(p, lang)}</span>, ...week.map((c) => {
             const k = keyOf(c), at = fiveOf(here, c, s.madhab).find((x) => x.key === p).at, on = s.marks[k]?.[p], off = at > now, pz = inPause(s.pauses, k);
             return <button key={p + k} type="button" disabled={off} onClick={() => { tick(); toggleMark(k, p); }} aria-pressed={!!on} aria-label={`${prayerName(p, lang)}, ${fmtCivil(c, lang)}`} className="flex h-9 items-center justify-center">
               <span className={`flex h-6 w-6 items-center justify-center rounded-full ${on ? 'bg-gold text-night' : pz ? 'bg-line/40' : off ? 'border border-line/40' : 'border-2 border-line'}`}>{on ? <Check size={14} strokeWidth={3.5} aria-hidden /> : pz ? <span className="h-0.5 w-2 rounded bg-mute" /> : null}</span></button>;

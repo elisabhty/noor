@@ -9,7 +9,7 @@ import { Btn, IconBtn, Toggle, tick, useL } from '../components/ui.jsx';
 
 export default function Paywall({ onDone }) {
   const { lang, name } = useStore(), L = useL(), [trial, setTrial] = useState(true), [plan, setPlan] = useState('weekly'), withTrial = trial && plan === 'weekly', n = name.trim();
-  const end = fmtCivil(addDays(civil(now(), phoneZone()), PAYWALL.trialDays - 1), lang, { day: 'numeric', month: 'long', year: 'numeric' }), week = PAYWALL.weekly[lang], year = PAYWALL.yearly[lang];
+  const end = fmtCivil(addDays(civil(now(), phoneZone()), PAYWALL.trialDays - 1), lang, { day: 'numeric', month: 'long' }), week = PAYWALL.weekly[lang], year = PAYWALL.yearly[lang];
   const buy = async () => { try { const r = await purchase(plan); if (r.ok && !r.simulated) set({ premium: true }); onDone(); } catch { /* achat annulé : on reste sur la page */ } };
   const Plan = ({ id, title, line }) => (
     <button type="button" role="radio" aria-checked={plan === id} onClick={() => { tick(); setPlan(id); }} className={`press w-full rounded-[1.6rem] border-2 px-5 py-4 text-left ${plan === id ? 'border-gold bg-gold/10' : 'border-line/60 bg-card/70'}`}><span className="block text-[1.0625rem] font-bold">{title}</span><span className="block text-mute">{line}</span></button>
@@ -24,8 +24,8 @@ export default function Paywall({ onDone }) {
         <Plan id="weekly" title={trial ? L(`Essai gratuit de ${PAYWALL.trialDays} jours`, `${PAYWALL.trialDays}-day free trial`) : L('Accès à la semaine', 'Weekly access')} line={trial ? L(`Puis ${week} par semaine. Sans engagement.`, `Then ${week} per week. Cancel anytime.`) : L(`${week} par semaine`, `${week} per week`)} />
         <Plan id="yearly" title={L('Accès annuel', 'Yearly access')} line={L(`${year} par an`, `${year} per year`)} />
       </div>
-      <p className="mt-4 min-h-6 text-center text-[.9375rem] font-semibold text-mute">{withTrial ? L(`Annule avant le ${end} pour ne rien payer`, `Cancel before ${end} to pay nothing`) : ''}</p>
-      <div className="mt-auto flex flex-col pt-4"><Btn onClick={buy}>{withTrial ? L('Essayer gratuitement', 'Try for free') : L('Continuer', 'Continue')}</Btn>
+      <p className="mt-4 min-h-6 shrink-0 text-center text-[.9375rem] font-semibold text-mute">{withTrial ? L(`Annule avant le ${end} pour ne rien payer`, `Cancel before ${end} to pay nothing`) : ''}</p>
+      <div className="mt-auto flex shrink-0 flex-col pt-4"><Btn onClick={buy}>{withTrial ? L('Essayer gratuitement', 'Try for free') : L('Continuer', 'Continue')}</Btn>
         <div className="flex items-center justify-center gap-5 py-3 text-[.8125rem] text-mute"><span>{L('Conditions', 'Terms')}</span><span>{L('Confidentialité', 'Privacy')}</span><button type="button" className="min-h-11" onClick={onDone}>{L('Restaurer', 'Restore')}</button></div></div>
     </div>
   );

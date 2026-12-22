@@ -3,6 +3,7 @@ import { momentsAt, momentText, prayerName } from './moments.js';
 import { dayTimes } from './prayer.js';
 import { addDays, civil, fmtTime, keyOf, nextShift } from './tz.js';
 import { favouriteMoment } from './habits.js';
+import { hijriOf } from './hijri.js';
 import { contextOf, hereOf, pauseDays, today } from './store.js';
 
 const URGENT = ['now', 'last', 'iftar', 'suhoor', 'soon'];
@@ -28,4 +29,6 @@ export function cardFor(s, now) {
   }
   return null;
 }
+// Pendant le Ramadan, le Maghrib qui vient est l'iftar, et le Fajr qui vient la fin du souhour.
+export const ramadanNow = (p, st, s) => (st.next.key === 'maghrib' || st.next.key === 'fajr') && hijriOf(civil(st.next.at, p.tz), s.adjust).month === 9;
 export const kahfKey = (s, now) => { const here = hereOf(s), c = civil(now, here.tz), dow = new Date(Date.UTC(c.y, c.m - 1, c.d)).getUTCDay(); return keyOf(dow === 4 ? addDays(c, 1) : c); };

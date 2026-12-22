@@ -18,7 +18,7 @@ export default function Calibrate({ id, onClose }) {
       <div className="divide-y divide-line/40 overflow-hidden rounded-[1.4rem] bg-card/80">
         {FIVE.map((k) => { const cur = t[PRAYER_KEYS.indexOf(k)]; return (
           <label key={k} className="flex min-h-[3.6rem] items-center gap-3 px-4"><span className="flex-1"><span className="block font-medium">{prayerName(k, lang)}</span><span className="block text-[.875rem] text-mute">{L('Noor affiche', 'Noor shows')} {fmtTime(cur, p.tz, lang)}</span></span>
-            <input type="time" value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} aria-label={L(`${prayerName(k, 'fr')} à la mosquée`, `${prayerName(k, 'en')} at the mosque`)} className="min-h-11 rounded-xl bg-night/70 px-3 text-[1.0625rem] font-semibold tabular-nums outline-none focus:ring-2 focus:ring-gold" /></label>
+            <span className="relative"><input type="time" value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} aria-label={L(`${prayerName(k, 'fr')} à la mosquée`, `${prayerName(k, 'en')} at the mosque`)} className={`min-h-11 min-w-[6.6rem] rounded-xl bg-night/70 px-3 text-[1.0625rem] font-semibold tabular-nums outline-none focus:ring-2 focus:ring-gold ${v[k] ? '' : 'empty-time'}`} />{!v[k] && <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-semibold text-gold" aria-hidden>{L('Entrer', 'Enter')}</span>}</span></label>
         ); })}
       </div>
       {found && (

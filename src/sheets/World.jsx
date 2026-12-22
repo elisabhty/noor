@@ -12,22 +12,22 @@ import { Btn, Card, IconBtn, Sheet, useL } from '../components/ui.jsx';
 export default function World({ onClose, open }) {
   const s = useStore(), { lang } = s, L = useL(), now = useNow(30000), here = hereOf(s), rest = others(s), [picked, setPicked] = useState(null), [set, setSet] = useState({});
   const value = picked ?? +now, date = useMemo(() => new Date(value), [value]), calls = useAdhanNow(picked ? date : now);
-  const wins = useMemo(() => Object.fromEntries(rest.map((p) => [p.id, callWindows(here, p, now, { madhab: s.madhab, hours: 23 }).best])), [s.places, s.here, s.madhab, Math.floor(now / 300000)]); // eslint-disable-line
+  const wins = useMemo(() => Object.fromEntries(rest.map((p) => [p.id, callWindows(here, p, now, { madhab: s.madhab, hours: 23, limit: 9 })])), [s.places, s.here, s.madhab, Math.floor(now / 300000)]); // eslint-disable-line
   return (
     <Sheet tall title={L('Le monde en ce moment', 'The world right now')} onClose={onClose} plain>
       <div className="relative">
-        <WorldMap date={date} places={mapPlaces(s)} calls={calls} />
-        <div className="absolute left-4 top-3 flex items-center gap-2 rounded-full bg-night/75 py-1 pl-3 pr-1 text-[.875rem] font-semibold">
-          <span className="py-1 capitalize-first">{when(value, +now, here.tz, lang)}</span>
+        <WorldMap date={date} places={mapPlaces(s)} calls={calls} keep={[[2, 27, 46, 40]]} />
+        <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-full bg-night/80 py-1 pl-3 pr-1 text-[.875rem] font-semibold">
+          <span className="py-1 first-letter:uppercase">{when(value, +now, here.tz, lang)}</span>
           {picked ? <IconBtn icon={RotateCcw} size={15} className="!h-8 !w-8" label={L('Revenir à maintenant', 'Back to now')} onClick={() => setPicked(null)} /> : <span className="mr-2 h-2 w-2 rounded-full bg-leaf" />}
         </div>
       </div>
       <div className="flex flex-col gap-6 px-5 pb-6 pt-4">
         {calls.length > 0 && <AdhanLine calls={calls} />}
-        <Ruler places={[here, ...rest]} base={+now} value={value} onChange={(v) => setPicked(Math.abs(v - now) < 60000 ? null : v)} windows={wins} />
-        {rest.length > 0 && <p className="-mt-3 text-[.875rem] leading-snug text-mute">{L('Fais glisser une bande : toutes les heures suivent. Les points sont les prières, le cadre vert le bon moment pour appeler.', 'Drag any band and every time follows. Dots are prayers, the green frame is a good time to call.')}</p>}
+        <Ruler places={[here, ...rest]} base={+now} value={value} onChange={(v) => setPicked(Math.abs(v - now) < 60000 ? null : v)} windows={Object.fromEntries(Object.entries(wins).map(([k, w]) => [k, w.list]))} />
+        {rest.length > 0 && <p className="-mt-3 text-[.875rem] leading-snug text-mute">{L('Fais glisser une bande : toutes les heures suivent. Les points sont les prières. En vert, personne ne dort ni ne prie.', 'Drag any band and every time follows. Dots are prayers. In green, no one is asleep or praying.')}</p>}
         {rest.map((p) => {
-          const w = wins[p.id]; if (!w) return null;
+          const w = wins[p.id]?.best; if (!w) return null;
           return (
             <Card key={p.id} className="flex items-center gap-3 !p-4">
               <Phone size={20} className="shrink-0 text-leaf" aria-hidden />
@@ -39,7 +39,7 @@ export default function World({ onClose, open }) {
             </Card>
           );
         })}
-        <div className="flex gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.6rem),1fr))] gap-3">
           <Btn kind={rest.length ? 'soft' : 'gold'} className="flex-1" onClick={() => open('add')}><Plus size={18} aria-hidden />{L('Ajouter un lieu', 'Add a place')}</Btn>
           <Btn kind="soft" className="flex-1" onClick={() => open('flight')}><Plane size={18} aria-hidden />{L('Prières en vol', 'In-flight prayers')}</Btn>
         </div>

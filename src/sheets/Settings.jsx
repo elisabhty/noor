@@ -3,7 +3,7 @@ import { Bell, CalendarDays, Download, Globe, MapPin, Plus, RotateCcw, Trash2, U
 import { useStore, set, exportData, hereOf, importData, nameOf, resetAll } from '../lib/store.js';
 import { fmtTime } from '../lib/tz.js';
 import useNow from '../lib/useNow.js';
-import { Btn, Card, Group, Row, Seg, Sheet, Toggle, success, useL } from '../components/ui.jsx';
+import { Btn, Card, Group, Pick, Row, Seg, Sheet, Toggle, success, useL } from '../components/ui.jsx';
 
 export default function Settings({ onClose, open }) {
   const s = useStore(), { lang } = s, L = useL(), now = useNow(), here = hereOf(s), file = useRef(null), [msg, setMsg] = useState(''), [sure, setSure] = useState(false);
@@ -25,8 +25,8 @@ export default function Settings({ onClose, open }) {
           <Row icon={Bell} title={L('Rappels et réveil', 'Reminders and alarm')} onClick={() => open('reminders')} />
           <Row icon={CalendarDays} title={L('Calendrier et jeûnes', 'Calendar and fasting')} onClick={() => open('calendar')} />
         </Group>
-        <div><p className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{L('Le verset change', 'The verse changes')}</p><Seg label={L('Rythme du verset', 'Verse rhythm')} value={s.every} onChange={(v) => set({ every: v })} options={[['moment', L('Selon le moment', 'By moment')], ['hour', L('Chaque heure', 'Hourly')], ['day', L('Chaque jour', 'Daily')]]} /></div>
-        <div><p className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{L('Calcul d’Asr', 'Asr calculation')}</p><Seg label="Asr" value={s.madhab} onChange={(v) => set({ madhab: v })} options={[['shafi', L('Malikite, chaféite, hanbalite', 'Maliki, Shafi, Hanbali')], ['hanafi', L('Hanafite', 'Hanafi')]]} /></div>
+        <div><p className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{L('Le verset change', 'The verse changes')}</p><Seg label={L('Rythme du verset', 'Verse rhythm')} value={s.every} onChange={(v) => set({ every: v })} options={[['moment', L('Au fil du jour', 'With the day')], ['hour', L('Chaque heure', 'Hourly')], ['day', L('Chaque jour', 'Daily')]]} /></div>
+        <Group title={L('Heure d’Asr', 'Asr time')}><Pick on={s.madhab !== 'hanafi'} title={L('Standard', 'Standard')} sub={L('Écoles malikite, chaféite et hanbalite', 'Maliki, Shafi and Hanbali schools')} onClick={() => set({ madhab: 'shafi' })} /><Pick on={s.madhab === 'hanafi'} title={L('Hanafite', 'Hanafi')} sub={L('Asr commence plus tard', 'Asr starts later')} onClick={() => set({ madhab: 'hanafi' })} /></Group>
         <Group title={L('Date hégirienne', 'Hijri date')}><Row title={L('Changer de jour au Maghrib', 'Change the day at Maghrib')} sub={L('Comme le veut le calendrier musulman', 'As the Muslim calendar does')} right={<Toggle on={s.sunset} label={L('Changer de jour au Maghrib', 'Change the day at Maghrib')} onChange={(v) => set({ sunset: v })} />} /></Group>
         <div><p className="mb-2 px-1 text-[.875rem] font-semibold text-mute">{L('Langue', 'Language')}</p><Seg label={L('Langue', 'Language')} value={lang} onChange={(v) => set({ lang: v })} options={[['fr', 'Français'], ['en', 'English']]} /></div>
         <Group title={L('Tes données', 'Your data')} foot={msg || L('Tout reste sur ton téléphone. Rien n’est envoyé.', 'Everything stays on your phone. Nothing is sent.')}>

@@ -47,8 +47,8 @@ export function insights(s, place, now, madhab) {
   }
   const total = (l) => l.reduce((n, d) => n + Object.keys(d.m).length, 0) / Math.max(1, l.length);
   const recent = days.filter((d) => daysBetween(d.c, today) <= 7), before = days.filter((d) => daysBetween(d.c, today) > 7);
-  if (recent.length >= 4 && before.length >= 4 && total(recent) - total(before) >= 0.5) list.push({ id: 'up', from: total(before), to: total(recent) });
+  if (recent.length >= 4 && before.length >= 4 && total(recent) - total(before) >= 0.5 && total(recent) >= 2.5) list.push({ id: 'up', from: total(before), to: total(recent) });
   if (!list.length && total(days) >= 4.5) list.push({ id: 'steady' });
-  else if (!list.length) list.push({ id: 'strong', prayer: strong, pct: Math.round(rates[strong] * 100) });
+  else if (!list.length) list.push({ id: rates[strong] < 0.4 ? 'start' : 'strong', prayer: strong, pct: Math.round(rates[strong] * 100) });
   return { days: days.length, need: 0, rates, list: list.slice(0, 2) };
 }

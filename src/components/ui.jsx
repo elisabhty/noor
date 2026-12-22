@@ -8,7 +8,10 @@ export const tick = (style = ImpactStyle.Light) => Haptics.impact({ style }).cat
 export const success = () => Haptics.notification({ type: NotificationType.Success }).catch(() => {});
 
 // Textes dans les deux langues, côte à côte : L('Bonjour', 'Hello').
-export const useL = () => { const { lang } = useStore(); return (fr, en) => (lang === 'fr' ? fr : en); };
+// En français, l'espace avant ? ! : ; et dans les guillemets est insécable.
+const nb = (s) => (typeof s === 'string' ? s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : s);
+const say = { fr: (fr) => nb(fr), en: (_, en) => en };
+export const useL = () => say[useStore().lang] || say.fr;
 
 export const Card = ({ as: As = 'div', className = '', children, ...p }) => (
   <As className={`rounded-[1.6rem] bg-card/80 p-5 text-left ${As === 'button' ? 'press block w-full' : ''} ${className}`} {...p}>{children}</As>
@@ -28,14 +31,14 @@ export const Seg = ({ value, onChange, options, label }) => (
   <div role="radiogroup" aria-label={label} className="flex rounded-full bg-night/60 p-1">
     {options.map(([v, text]) => (
       <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => { tick(); onChange(v); }}
-        className={`min-h-9 flex-1 rounded-full px-2 text-[.875rem] font-semibold transition-colors ${value === v ? 'bg-gold text-night' : 'text-mute'}`}>{text}</button>
+        className={`min-h-9 min-w-0 flex-1 rounded-full px-2 text-[min(.875rem,4.4vw)] font-semibold transition-colors ${value === v ? 'bg-gold text-night' : 'text-mute'}`}>{text}</button>
     ))}
   </div>
 );
 export const Toggle = ({ on, onChange, label }) => (
   <button type="button" onClick={() => { tick(); onChange(!on); }} role="switch" aria-checked={!!on} aria-label={label}
-    className={`h-8 w-[3.25rem] shrink-0 rounded-full p-1 transition-colors ${on ? 'bg-leaf' : 'bg-line'}`}>
-    <span className={`block h-6 w-6 rounded-full bg-cream transition-transform ${on ? 'translate-x-[1.25rem]' : ''}`} />
+    className={`h-8 w-[52px] shrink-0 rounded-full p-1 transition-colors ${on ? 'bg-leaf' : 'bg-line'}`}>
+    <span className={`block h-6 w-6 rounded-full bg-cream transition-transform ${on ? 'translate-x-[20px]' : ''}`} />
   </button>
 );
 
@@ -99,7 +102,7 @@ export function Sheet({ title, sub, onClose, children, tall, plain, header }) {
           </div>}
           {header && <h2 ref={head} tabIndex={-1} className="sr-only">{title}</h2>}
         </div>
-        <div className={`scroll safe-bottom flex-1 ${plain ? '' : 'px-5'}`}>{children}</div>
+        <div className={`scroll safe-bottom flex-1 ${plain ? '' : 'px-5 pt-1'}`}>{children}</div>
       </div>
     </div>, document.body);
 }

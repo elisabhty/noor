@@ -5,7 +5,7 @@ export function fitText() {
   const apply = () => {
     let k = asked || 1;
     if (!asked && CSS.supports('font', '-apple-system-body')) { const p = document.createElement('span'); p.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'; document.body.append(p); k = parseFloat(getComputedStyle(p).fontSize) / 17; p.remove(); }
-    k = Math.max(0.88, Math.min(max, k || 1)); root.style.fontSize = `${16 * k}px`; root.classList.toggle('big-text', k > 1.3);
+    k = Math.max(0.88, Math.min(max, k || 1)); root.style.fontSize = `${16 * k}px`; root.classList.toggle('big-text', k > 1.3); root.classList.toggle('huge-text', k > 1.65);
   };
   apply(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') apply(); });
 }

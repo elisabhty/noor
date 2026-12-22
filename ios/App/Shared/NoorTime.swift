@@ -86,15 +86,15 @@ enum NoorTime {
     /// « 1 h 27 », « 12 min ».
     static func left(_ seconds: Double, _ lang: String) -> String {
         let m = max(0, Int((seconds / 60 - 0.001).rounded(.up))), h = m / 60
-        if h == 0 { return "\(m) min" }
-        return lang == "fr" ? "\(h) h \(String(format: "%02d", m % 60))" : "\(h)h \(String(format: "%02d", m % 60))m"
+        if h == 0 { return "\(m)\u{a0}min" }
+        return lang == "fr" ? "\(h)\u{a0}h\u{a0}\(String(format: "%02d", m % 60))" : "\(h)h\u{a0}\(String(format: "%02d", m % 60))m"
     }
 
     static func diff(_ a: String, _ b: String, _ date: Date) -> Int { offset(a, date) - offset(b, date) }
     static func diffLabel(_ min: Int, _ lang: String) -> String {
         if min == 0 { return lang == "fr" ? "même heure" : "same time" }
         let a = abs(min), h = a / 60, r = a % 60, s = min > 0 ? "+" : "−"
-        if lang == "fr" { return s + (h > 0 ? "\(h) h" : "") + (r > 0 ? (h > 0 ? " " : "") + String(format: "%02d", r) + (h > 0 ? "" : " min") : "") }
+        if lang == "fr" { return s + (h > 0 ? "\(h)\u{a0}h" : "") + (r > 0 ? (h > 0 ? "\u{a0}" : "") + String(format: "%02d", r) + (h > 0 ? "" : "\u{a0}min") : "") }
         return s + (h > 0 ? "\(h)h" : "") + (r > 0 ? String(format: "%02d", r) + "m" : "")
     }
 

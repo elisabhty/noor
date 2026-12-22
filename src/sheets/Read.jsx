@@ -20,7 +20,7 @@ export default function Read({ id, doneKey, onClose }) {
   const { lang } = useStore(), L = useL(), x = SETS[id];
   return (
     <Sheet tall title={x[lang]} sub={x.times ? L('À lire trois fois.', 'Read three times.') : L('À lire doucement, puis éteins ton téléphone.', 'Read slowly, then put your phone away.')} onClose={onClose}>
-      <div className="flex justify-center"><Noor size={72} mood={id === 'night' ? 'sleepy' : 'calm'} light={0.6} /></div>
+      <div className="flex justify-center pt-4"><Noor size={72} mood={id === 'night' ? 'sleepy' : 'calm'} light={0.6} /></div>
       {x.refs.map((r) => <Part key={r} r={r} />)}
       <p className="py-3 text-center text-[.8125rem] text-mute">{refText(x.ref, lang)}</p>
       <Btn className="mb-6 w-full" onClick={() => { finish(DONE[id], doneKey); didAct('verse'); success(); onClose(); }}>{id === 'night' ? L('Bonne nuit', 'Good night') : L('C’est fait', 'Done')}</Btn>

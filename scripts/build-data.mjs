@@ -3,6 +3,12 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 const load = (f) => JSON.parse(readFileSync(new URL(`../node_modules/quran-json/dist/${f}`, import.meta.url)));
 const fr = load('quran_fr.json'), en = load('quran_en.json');
+// Noms des sourates : apostrophes typographiques et graphies courantes. Le texte des versets n'est pas touché.
+const NAMES = { 21: ['Al-Anbiya'], 42: ['Ash-Shura'], 93: ['Ad-Duha'], 3: [null, 'La famille d’Imran'], 30: [null, 'Les Romains'], 34: [null, 'Saba'], 20: [null, 'Ta-Ha'], 38: [null, null, 'The Letter Sad'], 50: [null, null, 'The Letter Qaf'], 60: [null, null, 'The Woman Examined'], 86: [null, null, 'The Night Star'] };
+fr.forEach((c, i) => {
+  const [t, f, e] = NAMES[c.id] || [], curly = (x) => x.replace(/^'|(?<=\s|-)'(?=\p{L})/gu, '‘').replace(/'/g, '’');
+  c.transliteration = curly(t || c.transliteration); c.translation = curly(f || c.translation); en[i].translation = curly(e || en[i].translation);
+});
 
 // Le texte du Complexe du Roi Fahd code les tanwin « ouverts » avec U+0657, U+065E et U+0656, choisis avant
 // l'arrivée des codes officiels U+08F0 (fathatan), U+08F1 (dammatan) et U+08F2 (kasratan) que la police

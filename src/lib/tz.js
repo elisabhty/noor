@@ -91,8 +91,8 @@ export const fmtCivil = (c, lang, opt = { weekday: 'long', day: 'numeric', month
 // Durée : « 1 h 27 », « 12 min ».
 export function fmtLeft(ms, lang = 'fr') {
   const m = Math.max(0, Math.ceil(ms / MIN - 0.001)); const h = Math.floor(m / 60);
-  if (!h) return `${m} min`;
-  return lang === 'fr' ? `${h} h ${pad(m % 60)}` : `${h}h ${pad(m % 60)}m`;
+  if (!h) return `${m}\u00a0min`;
+  return lang === 'fr' ? `${h}\u00a0h\u00a0${pad(m % 60)}` : `${h}h\u00a0${pad(m % 60)}m`;
 }
 
 export const diff = (a, b, date) => offset(a, date) - offset(b, date);
@@ -100,7 +100,7 @@ export function diffLabel(min, lang) {
   if (!min) return lang === 'fr' ? 'même heure' : 'same time';
   const a = Math.abs(min), h = Math.floor(a / 60), r = a % 60;
   const s = min > 0 ? '+' : '−';
-  return lang === 'fr' ? `${s}${h ? `${h} h` : ''}${r ? `${h ? ' ' : ''}${pad(r)}${h ? '' : ' min'}` : ''}` : `${s}${h ? `${h}h` : ''}${r ? `${pad(r)}m` : ''}`;
+  return lang === 'fr' ? `${s}${h ? `${h}\u00a0h` : ''}${r ? `${h ? '\u00a0' : ''}${pad(r)}${h ? '' : '\u00a0min'}` : ''}` : `${s}${h ? `${h}h` : ''}${r ? `${pad(r)}m` : ''}`;
 }
 
 // Prochain changement d'heure (été / hiver) dans les `days` jours, ou null.

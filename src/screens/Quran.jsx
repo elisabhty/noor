@@ -31,7 +31,7 @@ export default function Quran({ open, setOpen }) {
         <div className="mt-3 flex flex-col">
           {list.map((x) => (
             <button key={x.id} type="button" onClick={() => { tick(); setOpen({ id: x.id }); }} className="flex min-h-[4.2rem] items-center gap-4 border-b border-line/40 py-2 text-left">
-              <span className="w-8 shrink-0 text-center font-bold tabular-nums text-gold">{x.id}</span><span className="min-w-0 flex-1"><span className="block font-semibold">{x.name}</span><span className="block truncate text-[.9375rem] text-mute">{x[lang]}, {x.n} {L('versets', 'verses')}</span></span><span className="ar text-[1.3rem]" style={{ lineHeight: 1.6 }} lang="ar">{x.ar}</span></button>
+              <span className="w-8 shrink-0 text-center font-bold tabular-nums text-gold">{x.id}</span><span className="min-w-0 flex-1"><span className="block font-semibold">{x.name}</span><span className="block text-[.9375rem] leading-snug text-mute">{x[lang]}, {x.n} {L('versets', 'verses')}</span></span><span className="ar text-[1.3rem]" style={{ lineHeight: 1.6 }} lang="ar">{x.ar}</span></button>
           ))}
         </div>
         {hits.length > 0 && <section className="mt-6"><h2 className="text-[1.25rem] font-bold">{L('Dans les versets', 'In the verses')}</h2><div className="divide-y divide-line/40">{hits.map((f) => <Passage key={f} refId={f} onRead={(id, verse) => setOpen({ id, verse })} />)}</div></section>}

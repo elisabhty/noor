@@ -30,8 +30,22 @@ function shade(ctx, W, H, date) {
   o.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, 0, W, H);
 }
 
-export default function WorldMap({ date, places = [], route, calls = [], labels = true, className = '' }) {
+// Étiquettes : sous le point si possible, sinon au-dessus, à droite ou à gauche, sans en cacher une autre. Mêmes règles dans le widget.
+// Unités : largeur de la carte = 100. `em` : taille d'un caractère, `h` : hauteur d'une étiquette.
+export function layout(names, points, { em = 1.75, h = 4.6, pad = 3.4, keep = [] } = {}) {
+  const H = 100 * RATIO, boxes = [...keep], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const dots = points.map(([x, y]) => [x - 1.6, y * RATIO - 1.6, x + 1.6, y * RATIO + 1.6]);
+  return points.map(([x, py], i) => {
+    const w = names[i].length * em + pad, y = py * RATIO, at = (cx, cy) => { const l = Math.max(1, Math.min(99 - w, cx - w / 2)); return [l, cy - h / 2, l + w, cy + h / 2]; };
+    const tries = [at(x, y + h / 2 + 2), at(x, y - h / 2 - 2), at(x + w / 2 + 2.4, y), at(x - w / 2 - 2.4, y)].filter((b) => b[1] > 0.5 && b[3] < H - 0.5);
+    const cost = (b) => boxes.filter((o) => hit(b, o)).length * 3 + dots.filter((d, k) => k !== i && hit(b, d)).length * 2;
+    const best = tries.reduce((a, b) => (cost(b) < cost(a) ? b : a), tries[0]); boxes.push(best); return best;
+  });
+}
+
+export default function WorldMap({ date, places = [], route, calls = [], labels = true, keep, className = '' }) {
   const ref = useRef(null), { lang } = useStore();
+  const spots = labels ? layout(places.map((p) => p.label || p[lang]), places.map((p) => project(p.lat, p.lng)), { keep }) : [];
   useEffect(() => {
     const c = ref.current, dpr = Math.min(3, devicePixelRatio || 1), W = c.clientWidth || 390, H = W * RATIO; c.width = W * dpr; c.height = H * dpr;
     const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
@@ -41,13 +55,13 @@ export default function WorldMap({ date, places = [], route, calls = [], labels 
     if (route) { ctx.strokeStyle = '#f4bd50'; ctx.lineWidth = 2; ctx.setLineDash([1, 5]); ctx.lineCap = 'round'; ctx.beginPath(); let px = null; for (const p of route) { const [x, y] = project(p.lat, p.lng); if (px !== null && Math.abs(x - px) < 50) ctx.lineTo((x * W) / 100, (y * H) / 100); else ctx.moveTo((x * W) / 100, (y * H) / 100); px = x; } ctx.stroke(); }
   }, [date, route]);
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio: `${1 / RATIO}` }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio: `${1 / RATIO}`, containerType: 'inline-size' }}>
       <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden />
       <svg viewBox={`0 0 100 ${100 * RATIO}`} className="absolute inset-0 h-full w-full" aria-hidden>
         {calls.map((c) => { const [x, y] = project(c.lat, c.lng); return <g key={`${c.fr}${c.key}`} transform={`translate(${x} ${y * RATIO})`}><circle r="1.1" fill="none" stroke="#f4bd50" strokeWidth=".3" className="echo" style={{ animationDelay: `${(x % 7) / 4}s` }} /><circle r=".55" fill="#ffe3a3" /></g>; })}
         {places.map((p) => { const [x, y] = project(p.lat, p.lng); return <g key={p.id || p.fr} transform={`translate(${x} ${y * RATIO})`}><circle r="1.5" fill="#0b1f1e" /><circle r="1.05" fill={p.main ? '#f4bd50' : '#f7f0e0'} /></g>; })}
       </svg>
-      {labels && places.map((p) => { const [x, y] = project(p.lat, p.lng); return <span key={p.id || p.fr} className="absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-night/75 px-2 py-0.5 text-[.6875rem] font-semibold" style={{ left: `${Math.max(10, Math.min(90, x))}%`, top: `calc(${y}% ${y > 70 || p.up ? '- 1.6rem' : '+ .45rem'})` }}>{p.label || p[lang]}</span>; })}
+      {spots.map(([l, t, r, b], i) => <span key={places[i].id || places[i].fr} className="absolute flex items-center justify-center whitespace-nowrap rounded-full bg-night/75 font-semibold" style={{ left: `${l}%`, top: `${t / RATIO}%`, width: `${r - l}%`, height: `${(b - t) / RATIO}%`, fontSize: 'min(3cqw, 1.2rem)' }}>{places[i].label || places[i][lang]}</span>)}
     </div>
   );
 }

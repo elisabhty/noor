@@ -65,7 +65,7 @@ export default function App() {
       <nav className="tabs safe-bottom flex border-t border-line/50 bg-night px-2 pt-1.5" aria-label={L('Navigation', 'Navigation')} inert={sheets.length > 0 || undefined}>
         {TABS.map(([k, I, fr, en]) => (
           <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { tick(); if (tab === k) { if (k === 'quran') setSurah(null); main.current?.scrollTo({ top: 0, behavior: 'smooth' }); } else goTab(k); }}
-            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[.6875rem] font-semibold ${tab === k ? 'text-gold' : 'text-mute'}`}><I size={23} aria-hidden />{L(fr, en)}</button>
+            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${tab === k ? 'text-gold' : 'text-mute'}`}><I size={23} aria-hidden />{L(fr, en)}</button>
         ))}
       </nav>
       {sheets.map(({ name, props, k }) => { const S = SHEETS[name]; return S && <S key={k} {...props} open={open} goSurah={goSurah} goTab={goTab} onClose={() => close(k)} />; })}

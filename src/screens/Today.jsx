@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Check, ChevronDown, ChevronRight, MapPin, Plus, Search, Settings2, X } from 'lucide-react';
-import { useStore, set, contextOf, editPlace, hereOf, hideMoment, isGuess, lightOf, nameOf, others, paused, setDhikr, setHere, toggleMark, togglePause, today, addPlace, finish } from '../lib/store.js';
-import { cardFor } from '../lib/cards.js';
+import { useStore, set, cityOf, contextOf, editPlace, hereOf, hideMoment, isGuess, lightOf, nameOf, others, paused, setDhikr, setHere, toggleMark, togglePause, today, addPlace, finish } from '../lib/store.js';
+import { cardFor, ramadanNow } from '../lib/cards.js';
 import { FIVE, dayTimes, fiveOf, hijriNow, stateAt } from '../lib/prayer.js';
 import { prayerName } from '../lib/moments.js';
 import { pickVerse } from '../lib/verses.js';
@@ -32,8 +32,8 @@ export function FiveRow({ place, now, day }) {
         return (
           <button key={p.key} type="button" disabled={!due} aria-pressed={due ? on : undefined} aria-label={`${prayerName(p.key, lang)}, ${time}${due ? `, ${on ? L('faite', 'done') : L('à cocher', 'not ticked')}` : ''}`}
             onClick={() => { if (on) tick(); else success(); toggleMark(key, p.key); }} className="press flex flex-col items-center gap-1 rounded-2xl py-2 disabled:opacity-100">
-            <span className={`text-[.8125rem] font-semibold ${next ? 'text-gold' : 'text-cream/90'}`}>{prayerName(p.key, lang)}</span>
-            <span className={`text-[.9375rem] font-bold tabular-nums ${next ? 'text-gold' : ''}`}>{time.replace(/ [AP]M/, '')}</span>
+            <span className={`text-[min(.8125rem,4vw)] font-semibold ${next ? 'text-gold' : 'text-cream/90'}`}>{prayerName(p.key, lang)}</span>
+            <span className={`text-[min(.9375rem,4.4vw)] font-bold tabular-nums ${next ? 'text-gold' : ''}`}>{time.replace(/ [AP]M/, '')}</span>
             <span className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full ${on ? 'pop bg-gold text-night' : due && !rest ? `border-2 ${cur ? 'border-gold bg-gold/15' : 'border-cream/55'}` : ''}`}>{on ? <Check size={16} strokeWidth={3.5} aria-hidden /> : due ? null : <span className={`h-1.5 w-1.5 rounded-full ${next ? 'bg-gold' : 'bg-cream/45'}`} />}</span>
           </button>
         );
@@ -47,14 +47,14 @@ export default function Today({ open, goTab, goSurah }) {
   const verse = useMemo(() => here && pickVerse({ place: here, date: now, every: s.every, reason: s.reason, madhab: s.madhab, adjust: s.adjust, lang }), [here, s.every, s.reason, s.madhab, s.adjust, lang, Math.floor(now / 60000)]); // eslint-disable-line
   if (!here) return <Empty open={open} />;
   const st = stateAt(here, now, s.madhab), h = hijriNow(here, now, { adjust: s.adjust, sunset: s.sunset, madhab: s.madhab }), day = civil(now, here.tz), card = cardFor(s, now), away = here.tz !== phoneZone();
-  const plan = journey(s.reason), todo = plan.days.findIndex((_, i) => i < unlockedDays(s.journeyStart, k) && !s.journeyDone.includes(i)), event = upcoming(addDays(day, 1), s.adjust).find((x) => x.e.id !== 'tasua'), pz = paused(s);
+  const plan = journey(s.reason), todo = plan.days.findIndex((_, i) => i < unlockedDays(s.journeyStart, k) && !s.journeyDone.includes(i)), fasting = ramadanNow(here, st, s) && !paused(s), event = upcoming(addDays(day, 1), s.adjust).find((x) => x.e.id !== 'tasua'), pz = paused(s);
   const mood = light >= 1 ? 'wow' : isNight(here, now) ? 'sleepy' : pz ? 'calm' : 'happy';
   return (
     <div>
       <header className="relative -mx-5 overflow-hidden rounded-b-[2.2rem]" style={{ background: skyOf(here, now) }}>
         <Night place={here} date={now} />
         <div className="relative px-5 safe-top">
-          <button type="button" onClick={() => { tick(); open('light'); }} aria-label={L('Ta lumière : voir ta semaine', 'Your light: see your week')} className="absolute right-[4.4rem] top-0 z-10"><Noor size={92} cord={62} light={light} mood={mood} /></button>
+          <button type="button" onClick={() => { tick(); open('light'); }} aria-label={L('Ta lumière : voir ta semaine', 'Your light: see your week')} className="hang absolute right-[70px] top-0 z-10"><Noor size={92} cord={62} light={light} mood={mood} /></button>
           <div className="flex items-start justify-between">
             <button type="button" className="max-w-[62%] text-left" onClick={() => { tick(); open('calendar'); }}>
               <span className="block text-[.9375rem] font-semibold text-cream/85">{L('As-salâmu ʿalaykum', 'As-salamu alaykum')}{s.name.trim() ? `, ${s.name.trim()}` : ''}</span>
@@ -63,9 +63,9 @@ export default function Today({ open, goTab, goSurah }) {
             </button>
             <IconBtn icon={Settings2} className="!bg-night/30" label={L('Réglages', 'Settings')} onClick={() => open('settings')} />
           </div>
-          <button type="button" onClick={() => { tick(); open(s.places.length > 1 ? 'world' : 'place', { id: here.id }); }} className="press mt-9 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-night/35 px-3 text-[.9375rem] font-semibold"><MapPin size={15} aria-hidden />{isGuess(here) ? '≈ ' : ''}{nameOf(here, lang)}{away && <span className="tabular-nums">· {fmtTime(now, here.tz, lang)}</span>}<ChevronDown size={15} aria-hidden /></button>
-          <h1 className="mt-2 text-[2.9rem] font-bold leading-none">{prayerName(st.next.key, lang)}</h1>
-          <p className="mt-1.5 text-[1.125rem]"><span className="font-semibold">{L('dans', 'in')} {fmtLeft(st.left, lang)}</span><span className="text-cream/85">{L(', à ', ', at ')}{fmtTime(st.next.at, here.tz, lang)}</span></p>
+          <button type="button" onClick={() => { tick(); open(s.places.length > 1 ? 'world' : 'place', { id: here.id }); }} className="press mt-9 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-night/35 px-3 text-[.9375rem] font-semibold"><MapPin size={15} aria-hidden />{isGuess(here) ? '≈ ' : ''}{cityOf(here, lang)}{away && <span className="tabular-nums">· {fmtTime(now, here.tz, lang)}</span>}<ChevronDown size={15} aria-hidden /></button>
+          <h1 className="mt-2 text-[min(2.9rem,17vw)] font-bold leading-none">{prayerName(st.next.key, lang)}</h1>
+          <p className="mt-1.5 text-[1.125rem]"><span className="font-semibold">{L('dans', 'in')} {fmtLeft(st.left, lang)}</span><span className="text-cream/85">{fasting ? (st.next.key === 'maghrib' ? L(', iftar à ', ', iftar at ') : L(', fin du souhour à ', ', suhoor ends at ')) : L(', à ', ', at ')}{fmtTime(st.next.at, here.tz, lang)}</span></p>
         </div>
         <Sky place={here} date={now} madhab={s.madhab} className="-mt-3" />
         <div className="glass px-2 pb-2 pt-1"><FiveRow place={here} now={now} day={day} /></div>
@@ -96,9 +96,9 @@ export default function Today({ open, goTab, goSurah }) {
 const PlaceRow = ({ p, here, now, onClick }) => {
   const s = useStore(), { lang } = s, st = stateAt(p, now, s.madhab), c = skyAt(sunAt(now, p.lat, p.lng).alt), d = diff(p.tz, here.tz, now);
   return (
-    <button type="button" onClick={() => { tick(); onClick(); }} className="press flex items-center gap-3 rounded-[1.4rem] p-4 text-left" style={{ background: `linear-gradient(100deg, ${c[0]}, ${c[1]} 70%, ${c[2]} 160%)` }}>
+    <button type="button" onClick={() => { tick(); onClick(); }} className="press flex items-center gap-3 rounded-[1.4rem] p-4 text-left" style={{ background: `linear-gradient(100deg, ${c[0]}, ${c[1]} 70%, ${c[2]} 260%)` }}>
       <span className="min-w-0 flex-1"><span className="block truncate text-[1.0625rem] font-bold">{nameOf(p, lang)}</span><span className="block truncate text-[.9375rem] text-cream/85">{p.label ? `${p[lang]}, ` : ''}{diffLabel(d, lang)}</span></span>
-      <span className="text-right"><span className="block text-[1.5rem] font-bold leading-tight tabular-nums">{fmtTime(now, p.tz, lang)}</span><span className="block text-[.9375rem] tabular-nums text-cream/85">{prayerName(st.next.key, lang)} {fmtTime(st.next.at, p.tz, lang)}</span></span>
+      <span className="text-right"><span className="block text-[1.5rem] font-bold leading-tight tabular-nums">{fmtTime(now, p.tz, lang)}</span><span className="block text-[.9375rem] tabular-nums">{prayerName(st.next.key, lang)} {fmtTime(st.next.at, p.tz, lang)}</span></span>
     </button>
   );
 };
@@ -129,15 +129,15 @@ function NowCard({ card, open, goTab, goSurah }) {
 // Le téléphone vient de changer de fuseau.
 function Travel({ open }) {
   const s = useStore(), { lang, travel: t } = s, L = useL(), from = s.places.find((p) => p.id === t.from), z = zoneCity(t.zone), city = z && { fr: z[0], en: z[1], lat: z[2], lng: z[3], cc: z[4], tz: t.zone }, to = t.to && s.places.find((p) => p.id === t.to);
-  const name = to ? nameOf(to, lang) : city?.[lang];
+  const name = (to || city)?.[lang];
   if (!name) return null;
   return (
     <section className="rise rounded-[1.6rem] bg-leaf/15 p-4">
       <p className="text-[1.0625rem] font-bold leading-snug">{to ? L(`Bienvenue à ${to.fr}`, `Welcome to ${to.en}`) : L(`Es-tu à ${city.fr} ?`, `Are you in ${city.en}?`)}</p>
       <p className="mt-0.5 leading-snug text-cream/85">{to ? L('Ton iPhone a changé de fuseau. Tes prières et tes widgets sont déjà à l’heure d’ici.', 'Your iPhone changed time zone. Your prayers and widgets are already on local time.') : L('Ton iPhone a changé de fuseau. Je peux passer tes prières et tes widgets à l’heure d’ici.', 'Your iPhone changed time zone. I can switch your prayers and widgets to local time.')}</p>
-      <div className="mt-3 flex gap-2">{to ? <><Btn className="flex-1" onClick={() => set({ travel: null })}>{L('Merci', 'Thanks')}</Btn><Btn kind="soft" className="flex-1" onClick={() => setHere(t.from)}>{L(`Rester sur ${nameOf(from, lang)}`, `Stay on ${nameOf(from, lang)}`)}</Btn></>
+      <div className="mt-3 flex gap-2">{to ? <><Btn className="flex-1" onClick={() => set({ travel: null })}>{L('Merci', 'Thanks')}</Btn><Btn kind="soft" className="flex-1" onClick={() => setHere(t.from)}>{L(`Garder ${cityOf(from, 'fr')}`, `Keep ${cityOf(from, 'en')}`)}</Btn></>
         : <><Btn className="flex-1" onClick={() => addPlace(city, {}, true)}>{L('Oui, j’y suis', 'Yes, I’m there')}</Btn><Btn kind="soft" className="flex-1" onClick={() => open('add', { main: true })}>{L('Une autre ville', 'Another city')}</Btn></>}</div>
-      {!to && <button type="button" onClick={() => { tick(); set({ travel: null }); }} className="mt-1 min-h-11 w-full font-semibold text-mute">{L(`Garder ${nameOf(from, lang)}`, `Keep ${nameOf(from, lang)}`)}</button>}
+      {!to && <button type="button" onClick={() => { tick(); set({ travel: null }); }} className="mt-1 min-h-11 w-full font-semibold text-mute">{L(`Garder ${cityOf(from, 'fr')}`, `Keep ${cityOf(from, 'en')}`)}</button>}
     </section>
   );
 }

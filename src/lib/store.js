@@ -58,6 +58,7 @@ export const useStore = () => useSyncExternalStore((f) => (subs.add(f), () => su
 export const hereOf = (s) => s.places.find((p) => p.id === s.here) || s.places[0] || null;
 export const others = (s) => { const h = hereOf(s); return s.places.filter((p) => p !== h); };
 export const nameOf = (p, lang) => p.label || p[lang];
+export const cityOf = (p, lang) => p[lang]; // là où l'on est, on dit la ville, pas « Maman »
 export const isGuess = (p) => p?.id === 'guess';
 export function addPlace(city, extra = {}, main = false) {
   const same = state.places.find((p) => Math.abs(p.lat - city.lat) < 0.02 && Math.abs(p.lng - city.lng) < 0.02 && (p.label || '') === (extra.label || ''));

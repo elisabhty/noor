@@ -11,6 +11,7 @@
   --color-gold: #f4bd50;
   --color-ember: #f09a52;
   --color-leaf: #58cbaa;
+  --spacing: 4px; /* les marges ne grossissent pas avec le texte : la place va aux mots */
   --font-ar: "Amiri Quran", "Geeza Pro", serif;
   --font-sans: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
 }
@@ -24,15 +25,20 @@ body {
 input, textarea, .copy { user-select: text; -webkit-user-select: text; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible { outline: none; }
 h1:focus, h2:focus { outline: none; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 .ar { font-family: var(--font-ar); direction: rtl; line-height: 2.1; }
 .night-bg { background: linear-gradient(180deg, #0d2624, #0b1f1e 40%); }
-.safe-top { padding-top: max(env(safe-area-inset-top), 1rem); }
-.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), .75rem); }
+.safe-top { padding-top: max(env(safe-area-inset-top), 16px); }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
 .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }
-.glass { background: rgba(9, 27, 27, .38); }
+.glass { background: rgba(9, 27, 27, .62); }
+.big-text .hang { transform: scale(.8); transform-origin: 100% 0; }
+.huge-text .hang { display: none; }
 .press { transition: transform .15s ease, opacity .15s ease; }
 .press:active { transform: scale(.97); }
 
@@ -76,3 +82,5 @@ input[type="range"] { -webkit-appearance: none; appearance: none; background: tr
 input[type="range"]::-webkit-slider-runnable-track { height: .3rem; border-radius: 9px; background: var(--color-line); }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.6rem; height: 1.6rem; margin-top: -.65rem; border-radius: 50%; background: var(--color-gold); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 input[type="time"], input[type="date"] { color-scheme: dark; }
+.empty-time { color: transparent; }
+.empty-time::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; }

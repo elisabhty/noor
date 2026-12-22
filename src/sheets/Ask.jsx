@@ -42,7 +42,7 @@ export default function Ask({ onClose, first = '', open, goSurah }) {
       <div className="px-4 pb-3 pt-2"><div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
         <form onSubmit={(e) => { e.preventDefault(); go(q); }} className="flex items-center gap-2">
           <div className="flex flex-1 items-center gap-2 rounded-full bg-night/70 pl-4 pr-1 focus-within:ring-2 focus-within:ring-gold"><Search size={18} className="shrink-0 text-gold" aria-hidden />
-            <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} placeholder={L('Une heure, une ville, un ressenti…', 'A time, a city, a feeling…')} aria-label={L('Ta question', 'Your question')} enterKeyHint="search" className="min-h-12 w-full bg-transparent text-[1.0625rem] outline-none placeholder:text-mute" />
+            <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} placeholder={L('Écris ta question', 'Type your question')} aria-label={L('Ta question', 'Your question')} enterKeyHint="search" className="min-h-12 w-full bg-transparent text-[1.0625rem] outline-none placeholder:text-mute" />
             {q && <IconBtn icon={X} size={16} className="!h-9 !w-9 !bg-transparent" label={L('Effacer', 'Clear')} onClick={() => { setQ(''); setText(''); box.current?.focus(); }} />}</div>
           <button type="button" onClick={() => { tick(); onClose(); }} className="min-h-11 px-2 font-semibold text-gold">{L('Fermer', 'Close')}</button>
         </form></div>)}>

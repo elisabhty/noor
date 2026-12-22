@@ -36,7 +36,7 @@ function Month({ c0, days0 }) {
       {heads.map((h, i) => <span key={i} className="pb-1 text-[.75rem] font-semibold text-mute">{fmtCivil(h, lang, { weekday: 'narrow' })}</span>)}
       {Array.from({ length: lead }, (_, i) => <span key={`x${i}`} />)}
       {month.list.map(({ d, x }) => { const on = keyOf(d) === keyOf(c0), white = x.day >= 13 && x.day <= 15 && x.month !== 9, ev = EVENTS.some((e) => e.m === x.month && e.d === x.day);
-        return <span key={x.day} className={`mx-auto flex h-11 w-11 flex-col items-center justify-center rounded-full leading-none ${on ? 'bg-gold text-night' : ev ? 'bg-leaf/25' : white ? 'ring-1 ring-cream/40' : ''}`}><span className="font-bold tabular-nums">{x.day}</span><span className={`mt-0.5 text-[.625rem] tabular-nums ${on ? '' : 'text-mute'}`}>{d.d}</span></span>; })}
+        return <span key={x.day} className={`mx-auto flex h-11 w-11 flex-col items-center justify-center rounded-full leading-none ${on ? 'bg-gold text-night' : ev ? 'bg-leaf/25' : white ? 'ring-1 ring-cream/40' : ''}`}><span className="text-[min(1rem,4.5vw)] font-bold tabular-nums">{x.day}</span><span className={`mt-0.5 text-[min(.6875rem,2.9vw)] tabular-nums ${on ? '' : 'text-mute'}`}>{d.d}</span></span>; })}
     </div>
     <p className="mt-3 text-[.8125rem] text-mute">{L('Entourés : les jours blancs. En vert : les repères de l’année.', 'Circled: the white days. In green: key dates.')}</p>
     <div className="h-6" />
