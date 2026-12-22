@@ -3,7 +3,8 @@ import { addDays, civil, instant } from '../lib/tz.js';
 import { dayTimes } from '../lib/prayer.js';
 import { moonAt, skyCss, sunAt } from '../lib/sun.js';
 
-const STARS = Array.from({ length: 34 }, (_, i) => ({ x: (i * 97.13) % 390, y: 8 + ((i * 53.7) % 150), r: 0.6 + ((i * 7) % 5) / 6, d: (i % 7) * 0.5 }));
+// Des étoiles bien réparties, sans alignement ; plus discrètes en haut à gauche, derrière le texte.
+const STARS = Array.from({ length: 38 }, (_, i) => { const x = (0.5 + i * 0.7548776662) % 1, y = (0.5 + i * 0.569840291) % 1, calm = x < 0.6 && y > 0.04; return { x: x * 390, y: 8 + y * 150, r: (0.6 + ((i * 7) % 5) / 6) * (calm ? 0.55 : 1), o: (0.35 + (i % 4) / 7) * (calm ? 0.6 : 1), d: (i % 7) * 0.5 }; });
 
 export const skyOf = (place, date) => skyCss(sunAt(date, place.lat, place.lng).alt);
 
@@ -52,7 +53,7 @@ export function Night({ place, date, moon = [350, 150] }) {
   if (!dark) return null;
   return (
     <svg viewBox="0 0 390 220" className="pointer-events-none absolute inset-x-0 top-0 w-full" aria-hidden style={{ opacity: dark }}>
-      {STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#f7f0e0" className={i % 3 ? '' : 'star'} style={{ animationDelay: `${s.d}s` }} opacity={0.35 + (i % 4) / 7} />)}
+      {STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#f7f0e0" className={i % 3 ? '' : 'star'} style={{ animationDelay: `${s.d}s` }} opacity={s.o} />)}
       <Moon place={place} date={date} dark={dark} x={moon[0]} y={moon[1]} />
     </svg>
   );

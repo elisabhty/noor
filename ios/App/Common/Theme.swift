@@ -106,12 +106,13 @@ struct Lantern: View {
 
 // MARK: Le ciel
 
+/// Des étoiles bien réparties, sans alignement ; plus petites en haut à gauche, derrière le texte. Mêmes places que dans l'app.
 struct Stars: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        for i in 0..<34 {
-            let x = (Double(i) * 97.13).truncatingRemainder(dividingBy: 390) / 390, y = (Double(i) * 53.7).truncatingRemainder(dividingBy: 150) / 150
-            let s = 0.6 + Double((i * 7) % 5) / 6
+        for i in 0..<38 {
+            let x = (0.5 + Double(i) * 0.7548776662).truncatingRemainder(dividingBy: 1), y = (0.5 + Double(i) * 0.569840291).truncatingRemainder(dividingBy: 1)
+            let s = (0.6 + Double((i * 7) % 5) / 6) * (x < 0.6 && y > 0.04 ? 0.45 : 1)
             p.addEllipse(in: CGRect(x: r.minX + r.width * x, y: r.minY + 6 + min(r.height, 220) * 0.62 * y, width: s * 2, height: s * 2))
         }
         return p
