@@ -81,6 +81,8 @@ essai)
   sim=$(cat "$SIM")
   which xcodegen > /dev/null || brew install --quiet xcodegen
   (cd ios/Checks && xcodegen generate --quiet)
+  # Les variables TEST_RUNNER_… arrivent à l'essai sans leur préfixe.
+  [ -n "${NOOR_COURT:-}" ] && export TEST_RUNNER_NOOR_COURT=1
   limit 2400 xcodebuild test -project ios/Checks/NoorChecks.xcodeproj -scheme NoorUITests -destination "id=$sim" -derivedDataPath build-checks -resultBundlePath sortie/essai.xcresult \
     -collect-test-diagnostics never -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 1200 -maximum-test-execution-time-allowance 1200 "${sign[@]}" > sortie/essai.log 2>&1; say "essai fini ($?)"
   errors sortie/essai.log; grep -E "ETAPE|XCTAssert|failed|passed" sortie/essai.log | head -120

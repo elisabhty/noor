@@ -122,7 +122,9 @@ final class HomeScreenTests: XCTestCase {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
         home.swipeLeft(); sleep(1); shot("19-ecran")
         // Ordre de la galerie : Noor P M G, Les cinq prières P M G, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
-        let wanted = [("noor-m", 1), ("lieux-m", 7), ("prieres-m", 4), ("dhikr-p", 14), ("date-p", 16), ("monde-m", 9), ("lieux-g", 8), ("prieres-g", 5)]
+        let all = [("noor-m", 1), ("lieux-m", 7), ("prieres-m", 4), ("dhikr-p", 14), ("date-p", 16), ("monde-m", 9), ("lieux-g", 8), ("prieres-g", 5)]
+        // NOOR_COURT : seulement ceux qu'on touche ensuite.
+        let wanted = ProcessInfo.processInfo.environment["NOOR_COURT"] == nil ? all : [all[3], all[2]]
         for (i, (name, n)) in wanted.enumerated() {
             guard gallery(i == 0) else { say("ABSENT galerie pour \(name)"); if i == 0 { return XCTFail("la galerie de widgets ne s'ouvre pas") }; continue }
             page(n); shot("30-galerie-\(name)"); if spring(["Ajouter le widget", "Add Widget"], 5, contains: true) { say("posé \(name)") }
@@ -143,11 +145,13 @@ final class HomeScreenTests: XCTestCase {
             let q = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text))
             return (0..<min(q.count, 8)).map { q.element(boundBy: $0) }.reversed().first { $0.isHittable }
         }
-        for i in 0..<6 {
+        tree("arbre-widgets", home); shot("60-avant")
+        // L'écran d'accueil rouvre la dernière page vue : les autres sont à gauche.
+        for i in 0..<5 {
             if !prayed, let p = find("Dhuhr") { p.tap(); usleep(700_000); shot("60-coche-\(i)-aussitot"); sleep(15); shot("60-coche-\(i)-apres"); prayed = true }
-            if !counted, let d = find("Subhan") { for _ in 0..<3 { d.tap(); sleep(2) }; shot("61-dhikr-\(i)-aussitot"); sleep(12); shot("61-dhikr-\(i)-apres"); counted = true; tree("arbre-widgets", home) }
+            if !counted, let d = find("Subhan") { for _ in 0..<3 { d.tap(); sleep(2) }; shot("61-dhikr-\(i)-aussitot"); sleep(12); shot("61-dhikr-\(i)-apres"); counted = true }
             if prayed && counted { break }
-            home.swipeLeft(); sleep(2)
+            home.swipeRight(); sleep(2)
         }
         say("coché \(prayed), compté \(counted)")
         noor.activate(); sleep(3); tap("Prières"); sleep(1); shot("62-app-prieres"); tap("Dhikr"); sleep(1); shot("63-app-dhikr")

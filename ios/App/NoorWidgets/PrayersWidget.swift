@@ -91,7 +91,7 @@ struct PrayersView: View {
     }
     @ViewBuilder private func row(_ p: NoorPrayer) -> some View {
         let due = p.date <= s.date
-        if mine && due && !s.paused { PrayerTick(prayer: p, on: s.done(p), fr: s.fr) { line(p, $0, due) } } else { line(p, s.done(p), due).accessibilityElement(children: .combine) }
+        if mine && due && !s.paused { PrayerTick(prayer: p, on: s.done(p), s: s) { line(p, $0, due) } } else { line(p, s.done(p), due).accessibilityElement(children: .combine) }
     }
     private func line(_ p: NoorPrayer, _ on: Bool, _ due: Bool) -> some View {
         let next = p.date == s.next.date, shift = NoorTime.diff(s.place.tz, e.me.tz, p.date) != 0

@@ -270,15 +270,17 @@ struct PrayedButton: View {
 
 /// Une prière à cocher. Un interrupteur, et pas un bouton : iOS montre la coche dès le toucher, sans attendre le widget suivant.
 struct PrayerTick<Cell: View>: View {
-    let prayer: NoorPrayer, on: Bool, fr: Bool
+    let prayer: NoorPrayer, on: Bool, s: NoorSnapshot
     @ViewBuilder let cell: (Bool) -> Cell
     private struct Style: ToggleStyle {
         let cell: (Bool) -> Cell
         func makeBody(configuration: Configuration) -> some View { cell(configuration.isOn).contentShape(Rectangle()) }
     }
     var body: some View {
-        Toggle(isOn: on, intent: PrayedIntent(prayer)) { EmptyView() }.toggleStyle(Style(cell: cell))
-            .accessibilityElement(children: .combine).accessibilityValue(on ? (fr ? "faite" : "done") : (fr ? "à cocher" : "not ticked"))
+        // Le libellé donné ici n'est pas dessiné (le style montre la case), mais c'est lui que VoiceOver et la commande vocale lisent.
+        let name = "\(prayer.key.name(s.lang)), \(NoorTime.clock(prayer.date, s.place.tz, s.lang))"
+        Toggle(isOn: on, intent: PrayedIntent(prayer)) { Text(name) }.toggleStyle(Style(cell: cell))
+            .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityValue(on ? (s.fr ? "faite" : "done") : (s.fr ? "à cocher" : "not ticked")).accessibilityAddTraits(.isButton)
     }
 }
 
@@ -290,7 +292,7 @@ struct FiveColumns: View {
         HStack(spacing: 0) {
             ForEach(s.five, id: \.key.rawValue) { p in
                 let due = p.date <= s.date
-                if tick && due && !s.paused { PrayerTick(prayer: p, on: s.done(p), fr: s.fr) { cell(p, $0, due) } } else { cell(p, s.done(p), due).accessibilityElement(children: .combine) }
+                if tick && due && !s.paused { PrayerTick(prayer: p, on: s.done(p), s: s) { cell(p, $0, due) } } else { cell(p, s.done(p), due).accessibilityElement(children: .combine) }
             }
         }
     }

@@ -42,7 +42,7 @@ jobs:
     concurrency: { group: "essai-${{ matrix.ios }}-${{ github.ref }}", cancel-in-progress: true }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 75
-    env: { NOOR_IOS: "${{ matrix.ios }}" }
+    env: { NOOR_IOS: "${{ matrix.ios }}", NOOR_COURT: "1" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
