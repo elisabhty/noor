@@ -6,6 +6,8 @@ final class HomeScreenTests: XCTestCase {
     private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let noor = XCUIApplication(bundleIdentifier: "com.hormend.noor")
     private static let start = Date()
+    /// Les boutons de l'app introuvables : un essai où il en manque un n'est pas réussi.
+    private var missing: [String] = []
 
     override func setUp() { continueAfterFailure = true }
 
@@ -30,7 +32,18 @@ final class HomeScreenTests: XCTestCase {
             }
             usleep(400_000)
         } while Date() < end
-        say("ABSENT \(label)"); return false
+        say("ABSENT \(label)"); missing.append(label); return false
+    }
+    /// Une ville où l'on est en début d'après-midi au moment de l'essai : Dhuhr est commencé, le widget du mot a son bouton.
+    private var city: String {
+        let utc = Double(Calendar(identifier: .gregorian).dateComponents(in: TimeZone(secondsFromGMT: 0)!, from: Date()).hour ?? 12)
+        let all: [(String, Double)] = [("Paris", 1), ("Dubaï", 4), ("Jakarta", 7), ("Tokyo", 9), ("Nouméa", 11), ("Auckland", 13), ("Honolulu", -10), ("Los Angeles", -8), ("New York", -5), ("Dakar", 0)]
+        return all.min { a, b in gap(utc + a.1) < gap(utc + b.1) }!.0
+    }
+    private func gap(_ h: Double) -> Double { let d = abs((h + 24).truncatingRemainder(dividingBy: 24) - 13); return min(d, 24 - d) }
+    private func search(_ text: String) {
+        let f = noor.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Chercher une ville")).firstMatch
+        if f.waitForExistence(timeout: 6) { f.tap(); f.typeText(text); sleep(1) } else { say("ABSENT champ ville"); missing.append("champ ville") }
     }
     private func allow() {
         for label in ["Autoriser", "Allow"] { let b = home.alerts.buttons[label]; if b.waitForExistence(timeout: 4) { shot("autorisation"); b.tap(); say("autorisé"); return } }
@@ -46,10 +59,9 @@ final class HomeScreenTests: XCTestCase {
         tap("J’ai besoin de paix"); tap("Continuer"); tap("Je prie de temps en temps"); tap("Continuer"); tap("Je déchiffre lentement"); tap("Continuer")
         tap("Continuer"); tap("Mes heures de prière"); tap("Continuer")
         sleep(1); shot("02-ville")
-        tap("Paris"); sleep(1); shot("03-ciel"); tap("Continuer")
+        let here = city; say("ville \(here)"); if here != "Paris" { search(here) }; tap(here); sleep(1); shot("03-ciel"); tap("Continuer")
         tap("Ajouter sa ville"); sleep(1)
-        let fields = noor.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Chercher une ville"))
-        if fields.firstMatch.waitForExistence(timeout: 6) { fields.firstMatch.tap(); fields.firstMatch.typeText("Casablanca") } else { say("ABSENT champ ville") }
+        search("Casablanca")
         // La première ville proposée, comme le ferait une personne : au Maroc.
         sleep(1); let maroc = noor.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Casablanca' AND label CONTAINS 'Maroc'")).firstMatch
         if maroc.waitForExistence(timeout: 6) { maroc.tap(); usleep(500_000) } else { say("ABSENT Casablanca, Maroc") }
@@ -64,6 +76,7 @@ final class HomeScreenTests: XCTestCase {
         tap("Prier avec Noor"); sleep(1); tap("Commencer"); sleep(1); shot("09-priere-1"); for _ in 0..<5 { tap("Suivant") }; shot("09-priere-2"); tap("Arrêter"); sleep(1)
         tap("La voix des miens"); sleep(1); tap("Enregistrer"); allow(); sleep(3); shot("09-voix"); tap("Terminer"); sleep(1); shot("09-voix-fin"); tap("Fermer"); sleep(1)
         tap("Accueil"); sleep(1); tap("Tes widgets"); sleep(1); shot("09-widgets"); tap("Fermer"); sleep(1)
+        XCTAssertEqual(missing, [], "des boutons de l'app sont introuvables")
     }
 
     func test2Island() {
@@ -127,6 +140,7 @@ final class HomeScreenTests: XCTestCase {
         // Ordre de la galerie : Noor P M G, Les cinq prières P M G, Le mot P M, Tes lieux P M G, Le monde M G, Verset P M G, Dhikr P M, Date P.
         let all = [("noor-m", 1), ("mot-m", 7), ("prieres-m", 4), ("dhikr-p", 16), ("date-p", 18), ("lieux-m", 9), ("monde-m", 11), ("lieux-g", 10), ("prieres-g", 5)]
         // NOOR_COURT : seulement ceux qu'on touche ensuite.
+        // L'ordre compte : trois widgets tiennent sur le premier écran.
         let wanted = ProcessInfo.processInfo.environment["NOOR_COURT"] == nil ? all : [all[3], all[2], all[1]]
         for (i, (name, n)) in wanted.enumerated() {
             guard gallery(i == 0) else { say("ABSENT galerie pour \(name)"); if i == 0 { return XCTFail("la galerie de widgets ne s'ouvre pas") }; continue }

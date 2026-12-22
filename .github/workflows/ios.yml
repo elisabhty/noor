@@ -2,7 +2,10 @@
 # galerie : dessine tous les widgets. app : compile l'app. essai : la lance sur un simulateur et y pose de vrais widgets.
 # Se lance à la main : onglet Actions, « iOS », « Run workflow ». Les images sont en pièces jointes.
 name: iOS
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      court: { description: "Essai court : trois widgets au lieu de neuf", type: boolean, default: false }
 permissions:
   contents: read
 jobs:
@@ -39,7 +42,7 @@ jobs:
     concurrency: { group: "essai-${{ matrix.ios }}-${{ github.ref }}", cancel-in-progress: true }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 75
-    env: { NOOR_IOS: "${{ matrix.ios }}" }
+    env: { NOOR_IOS: "${{ matrix.ios }}", NOOR_COURT: "${{ inputs.court && '1' || '' }}" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
