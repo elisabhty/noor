@@ -7,8 +7,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: xcrun swiftc -O mesure.swift -o m 2>&1 | grep error || true; ./m
-      - run: |
-          F=$(find "$(xcrun --sdk iphoneos --show-sdk-path)" -name "arm64-apple-ios.swiftinterface" | grep -E "/(Foundation|SwiftUICore|SwiftUI)\.")
-          echo "$F"
-          for x in $F; do echo "## $x"; grep -n "struct ComponentsFormatStyle" -A 60 "$x" | head -90; grep -n "struct DateOffset\|struct Timer \|struct Timer:\|struct DateReference\|struct Stopwatch\|struct TimeDataSource" -A 14 "$x" | head -120; grep -n "static func offset(\|static func timer(\|static func dateRange\|static func durationOffset\|static var currentDate\|static func stopwatch\|isPositive" "$x"; done
+      - run: xcrun swiftc -parse-as-library -O -target arm64-apple-macos15 mesure.swift -o m 2>&1 | grep error || true; ./m
+      - uses: actions/upload-artifact@v4
+        with: { name: mesure, path: "*.png" }
