@@ -3,7 +3,7 @@ on: { push: { branches: [noor-mesure] } }
 permissions: { contents: read }
 jobs:
   mesure:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
