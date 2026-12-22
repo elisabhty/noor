@@ -51,6 +51,19 @@ run("sun") { x in
 }
 do { var s = NoorDhikrState(); s.seq = true; var bad = 0, e = ""; for x in json["dhikr"]! { if x["off"] as! Bool { s.seq = false }; s = s.plusOne(x["d"] as! String); let w = x["s"] as! [Any], got = "\(s.idx) \(s.count) \(s.total) \(s.finished)", want = "\(Int(num(w[0]))) \(Int(num(w[1]))) \(Int(num(w[2]))) \((w[3] as! NSNumber).boolValue)"; if got != want { bad += 1; if e.isEmpty { e = "\(got) / \(want)" } } }; check("dhikr", json["dhikr"]!.count, bad, e) }
 
+run("reminders") { x in
+    let s = try! JSONDecoder().decode(NoorState.self, from: JSONSerialization.data(withJSONObject: x["state"]!)), now = date(x["t"])
+    let marks = (x["marks"] as! [String: [String: NSNumber]]).mapValues { $0.mapValues(\.doubleValue) }
+    let all = NoorReminder.list(s, marks: marks, done: x["done"] as! [String: String], from: now, limit: 9999)
+    let got = all.map { "\($0.id) \(Int($0.at.timeIntervalSince1970.rounded(.down)))" }.sorted(), want = (x["want"] as! [[Any]]).map { "\($0[0]) \(Int(num($0[1])))" }.sorted()
+    if got != want { return "\(s.places[0].fr) \(Set(got).symmetricDifference(want).sorted().prefix(4))" }
+    if zip(all, all.dropFirst()).contains(where: { $0.at > $1.at }) { return "pas dans l'ordre" }
+    if all.contains(where: { $0.title.isEmpty || $0.body.isEmpty || $0.title.contains("{") }) { return "texte vide" }
+    if NoorReminder.list(s, marks: marks, done: [:], from: now).count > 58 { return "trop de rappels" }
+    let alarm = NoorReminder.alarms(s, from: now).map { Int($0.timeIntervalSince1970.rounded(.down)) }
+    return alarm == (x["alarm"] as! [NSNumber]).map(\.intValue) ? nil : "réveil \(alarm) \(x["alarm"]!)"
+}
+
 // Voyage : le téléphone change de fuseau, l'app n'a pas été ouverte.
 do {
     var s = NoorState(); s.phoneZone = "Europe/Paris"; s.here = "a"

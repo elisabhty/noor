@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCities } from '../../src/lib/cities.js';
 import { METHODS, dayTimes } from '../../src/lib/prayer.js';
 import { hijriOf } from '../../src/lib/hijri.js';
-import { addDays, fmtTime, keyOf, offset, civil } from '../../src/lib/tz.js';
+import { addDays, civil, dowOf, fmtTime, instant, keyOf, offset } from '../../src/lib/tz.js';
 import { momentsAt, momentText, boundaries } from '../../src/lib/moments.js';
 import { pickVerse, THEMES, THEME_OF } from '../../src/lib/verses.js';
 import { callWindows } from '../../src/lib/call.js';
@@ -40,5 +40,26 @@ out.verses = N(6000, () => { const p = place(), t = instantAt(), every = pick(['
 out.calls = N(250, () => { const a = place(), b = place(), t = instantAt(), w = callWindows(a, b, t, { madhab: 'shafi' }).best; return { a, b, t: sec(t), w: w ? [sec(w.from), sec(w.to)] : null }; });
 out.sun = N(800, () => { const t = instantAt(), lat = rnd() * 140 - 70, lng = rnd() * 360 - 180, alt = sunAt(t, lat, lng).alt; return { t: sec(t), lat, lng, alt, sky: skyAt(alt) }; });
 { let s = { idx: 0, count: 0, total: 0, day: '', seq: true, finished: false }; out.dhikr = N(230, (_, i) => { const d = i < 150 ? '2026-12-22' : '2026-12-23'; s = plusOne(i === 120 ? { ...s, seq: false } : s, d); return { d, off: i === 120, s: [s.idx, s.count, s.total, s.finished] }; }); void fresh; }
+// Rappels et réveil : ce que l'iPhone doit programmer, à partir du même état que l'app écrit pour lui.
+out.reminders = N(400, () => {
+  const near = list.slice(0, 900), here = { ...place(), id: 'h' }, kin = { ...pick(near), id: 'k', bell: true, label: 'Maman' }, now = new Date(chance(0.4) ? Date.UTC(2027, 1, 5) + rnd() * 30 * 86400000 : +instantAt()), adjust = chance(0.2) ? 1 : 0, madhab = chance(0.3) ? 'hanafi' : 'shafi';
+  const before = pick([0, 0, 10]), keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], prayers = Object.fromEntries(keys.filter(() => chance(0.6)).map((k) => [k, { on: chance(0.8), before, last: chance(0.4) }]));
+  const remind = { prayers, verse: chance(0.5) ? { on: true, prayer: chance(0.5) ? pick(keys) : '', after: 10, at: 450 } : { on: false }, kahf: chance(0.5), alarm: { on: chance(0.6), mode: pick(['last', 'fajr', 'suhoor']), minutes: pick([20, 45]) } };
+  const flags = ['pause', 'monthu'].filter((f) => chance(f === 'pause' ? 0.15 : 0.5)), pausing = flags.includes('pause'), c0 = civil(now, here.tz), marks = {}, done = {}, want = [], M = 60000, at = (c, mi) => +instant({ y: c.y, m: c.m, d: c.d, h: 0, mi }, here.tz);
+  for (const k of keys) if (chance(0.3)) (marks[keyOf(c0)] ||= {})[k] = 1;
+  for (let i = 0; i < 9; i++) {
+    const c = addDays(c0, i), k = keyOf(c), t = dayTimes(here, c, madhab), five = { fajr: +t[0], dhuhr: +t[2], asr: +t[3], maghrib: +t[4], isha: +t[5] }, end = { fajr: +t[1], dhuhr: +t[3], asr: +t[4], maghrib: +t[5] };
+    if (!pausing) {
+      for (const p of keys) { const o = prayers[p]; if (!o) continue; if (o.on) { want.push([`at-${k}-${p}`, five[p]]); if (before) want.push([`before-${k}-${p}`, five[p] - before * M]); } if (o.last && p !== 'isha' && !marks[k]?.[p]) want.push([`last-${k}-${p}`, end[p] - 30 * M]); }
+      const n = addDays(c, 1), w = dowOf(n); if (flags.includes('monthu') && (w === 1 || w === 4) && hijriOf(n, adjust).month !== 9) want.push([`fast-${k}`, Math.max(five.isha + 15 * M, at(c, 1230))]);
+    }
+    if (remind.kahf && dowOf(c) === 5) want.push([`kahf-${k}`, Math.max(five.fajr + 40 * M, at(c, 540))]);
+    if (remind.verse.on) want.push([`verse-${k}`, remind.verse.prayer ? five[remind.verse.prayer] + 10 * M : at(c, 450)]);
+    const kc = addDays(civil(now, kin.tz), i); if (hijriOf(kc, adjust).month === 9) want.push([`iftar-k-${keyOf(kc)}`, +dayTimes(kin, kc, madhab)[4]]);
+  }
+  const alarm = []; if (remind.alarm.on && !pausing) for (let i = 0; i < 6 && alarm.length < 4; i++) { const t = dayTimes(here, addDays(c0, i), madhab), x = remind.alarm.mode === 'fajr' ? +t[0] : remind.alarm.mode === 'suhoor' ? +t[0] - remind.alarm.minutes * M : +t[1] - remind.alarm.minutes * M; if (x > +now && i <= 4) alarm.push(sec(x)); }
+  return { state: { v: 2, lang: pick(['fr', 'en']), name: '', here: 'h', follow: false, phoneZone: here.tz, places: [here, kin], madhab, adjust, sunset: true, every: 'moment', reason: null, flags, weights: {}, hidden: {}, qada: 0, remind }, marks, done, t: sec(now), alarm,
+    want: want.filter(([, x]) => x > sec(now) * 1000).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([a, b]) => [a, sec(b)]) };
+});
 writeFileSync(new URL('./cases.json', import.meta.url), JSON.stringify(out));
 console.log(Object.entries(out).map(([k, v]) => `${k} ${v.length}`).join(', '));

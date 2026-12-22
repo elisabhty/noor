@@ -144,7 +144,7 @@ struct MomentView: View {
             FiveColumns(s: s).padding(.vertical, 10).glass().padding(.horizontal, 12)
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) { lower(lines: 6) }.frame(maxHeight: .infinity, alignment: .center)
-                VStack(spacing: 6) { ForEach(Array(([s.place] + s.others).prefix(4)), id: \.id) { PlaceRow(place: $0, me: s.place, date: s.date, state: s.state).frame(maxHeight: 54) } }
+                VStack(spacing: 6) { ForEach(Array(([s.place] + s.others).prefix(4)), id: \.id) { PlaceRow(place: $0, me: s.place, date: s.date, state: s.state).frame(height: 46) } }
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 16)
         }

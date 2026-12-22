@@ -7,16 +7,6 @@ import SwiftUI
 enum NoorAlarms {
     static var supported: Bool { if #available(iOS 26.0, *) { return true }; return false }
 
-    /// Les prochaines sonneries, une par matin.
-    static func dates(_ s: NoorState = NoorStore.state, from now: Date = Date(), count: Int = 4) -> [Date] {
-        guard let a = s.remind?.alarm, a.on == true, !s.flags.contains("pause"), let place = s.resolve() else { return [] }
-        let start = NoorTime.day(now, place.tz), m = Double(a.minutes ?? 20) * 60
-        return (0...count).map { i -> Date in
-            let t = NoorPrayers.times(place, start.adding(i), madhab: s.madhab)
-            switch a.mode { case "fajr": return t[0]; case "suhoor": return t[0].addingTimeInterval(-m); default: return t[1].addingTimeInterval(-m) }
-        }.filter { $0 > now }.prefix(count).map { $0 }
-    }
-
     @discardableResult static func plan(ask: Bool) async -> Bool {
         guard #available(iOS 26.0, *) else { return false }
         return await schedule(ask: ask)
@@ -24,7 +14,7 @@ enum NoorAlarms {
 
     @available(iOS 26.0, *)
     private static func schedule(ask: Bool) async -> Bool {
-        let manager = AlarmManager.shared, s = NoorStore.state, dates = dates(s)
+        let manager = AlarmManager.shared, s = NoorStore.state, dates = NoorReminder.alarms(s)
         for id in NoorStore.string("alarms").split(separator: ",").compactMap({ UUID(uuidString: String($0)) }) { try? manager.cancel(id: id) }
         NoorStore.defaults.set("", forKey: "alarms")
         guard !dates.isEmpty else { return true }
