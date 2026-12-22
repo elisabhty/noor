@@ -28,24 +28,23 @@ print([x['udid'] for k in sorted(d) for x in d[k] if 'iOS-27-0' in k and x['name
 }
 
 case "$1" in
-simulateur) simulator; exit 0 ;;
 app)
   xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build "${sign[@]}" build > sortie/app.log 2>&1; ok=$?
   errors sortie/app.log
   grep "warning:" sortie/app.log | grep -E "ios/App/(App|Common|Shared|NoorWidgets)" | sed "s|$PWD/||" | sort -u | head -30
   exit $ok ;;
 galerie)
-  simulator
-  limit 900 xcodebuild -project ios/Checks/NoorChecks.xcodeproj -scheme NoorGallery -configuration Debug -destination "id=$sim" -derivedDataPath build-checks "${sign[@]}" build > sortie/galerie.log 2>&1
+  which xcodegen > /dev/null || brew install --quiet xcodegen
+  (cd ios/Checks && xcodegen generate --quiet)
+  xcodebuild -project ios/Checks/NoorChecks.xcodeproj -scheme NoorGallery -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath build-checks "${sign[@]}" build > sortie/galerie.log 2>&1
   errors sortie/galerie.log
-  xcrun simctl install "$sim" build-checks/Build/Products/Debug-iphonesimulator/NoorGallery.app && xcrun simctl launch "$sim" com.hormend.noor.gallery
-  data=$(xcrun simctl get_app_container "$sim" com.hormend.noor.gallery data)
-  for _ in $(seq 1 90); do [ -f "$data/Documents/widgets/fini.txt" ] && break; sleep 2; done
-  cp "$data"/Documents/widgets/* sortie/widgets/ 2>/dev/null; echo "CAPTURE galerie : $(ls sortie/widgets | wc -l) fichiers"
-  xcrun simctl io "$sim" screenshot sortie/captures/galerie.png > /dev/null 2>&1; xcrun simctl terminate "$sim" com.hormend.noor.gallery; exit 0 ;;
+  out="$PWD/sortie/widgets"; app=build-checks/Build/Products/Debug-maccatalyst/NoorGallery.app
+  NOOR_GALERIE="$out" "$app/Contents/MacOS/NoorGallery" > sortie/galerie-app.log 2>&1 & pid=$!
+  for _ in $(seq 1 90); do [ -f "$out/fini.txt" ] && break; kill -0 $pid 2>/dev/null || break; sleep 2; done
+  kill $pid 2>/dev/null; echo "CAPTURE galerie : $(ls "$out" | wc -l) fichiers"; tail -5 sortie/galerie-app.log; [ -f "$out/fini.txt" ] ;;
 essai)
   simulator
-  xcrun simctl install "$sim" build/Build/Products/Debug-iphonesimulator/App.app
+  xcrun simctl install "$sim" build/Build/Products/Debug-iphonesimulator/App.app; echo "app installée à $(date +%H:%M:%S)"
   limit 1500 xcodebuild test -project ios/Checks/NoorChecks.xcodeproj -scheme NoorUITests -destination "id=$sim" -derivedDataPath build-checks -resultBundlePath sortie/essai.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 "${sign[@]}" > sortie/essai.log 2>&1
   errors sortie/essai.log; grep -E "CAPTURE|ABSENT|XCTAssert|failed|passed" sortie/essai.log | head -80
   xcrun simctl io "$sim" screenshot sortie/captures/fin.png > /dev/null 2>&1

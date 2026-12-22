@@ -1,5 +1,5 @@
 # Projet de contrôle, fabriqué à la volée par XcodeGen sur la machine de compilation. Rien d'ici ne part dans l'app.
-# NoorGallery dessine chaque widget à sa vraie taille, avec le code des widgets, à des dates et des lieux choisis.
+# NoorGallery dessine chaque widget à sa vraie taille, avec le code des widgets, à des dates et des lieux choisis (sur le Mac, via Catalyst).
 # NoorUITests pose de vrais widgets sur l'écran d'accueil du simulateur et photographie l'app.
 name: NoorChecks
 options:
@@ -22,6 +22,9 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         PRODUCT_BUNDLE_IDENTIFIER: com.hormend.noor.gallery
+        SUPPORTS_MACCATALYST: "YES"
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   NoorUITests:

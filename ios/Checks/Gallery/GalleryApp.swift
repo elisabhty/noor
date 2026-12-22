@@ -11,7 +11,7 @@ struct GalleryApp: App {
 }
 
 @MainActor enum Gallery {
-    static let folder = URL.documentsDirectory.appending(path: "widgets")
+    static let folder = ProcessInfo.processInfo.environment["NOOR_GALERIE"].map { URL(fileURLWithPath: $0) } ?? URL.documentsDirectory.appending(path: "widgets")
     static let sizes: [(String, WidgetFamily, CGSize)] = [("s", .systemSmall, CGSize(width: 170, height: 170)), ("m", .systemMedium, CGSize(width: 364, height: 170)), ("l", .systemLarge, CGSize(width: 364, height: 382))]
 
     static func places(_ lang: String) -> [NoorPlace] {

@@ -1,5 +1,6 @@
-# Compile Noor pour iPhone avec Xcode 27, dessine tous les widgets et essaie l'app sur un simulateur.
-# Aucune signature, aucun envoi à Apple. Résultats : pièce jointe « sortie » de chaque exécution.
+# Vérifie la partie iPhone de Noor avec Xcode 27. Aucune signature, aucun envoi à Apple.
+# galerie : dessine tous les widgets. essai : compile l'app, la lance sur un simulateur et y pose de vrais widgets.
+# Les images sont en pièces jointes de chaque exécution.
 name: iOS
 on:
   workflow_dispatch:
@@ -11,7 +12,16 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  verifier:
+  galerie:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/ios-check.sh galerie
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: galerie, path: sortie }
+  essai:
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -20,16 +30,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: sudo systemsetup -settimezone Europe/Paris > /dev/null 2>&1; date
       - run: npm ci --no-audit --no-fund && npm run build && npx cap sync ios
-      - run: nohup ./scripts/ios-check.sh simulateur > /tmp/simulateur.log 2>&1 &
       - run: ./scripts/ios-check.sh app
-      - run: for i in $(seq 1 90); do grep -q prêt /tmp/simulateur.log && break; sleep 10; done; cat /tmp/simulateur.log
-      - run: ./scripts/ios-check.sh galerie
-        timeout-minutes: 25
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: galerie, path: sortie }
       - run: ./scripts/ios-check.sh essai
-        timeout-minutes: 30
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sortie, path: sortie }
+        with: { name: essai, path: sortie }
