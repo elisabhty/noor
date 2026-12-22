@@ -1,0 +1,69 @@
+import CoreText
+import SwiftUI
+import WidgetKit
+
+// Dessine chaque widget en image, avec le code et les fichiers des vrais widgets, pour des instants choisis.
+
+@main
+struct GalleryApp: App {
+    init() { if let u = Bundle.main.url(forResource: "AmiriQuran", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(u as CFURL, .process, nil) } }
+    var body: some Scene { WindowGroup { Text("Galerie").task { await Gallery.run() } } }
+}
+
+@MainActor enum Gallery {
+    static let folder = URL.documentsDirectory.appending(path: "widgets")
+    static let sizes: [(String, WidgetFamily, CGSize)] = [("s", .systemSmall, CGSize(width: 170, height: 170)), ("m", .systemMedium, CGSize(width: 364, height: 170)), ("l", .systemLarge, CGSize(width: 364, height: 382))]
+
+    static func places(_ lang: String) -> [NoorPlace] {
+        [NoorPlace(id: "par", fr: "Paris", en: "Paris", cc: "FR", lat: 48.8534, lng: 2.3488, tz: "Europe/Paris"),
+         NoorPlace(id: "mam", fr: "Casablanca", en: "Casablanca", cc: "MA", lat: 33.5883, lng: -7.6114, tz: "Africa/Casablanca", label: lang == "fr" ? "Maman" : "Mum"),
+         NoorPlace(id: "mtl", fr: "Montréal", en: "Montreal", cc: "CA", lat: 45.5088, lng: -73.5878, tz: "America/Toronto", label: "Yasmine"),
+         NoorPlace(id: "mec", fr: "La Mecque", en: "Mecca", cc: "SA", lat: 21.4267, lng: 39.8261, tz: "Asia/Riyadh")]
+    }
+    static func state(_ lang: String = "fr") -> NoorState { var s = NoorState(); s.lang = lang; s.here = "par"; s.follow = false; s.places = places(lang); s.reason = "peace"; s.flags = ["track"]; return s }
+    static func at(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
+
+    static func save(_ name: String, _ size: CGSize, _ background: some View, _ content: some View) {
+        let view = content.frame(width: size.width, height: size.height).background(background).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.colorScheme, .dark)
+        let r = ImageRenderer(content: view); r.scale = 3
+        guard let png = r.uiImage?.pngData() else { print("GALERIE échec \(name)"); return }
+        try? png.write(to: folder.appending(path: "\(name).png"))
+    }
+
+    static func run() async {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let marks = ["2026-12-22": ["fajr": 1.0, "dhuhr": 1.0]]
+        // nom, instant, langue
+        let scenes: [(String, String, String)] = [("aprem", "2026-12-22T15:20:00Z", "fr"), ("asr", "2026-12-22T13:44:00Z", "fr"), ("nuit", "2026-12-22T21:10:00Z", "fr"), ("aube", "2026-12-23T07:20:00Z", "fr"), ("vendredi", "2026-12-25T10:05:00Z", "fr"), ("ramadan", "2027-02-18T16:40:00Z", "fr"), ("ete", "2027-06-21T18:30:00Z", "en")]
+        for (n, iso, lang) in scenes {
+            let d = at(iso), s = state(lang), ctx = NoorContext(madhab: "shafi", flags: s.flags, marks: marks), here = s.places[0]
+            for (k, f, size) in sizes {
+                let e = MomentEntry(d, s, here, ctx)
+                save("\(n)-noor-\(k)", size, SkyView(place: here, date: d), MomentView(e: e, family: f))
+                let p = PrayersEntry(date: d, s: NoorSnapshot(d, state: s, place: here, context: ctx), me: here)
+                save("\(n)-prieres-\(k)", size, SkyView(place: here, date: d), PrayersView(e: p, family: f))
+                let l = PlacesEntry(date: d, state: s, me: here)
+                save("\(n)-lieux-\(k)", size, NoorTheme.night, PlacesView(e: l, family: f))
+                if k != "s" { save("\(n)-monde-\(k)", size, NoorTheme.hex(0x12464f), WorldView(e: l, family: f)) }
+                let v = NoorVerses.pick(here, d, s, max: VerseProvider.room(f))
+                save("\(n)-verset-\(k)", size, ZStack { SkyView(place: here, date: d); NoorTheme.glass.opacity(0.55) }, VerseView(e: VerseEntry(date: d, s: s, place: here, verse: v?.verse, why: v.map { NoorVerses.why($0.why, lang) } ?? ""), family: f))
+            }
+            save("\(n)-date-s", sizes[0].2, SkyView(place: here, date: d), CalendarView(e: CalendarEntry(date: d, s: s, place: here), family: .systemSmall))
+            if #available(iOS 27.0, *) { save("\(n)-noor-page", CGSize(width: 364, height: 594), SkyView(place: here, date: d), MomentView(e: MomentEntry(d, s, here, ctx), family: .systemExtraLargePortrait)) }
+        }
+        // Les prières d'un proche, et le dhikr.
+        let d = at("2026-12-22T15:20:00Z"), s = state(), mam = s.places[1], ctx = NoorContext(madhab: "shafi", flags: s.flags, marks: marks)
+        for (k, f, size) in sizes { save("proche-prieres-\(k)", size, SkyView(place: mam, date: d), PrayersView(e: PrayersEntry(date: d, s: NoorSnapshot(d, state: s, place: mam, context: ctx), me: s.places[0]), family: f)) }
+        var x = NoorDhikrState(); x.seq = true; x.idx = 1; x.count = 12
+        let green = LinearGradient(colors: [NoorTheme.hex(0x17403c), NoorTheme.hex(0x0d2624)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        for (k, f, size) in sizes.prefix(2) { save("dhikr-\(k)", size, green, DhikrView(e: DhikrEntry(date: d, d: x, lang: "fr"), family: f)) }
+        // Dynamic Island et écran verrouillé.
+        for (n, iso) in [("avant", "2026-12-22T15:20:00Z"), ("heure", "2026-12-22T15:57:30Z")] {
+            let snap = NoorSnapshot(at(iso), state: s, place: s.places[0], context: ctx)
+            save("activite-\(n)", CGSize(width: 370, height: 128), NoorTheme.night, ActivityCard(s: NoorIsland.content(snap), stale: n == "heure"))
+        }
+        let count = (try? FileManager.default.contentsOfDirectory(atPath: folder.path).count) ?? 0
+        try? "\(count)".write(to: folder.appending(path: "fini.txt"), atomically: true, encoding: .utf8)
+        print("GALERIE \(count) images")
+    }
+}

@@ -1,4 +1,5 @@
-# Compile Noor pour iPhone avec Xcode 27 et vérifie le résultat. Aucune signature, aucun envoi à Apple.
+# Compile Noor pour iPhone avec Xcode 27, dessine tous les widgets et essaie l'app sur un simulateur.
+# Aucune signature, aucun envoi à Apple. Résultats : pièce jointe « sortie » de chaque exécution.
 name: iOS
 on:
   workflow_dispatch:
@@ -10,22 +11,16 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  compiler:
+  verifier:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
+      - run: sudo systemsetup -settimezone Europe/Paris > /dev/null 2>&1; date
       - run: npm ci --no-audit --no-fund && npm run build && npx cap sync ios
-      - name: Compiler l'app et les widgets
-        run: |
-          mkdir -p sortie
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build > sortie/xcodebuild.log 2>&1 || ok=non
-          grep -E "error:|BUILD (SUCCEEDED|FAILED)" sortie/xcodebuild.log | sed "s|$PWD/||" | sort -u | head -80
-          grep -E "warning:" sortie/xcodebuild.log | grep -E "ios/App/(App|Common|Shared|NoorWidgets)" | sed "s|$PWD/||" | sort -u | head -40
-          [ -z "$ok" ]
+      - run: ./scripts/ios-check.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: sortie, path: sortie }

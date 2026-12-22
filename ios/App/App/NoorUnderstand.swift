@@ -15,7 +15,7 @@ enum NoorUnderstand {
             let ids = topics.map(\.id) + ["none"]
             let schema = try GenerationSchema(root: DynamicGenerationSchema(name: "Topic", anyOf: ids), dependencies: [])
             let session = LanguageModelSession(instructions: "You sort what a person writes into one topic of a Quran app. Answer with the id of the closest topic, or \"none\" if nothing fits. Topics: " + topics.map { "\($0.id) = \($0.name)" }.joined(separator: "; "))
-            let answer = try await session.respond(to: String(text.prefix(400)), schema: schema, options: GenerationOptions(sampling: .greedy))
+            let answer = try await session.respond(to: String(text.prefix(400)), schema: schema)
             let id = try answer.content.value(String.self)
             return ids.contains(id) && id != "none" ? id : nil
         } catch { return nil }

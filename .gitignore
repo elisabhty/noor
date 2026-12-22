@@ -9,3 +9,8 @@ ios/App/build
 xcuserdata
 tests/parity/.build
 tests/parity/cases.json
+
+sortie
+build
+build-checks
+ios/Checks/*.xcodeproj
