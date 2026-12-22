@@ -20,9 +20,9 @@ jobs:
         if: always()
         with: { name: galerie, path: sortie }
   essai:
-    concurrency: { group: "essai-${{ github.ref }}", cancel-in-progress: false }
+    concurrency: { group: "essai-${{ github.ref }}", cancel-in-progress: true }
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,6 +30,11 @@ jobs:
       - run: sudo systemsetup -settimezone Europe/Paris > /dev/null 2>&1; date
       - run: npm ci --no-audit --no-fund && npm run build && npx cap sync ios
       - run: ./scripts/ios-check.sh app
+      - run: ./scripts/ios-check.sh simulateur
+      - run: ./scripts/ios-check.sh lancement
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lancement, path: sortie }
       - run: ./scripts/ios-check.sh essai
       - uses: actions/upload-artifact@v4
         if: always()
