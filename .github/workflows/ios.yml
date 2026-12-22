@@ -8,11 +8,9 @@ on:
     branches: [noor-2]
 permissions:
   contents: read
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   galerie:
+    concurrency: { group: "galerie-${{ github.ref }}", cancel-in-progress: true }
     runs-on: xcode-27
     timeout-minutes: 25
     steps:
@@ -22,6 +20,7 @@ jobs:
         if: always()
         with: { name: galerie, path: sortie }
   essai:
+    concurrency: { group: "essai-${{ github.ref }}", cancel-in-progress: false }
     runs-on: xcode-27
     timeout-minutes: 75
     steps:

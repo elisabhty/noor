@@ -17,10 +17,10 @@ targets:
       - ../App/Common
       - path: ../App/NoorWidgets
         excludes: [NoorWidgetsBundle.swift, Info.plist, "*.entitlements"]
+    # Un Info.plist à part : sans lui, XcodeGen prendrait celui des widgets et l'app se croirait une extension.
+    info: { path: Gallery/Info.plist, properties: { UILaunchScreen: {}, UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false } } }
     settings:
       base:
-        GENERATE_INFOPLIST_FILE: "YES"
-        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         PRODUCT_BUNDLE_IDENTIFIER: com.hormend.noor.gallery
         SUPPORTS_MACCATALYST: "YES"
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO"
