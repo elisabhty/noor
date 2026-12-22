@@ -1,68 +1,79 @@
 # Noor — Coran Widgets
 
-App iPhone (React + Tailwind + Capacitor) avec des widgets natifs (WidgetKit) et une Live Activity (Dynamic Island).
-Mascotte : Noor, une petite lanterne.
+App iPhone (React, Tailwind, Capacitor) avec des widgets natifs, la Dynamic Island, Siri et un réveil de Fajr.
+Mascotte : Noor, une petite lanterne dont la lumière suit la journée.
 
-## Ce qu'il y a dedans
+Version web de démonstration : https://elisabhty.github.io/noor/
+
+## Ce que Noor sait faire
+
+- **Plusieurs lieux, plusieurs fuseaux.** 28 000 villes. Chaque heure s'affiche dans le fuseau de son lieu. Quand le téléphone
+  change de fuseau, Noor et ses widgets suivent. Carte du jour et de la nuit, bon moment pour appeler un proche, prières en vol.
+- **Le bon geste au bon moment.** Une trentaine de règles (`src/data/moments.json`), avec leur source : prière en cours, iftar,
+  souhour, Al-Kahf, jours blancs, dix dernières nuits, jeûnes à rattraper… Ce que tu masques s'efface, ce que tu utilises remonte.
+- **Demande à Noor.** Une question en français ou en anglais : une heure, une ville, une date, ou un ressenti. Noor calcule, ou
+  montre un passage du Coran ; elle n'écrit jamais de texte religieux. Une phrase qui dit un danger ouvre une ligne d'écoute.
+- **Des heures justes.** Méthode choisie selon le pays, 23 méthodes, « Caler sur ma mosquée » qui retrouve l'angle suivi.
+- **Tout reste sur le téléphone.** Aucun compte, aucun serveur.
+
+## Où trouver quoi
 
 | Partie | Où |
 | --- | --- |
-| App (Aujourd'hui, Coran, Prières, Dhikr, Widgets, Réglages) | `src/` |
-| Mascotte (4 humeurs) | `assets/mascot/`, `src/components/Noor.jsx` |
-| Widgets iOS + Dynamic Island | `ios/App/NoorWidgets/` |
-| Code partagé app ↔ widgets | `ios/App/Shared/NoorShared.swift` |
-| Pont Capacitor (App Group, Live Activity) | `ios/App/App/NoorBridgePlugin.swift` |
-| Données du Coran (générées, jamais tapées à la main) | `scripts/build-data.mjs` |
+| Écrans et feuilles | `src/screens/`, `src/sheets/` |
+| Le cerveau (heures, fuseaux, moments, versets, questions) | `src/lib/` |
+| Règles, méthodes, couleurs du ciel, versets | `src/data/` |
+| Le même cerveau en Swift | `ios/App/Shared/` |
+| Widgets, Dynamic Island, Centre de contrôle | `ios/App/NoorWidgets/`, `ios/App/Common/` |
+| Rappels, réveil, Siri, boussole, pont avec la page | `ios/App/App/` |
+| Contrôles sur simulateur (hors de l'app) | `ios/Checks/`, `scripts/ios-check.sh` |
 
-Widgets : Verset (petit, moyen, grand, écran verrouillé), Heures de prière (petit, moyen, 3 formats écran verrouillé),
-Dhikr (bouton +1 sans ouvrir l'app), Date hégirienne, et la Live Activity « prochaine prière ».
+L'app et les widgets lisent les mêmes fichiers de `src/data/` et font les mêmes calculs, l'une en JavaScript, les autres en Swift.
+`tests/parity` compare les deux sur des milliers de lieux et de dates.
 
-## Onboarding, parcours et paywall
-
-L'onboarding (`src/screens/Onboarding.jsx`) pose quelques questions, propose un rappel quotidien, puis affiche un parcours
-de 7 jours (`src/lib/journey.js`) et le paywall (`src/screens/Paywall.jsx`).
-Le paywall n'encaisse rien pour l'instant : dans `src/lib/paywall.js`, `live` est à `false` et les prix sont des valeurs
-à remplacer par celles d'App Store Connect. Rien n'est encore réservé aux abonnés.
-
-## Lancer sur ton Mac
+## Lancer
 
 ```bash
 npm install
-npm run ios      # données + images + build web + copie dans le projet Xcode
-npm run open     # ouvre Xcode
+npm run dev                # dans le navigateur
+npm run ios && npm run open   # données, textes, page web, puis Xcode
 ```
 
-Dans Xcode, une seule fois :
+Dans Xcode, une seule fois : choisis ton équipe dans *Signing & Capabilities* pour les cibles **App** et **NoorWidgets**. Les deux
+doivent garder la capacité **App Groups** avec `group.com.hormend.noor`. Il faut Xcode 27 ; l'app marche à partir d'iOS 17
+(Centre de contrôle : iOS 18, réveil : iOS 26, widget pleine page : iOS 27).
 
-1. Cible **App** → *Signing & Capabilities* → choisis ton équipe.
-2. Cible **NoorWidgets** → même équipe.
-3. Vérifie que les deux cibles ont la capacité **App Groups** avec `group.com.hormend.noor` (déjà dans les fichiers `.entitlements`).
-4. Lance sur un iPhone ou un simulateur iOS 17 ou plus.
+Pour essayer une date, un fuseau ou une taille de texte dans le navigateur : `?t=2027-02-18T16:40&tz=Africa/Casablanca&text=1.5`,
+et `#world`, `#ask`, `#place/…` pour ouvrir une feuille.
 
-Pour changer l'identifiant `com.hormend.noor` : remplace-le dans `capacitor.config.ts`, dans le projet Xcode (les deux cibles),
-dans les deux fichiers `.entitlements` et dans `NoorShared.swift` (`group`).
+## Vérifier
 
-## Comment les widgets reçoivent leurs données
+```bash
+npm test            # heures publiées, fuseaux, moments, questions, reprise des données de la version 1
+npm run test:swift  # app et widgets répondent pareil (demande Swift)
+```
 
-L'app calcule 30 jours d'heures de prière et les écrit, avec la langue, le rythme du verset et le compteur de dhikr,
-dans l'App Group. Les widgets lisent ces valeurs. Le verset est choisi par la même formule côté app et côté widget
-(`verseIndex` dans `src/lib/verses.js`, `NoorVerses.index` dans `NoorShared.swift`).
+À la demande, GitHub (onglet *Actions*, « iOS ») compile l'app avec Xcode 27, dessine tous les widgets et essaie l'app sur un simulateur.
+Les images sont dans la pièce jointe `sortie`.
 
-## La mascotte
+## Changer les données
 
-`assets/mascot/noor-source.png` est l'image d'origine. `scripts/mascot/make_mascot.py` la détoure et fabrique
-les quatre humeurs (`happy`, `calm`, `wow`, `sleepy`), puis `npm run assets` en tire toutes les images :
-app (WebP), widgets et Dynamic Island, icône, écran de lancement et favicon. Pour changer de mascotte,
-remplace `noor-source.png`, relance les deux commandes, et vérifie le résultat (les seuils du visage
-sont réglés sur l'image actuelle).
+- `npm run data` : versets (`scripts/build-data.mjs`), carte (`scripts/build-map.mjs`).
+- `npm run strings` : textes natifs en français et en anglais (`scripts/build-strings.mjs`) ; échoue si un texte n'est pas traduit.
+- `python3 scripts/build-cities.py DOSSIER` : villes et fuseaux, à partir des fichiers de GeoNames.
+- `npm run assets` : images de la mascotte, à partir de `assets/mascot/`.
+- `src/data/zonefixes.json` : changements de fuseau plus récents que les téléphones (Maroc, septembre 2026).
 
-## Sources
+## Paywall
 
-- Texte arabe (Uthmani) : Noble Qur'an Encyclopedia (quranenc.com), via le paquet `quran-json` (CC BY 4.0).
-  Les tanwin « ouverts » y sont codés à l'ancienne (U+0657, U+065E, U+0656) ; `scripts/build-data.mjs` les convertit
-  en codes Unicode officiels (U+08F0 à U+08F2), sans rien changer d'autre, pour que la police les affiche bien.
-- Traduction française : Muhammad Hamidullah. Traduction anglaise : Saheeh International (via tanzil.net).
-- Heures de prière : bibliothèque `adhan` (MIT).
-- Police arabe : Amiri Quran (SIL Open Font License).
+`src/lib/paywall.js` : `live` est à `false`, rien n'est encaissé ni réservé aux abonnés. Avant de l'activer, brancher RevenueCat
+et mettre les prix d'App Store Connect.
 
-Avant une sortie payante sur l'App Store, vérifie les conditions d'utilisation des deux traductions.
+## Sources et droits
+
+- Texte arabe (Uthmani) : Noble Qur'an Encyclopedia (quranenc.com), via le paquet `quran-json`. Les tanwin « ouverts » y sont codés à
+  l'ancienne ; `scripts/build-data.mjs` les convertit en codes Unicode officiels, sans rien changer d'autre.
+- Traductions : Muhammad Hamidullah (français), Saheeh International (anglais), via `quran-json`. **À régler avant l'App Store :** ce
+  paquet signale qu'il n'a pas les droits de redistribution. quranenc.com publie les deux avec des conditions de reprise claires.
+- Heures de prière : algorithme de la bibliothèque `adhan` (MIT). Villes et fuseaux : GeoNames (CC BY 4.0). Carte : Natural Earth.
+- Police arabe : Amiri Quran (SIL Open Font License). Icônes : Lucide (ISC).

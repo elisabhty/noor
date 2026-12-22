@@ -22,7 +22,7 @@ export function calibrate(place, c, entered, madhab = 'shafi') {
     const t = dayTimes({ ...bare, method: id }, c, school);
     const g = Object.fromEntries(keys.map((k) => [k, gap(t, k)]));
     // Les écarts de Fajr et d'Icha comptent davantage : ce sont eux qui trahissent la méthode.
-    const cost = keys.reduce((s, k) => s + Math.abs(g[k]) * (k === 'fajr' || k === 'isha' ? 2 : 1), 0) + (id === methodId(bare) ? -1 : GENERAL.has(id) ? 0 : 14);
+    const cost = keys.reduce((s, k) => s + Math.abs(g[k]) * (k === 'fajr' || k === 'isha' ? 2 : 1), 0) + (id === methodId(bare) ? -1 : METHODS[id].moon ? 6 : GENERAL.has(id) ? 0 : 14);
     return { id, g, cost };
   }).sort((a, b) => a.cost - b.cost);
   let best = tries[0];
@@ -32,10 +32,11 @@ export function calibrate(place, c, entered, madhab = 'shafi') {
   const off = Math.max(Math.abs(best.g.fajr || 0), Math.abs(best.g.isha || 0));
   if (off > 4) {
     const angle = (k, d) => { if (!at[k]) return d; const a = -sunAt(at[k], place.lat, place.lng).alt; return a > 8 && a < 22 ? Math.round(a * 2) / 2 : d; };
-    const base = METHODS[best.id];
+    // Base neutre : la méthode du pays si elle repose sur des angles, sinon celle de la Ligue islamique mondiale.
+    const local = methodId(bare), id = METHODS[local].i && !METHODS[local].moon ? local : 'mwl', base = METHODS[id];
     custom = { f: angle('fajr', base.f), i: angle('isha', base.i || 17) };
-    const t = dayTimes({ ...bare, method: best.id, custom }, c, school);
-    best = { ...best, g: Object.fromEntries(keys.map((k) => [k, gap(t, k)])) };
+    const t = dayTimes({ ...bare, method: id, custom }, c, school);
+    best = { id, g: Object.fromEntries(keys.map((k) => [k, gap(t, k)])) };
   }
   const adj = Object.fromEntries(Object.entries(best.g).filter(([, v]) => v && Math.abs(v) <= 45));
   const far = keys.filter((k) => Math.abs(best.g[k]) > 45);

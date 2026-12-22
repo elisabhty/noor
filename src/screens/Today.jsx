@@ -71,7 +71,7 @@ export default function Today({ open, goTab, goSurah }) {
         <div className="glass px-2 pb-2 pt-1"><FiveRow place={here} now={now} day={day} /></div>
       </header>
 
-      <div className="flex flex-col gap-4 pt-4">
+      <div className="mx-auto flex max-w-[40rem] flex-col gap-4 pt-4">
         <button type="button" onClick={() => { tick(); open('ask'); }} className="press flex min-h-[3.4rem] w-full items-center gap-3 rounded-full bg-card/80 px-5 text-left text-mute"><Search size={20} className="text-gold" aria-hidden /><span className="flex-1">{L('Demande à Noor', 'Ask Noor')}</span></button>
         {s.travel && <Travel open={open} />}
         {card && !s.travel && <NowCard card={card} open={open} goTab={goTab} goSurah={goSurah} />}

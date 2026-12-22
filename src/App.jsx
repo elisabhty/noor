@@ -57,10 +57,10 @@ export default function App() {
       <main ref={main} className="scroll relative flex-1 overflow-x-hidden px-5 pb-6" inert={sheets.length > 0 || undefined}>
         {!full && <div className="pointer-events-none sticky top-0 z-10 -mx-5 h-0" aria-hidden><div className="h-[max(env(safe-area-inset-top),0px)] bg-night/85" /></div>}
         {tab === 'today' && <Today key={today(s)} open={open} goTab={goTab} goSurah={goSurah} />}
-        {tab === 'quran' && <Quran open={surah} setOpen={setSurah} />}
+        {tab === 'quran' && <div className="mx-auto max-w-[40rem]"><Quran open={surah} setOpen={setSurah} /></div>}
         {tab === 'prayers' && <Prayers open={open} />}
         {tab === 'dhikr' && <Dhikr />}
-        {tab === 'widgets' && <Widgets open={open} />}
+        {tab === 'widgets' && <div className="mx-auto max-w-[28rem]"><Widgets open={open} /></div>}
       </main>
       <nav className="tabs safe-bottom flex border-t border-line/50 bg-night px-2 pt-1.5" aria-label={L('Navigation', 'Navigation')} inert={sheets.length > 0 || undefined}>
         {TABS.map(([k, I, fr, en]) => (

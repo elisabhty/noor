@@ -68,7 +68,9 @@ export const TOPICS = [
 ];
 
 // Mots qui disent un danger réel : Noor ne répond pas par un verset, elle oriente vers une aide humaine.
-const CRISIS = ['suicid', 'me tuer', 'veux mourir', 'envie de mourir', 'en finir avec la vie', 'plus envie de vivre', 'plus vivre', 'me faire du mal', 'faire mal a moi', 'mettre fin a mes jours', 'mettre fin a ma vie', 'kill myself', 'want to die', 'end my life', 'end it all', 'hurt myself', 'harm myself', 'no reason to live', 'mieux si je mourais', 'disparaitre pour toujours'];
+const CRISIS = ['suicid', 'me tuer', 'veux mourir', 'voudrais mourir', 'aimerais mourir', 'envie de mourir', 'prefere mourir', 'preferais mourir', 'prefererais mourir', 'veux crever', 'envie de crever', 'en finir avec la vie', 'en finir avec tout', 'envie d en finir', 'veux en finir', 'vais en finir', 'voudrais en finir', 'plus envie de vivre', 'plus vivre', 'marre de vivre', 'fatigue de vivre', 'fatiguee de vivre', 'force de vivre', 'raison de vivre', 'vie ne vaut plus',
+  'envie de disparaitre', 'veux disparaitre', 'voudrais disparaitre', 'disparaitre pour toujours', 'me faire du mal', 'me fais du mal', 'faire mal a moi', 'scarifi', 'me pendre', 'mettre fin a mes jours', 'mettre fin a ma vie', 'mieux si je mourais', 'mieux sans moi',
+  'kill myself', 'killing myself', 'want to die', 'wanna die', 'wish i was dead', 'wish i were dead', 'better off dead', 'better off without me', 'end my life', 'take my life', 'take my own life', 'end it all', 'hurt myself', 'hurting myself', 'harm myself', 'cut myself', 'cutting myself', 'self harm', 'no reason to live', 'don t want to live', 'dont want to live', 'don t want to be alive', 'dont want to be alive', 'tired of living', 'want to disappear'];
 export const isCrisis = (n) => CRISIS.some((x) => ` ${n}`.includes(` ${x}`));
 export const HELPLINES = {
   FR: { n: '3114', fr: 'Numéro national de prévention du suicide, gratuit, jour et nuit', en: 'National suicide prevention line, free, day and night' },

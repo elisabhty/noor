@@ -48,7 +48,10 @@ function Reader({ id, verse, onBack }) {
   useEffect(() => { setRows(null); first.current = true; load(); }, [id]); // eslint-disable-line
   useEffect(() => {
     if (!rows) return; const root = box.current.closest('main');
-    if (verse) box.current.querySelector(`[data-a="${verse}"]`)?.scrollIntoView({ block: 'center' }); else root.scrollTo(0, 0);
+    // Les versets hors écran n'ont qu'une hauteur estimée : on se recale tant que la page bouge.
+    let tries = 0, moved = false; const stop = () => { moved = true; }; root.addEventListener('touchstart', stop, { passive: true, once: true });
+    const aim = () => { const el = box.current?.querySelector(`[data-a="${verse}"]`); if (!el || moved) return; const r = el.getBoundingClientRect(), m = root.getBoundingClientRect(), off = r.top - (m.top + Math.min(m.height * 0.3, 220)); if (Math.abs(off) > 2) root.scrollBy(0, off); if (++tries < 24) requestAnimationFrame(aim); };
+    if (verse) aim(); else root.scrollTo(0, 0);
     // La lecture se retient toute seule : le dernier verset vu devient le point de reprise.
     let seen = verse || 1, timer;
     const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) seen = +e.target.dataset.a; clearTimeout(timer); timer = setTimeout(() => {
@@ -57,7 +60,7 @@ function Reader({ id, verse, onBack }) {
       if (seen === info.n && id === 18) finish('kahf', kahfKey(s, now()));
     }, 700); }, { root, rootMargin: '-35% 0px -45% 0px' });
     box.current.querySelectorAll('[data-a]').forEach((x) => io.observe(x));
-    return () => { io.disconnect(); clearTimeout(timer); };
+    return () => { stop(); root.removeEventListener('touchstart', stop); io.disconnect(); clearTimeout(timer); };
   }, [rows]); // eslint-disable-line
   return (
     <div className="safe-top" ref={box}>

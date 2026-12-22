@@ -29,6 +29,7 @@ export default function Prayers({ open }) {
         <Sky place={p} date={now} madhab={s.madhab} height={116} />
       </header>
 
+      <div className="mx-auto max-w-[40rem]">
       <div className="mt-4 flex items-center justify-between"><IconBtn icon={ChevronLeft} label={L('Jour précédent', 'Previous day')} onClick={() => setShift(shift - 1)} />
         <button type="button" onClick={() => { tick(); setShift(0); }} className="text-center"><span className="block text-[1.125rem] font-bold first-letter:uppercase">{label}</span><span className="block text-[.875rem] text-mute">{fmtCivil(day, lang, { day: 'numeric', month: 'long' })} · {hijriLabel(hijriOf(day, s.adjust), lang)}</span></button>
         <IconBtn icon={ChevronRight} label={L('Jour suivant', 'Next day')} onClick={() => setShift(shift + 1)} /></div>
@@ -67,6 +68,7 @@ export default function Prayers({ open }) {
         </Group>
       </div>
       <div className="h-4" />
+      </div>
     </div>
   );
 }
