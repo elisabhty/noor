@@ -1,0 +1,23 @@
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [noor-2]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          sw_vers; xcodebuild -version; xcrun simctl list devices available | head -40; xcodebuild -showsdks
+          mkdir -p captures && xcodebuild -version > captures/version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: captures
