@@ -6,8 +6,13 @@ import WidgetKit
 
 @main
 struct GalleryApp: App {
-    init() { if let u = Bundle.main.url(forResource: "AmiriQuran", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(u as CFURL, .process, nil) } }
-    var body: some Scene { WindowGroup { Text("Galerie").task { await Gallery.run() } } }
+    init() {
+        setbuf(stdout, nil)
+        if let u = Bundle.main.url(forResource: "AmiriQuran", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(u as CFURL, .process, nil) }
+        // Dès le lancement, sans attendre de fenêtre : la machine de compilation n'a pas toujours d'écran.
+        DispatchQueue.main.async { MainActor.assumeIsolated { Gallery.run() } }
+    }
+    var body: some Scene { WindowGroup { Text("Galerie") } }
 }
 
 @MainActor enum Gallery {
@@ -30,7 +35,8 @@ struct GalleryApp: App {
         try? png.write(to: folder.appending(path: "\(name).png"))
     }
 
-    static func run() async {
+    static func run() {
+        print("GALERIE départ, \(NoorData.verses.count) versets, \(NoorData.methods.methods.count) méthodes")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let marks = ["2026-12-22": ["fajr": 1.0, "dhuhr": 1.0]]
         // nom, instant, langue
