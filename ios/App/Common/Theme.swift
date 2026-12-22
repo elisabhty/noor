@@ -274,7 +274,7 @@ struct FiveColumns: View {
     var tick = true
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(s.five, id: \.self) { p in
+            ForEach(s.five, id: \.key.rawValue) { p in
                 let on = s.done(p), due = p.date <= s.date, next = p.date == s.next.date
                 let cell = VStack(spacing: 2) {
                     Text(p.key.name(s.lang)).noor(11, .semibold).lineLimit(1).minimumScaleFactor(0.7)

@@ -43,7 +43,7 @@ struct PrayersView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(name).noor(12.5, .bold).lineLimit(1).padding(.bottom, 4)
-            ForEach(s.five, id: \.self) { p in
+            ForEach(s.five, id: \.key.rawValue) { p in
                 let on = p.date == s.next.date, done = s.done(p)
                 HStack(spacing: 5) {
                     Text(p.key.name(s.lang)).noor(12.5, on ? .bold : .medium)
@@ -86,7 +86,7 @@ struct PrayersView: View {
                 .lineLimit(1).padding(16)
             }
             .frame(height: 128)
-            VStack(spacing: 0) { ForEach(s.five, id: \.self) { row($0) } }.glass(20).padding([.horizontal, .bottom], 10)
+            VStack(spacing: 0) { ForEach(s.five, id: \.key.rawValue) { row($0) } }.glass(20).padding([.horizontal, .bottom], 10)
         }
     }
     private func row(_ p: NoorPrayer) -> some View {

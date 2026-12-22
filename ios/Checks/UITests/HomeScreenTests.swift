@@ -50,7 +50,10 @@ final class HomeScreenTests: XCTestCase {
         tap("Ajouter sa ville"); sleep(1)
         let fields = noor.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Chercher une ville"))
         if fields.firstMatch.waitForExistence(timeout: 6) { fields.firstMatch.tap(); fields.firstMatch.typeText("Casablanca") } else { say("ABSENT champ ville") }
-        sleep(1); tap("Casablanca"); tap("Maman"); shot("04-proche"); tap("Ajouter"); sleep(1); tap("Continuer")
+        // La première ville proposée, comme le ferait une personne : au Maroc.
+        sleep(1); let maroc = noor.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Casablanca' AND label CONTAINS 'Maroc'")).firstMatch
+        if maroc.waitForExistence(timeout: 6) { maroc.tap(); usleep(500_000) } else { say("ABSENT Casablanca, Maroc") }
+        tap("Maman"); shot("04-proche"); tap("Ajouter"); sleep(1); tap("Continuer")
         shot("05-rappel"); tap("Activer"); allow(); tap("Continuer")
         tap("Créer mon parcours"); sleep(4); tap("Commencer mon parcours"); sleep(1); shot("06-essai"); tap("Essayer gratuitement"); sleep(2)
         shot("07-aujourdhui")
@@ -132,7 +135,7 @@ final class HomeScreenTests: XCTestCase {
         }
         XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
         for i in 0..<6 { shot("40-page-\(i)"); home.swipeLeft(); sleep(2) }
-        XCUIDevice.shared.press(.home); sleep(2)
+        XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
         // Une à deux minutes plus tard : les horloges et les durées ont avancé, chacune dans son fuseau.
         sleep(60); for i in 0..<6 { shot("50-plus-tard-\(i)"); home.swipeLeft(); sleep(2) }
     }
@@ -142,8 +145,8 @@ final class HomeScreenTests: XCTestCase {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(2)
         var prayed = false, counted = false
         for i in 0..<6 {
-            let p = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Dhuhr'")).firstMatch, d = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Subhan'")).firstMatch
-            if !prayed, p.exists, p.isHittable { p.tap(); sleep(3); shot("60-coche-\(i)"); prayed = true }
+            let p = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Dhuhr'")).firstMatch, d = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'dhikr' OR label CONTAINS 'Subhan'")).firstMatch
+            if !prayed, p.exists, p.isHittable { p.tap(); sleep(3); shot("60-coche-\(i)"); sleep(12); shot("60-coche-\(i)-apres"); prayed = true }
             if !counted, d.exists, d.isHittable { for _ in 0..<3 { d.tap(); usleep(900_000) }; sleep(2); shot("61-dhikr-\(i)"); counted = true }
             if prayed && counted { break }
             home.swipeLeft(); sleep(2)
