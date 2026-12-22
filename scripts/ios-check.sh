@@ -17,16 +17,18 @@ import json,sys
 d=json.load(sys.stdin)['devices']
 print([x['udid'] for k in sorted(d) for x in d[k] if 'iOS-27-0' in k and x['name']=='iPhone 17'][0])")
   if ! xcrun simctl list devices booted | grep -q "$sim"; then
-    xcrun simctl boot "$sim"; limit 420 xcrun simctl bootstatus "$sim" -b | tail -1
-    xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLanguages -array fr-FR en
-    xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLocale -string fr_FR
-    xcrun simctl shutdown "$sim"; xcrun simctl boot "$sim"; limit 420 xcrun simctl bootstatus "$sim" -b | tail -1
+    # Langue et pays écrits avant le premier démarrage, qui prend plusieurs minutes.
+    prefs="$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Library/Preferences"; mkdir -p "$prefs"
+    plutil -create xml1 "$prefs/.GlobalPreferences.plist" 2>/dev/null
+    plutil -replace AppleLanguages -json '["fr-FR","en-US"]' "$prefs/.GlobalPreferences.plist"; plutil -replace AppleLocale -string fr_FR "$prefs/.GlobalPreferences.plist"
+    xcrun simctl boot "$sim"; limit 900 xcrun simctl bootstatus "$sim" -b | tail -1
     xcrun simctl ui "$sim" appearance dark
   fi
   echo "simulateur $sim prêt à $(date +%H:%M:%S)"
 }
 
 case "$1" in
+simulateur) simulator; exit 0 ;;
 app)
   xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build "${sign[@]}" build > sortie/app.log 2>&1; ok=$?
   errors sortie/app.log
