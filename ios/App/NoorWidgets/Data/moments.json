@@ -15,7 +15,7 @@
     { "id": "iftar", "p": 92, "from": ["asr", 60], "to": ["maghrib", 0], "hijri": { "m": [9] }, "no": ["pause"], "count": "maghrib", "icon": "sunset", "ref": "b1957",
       "fr": ["Rupture du jeûne à {maghrib}", "Rompre dès l’heure venue est conseillé."], "en": ["Break your fast at {maghrib}", "Breaking it as soon as it’s time is recommended."] },
     { "id": "last", "p": 90, "from": ["end", -30], "to": ["end", 0], "skip": ["isha"], "mark": false, "need": ["track"], "no": ["pause"], "act": "pray", "count": "end", "icon": "clock",
-      "fr": ["Encore {left} pour {prayer}", "Son temps finit à {end}."], "en": ["{left} left for {prayer}", "Its time ends at {end}."], "wfr": "Encore un peu de temps pour {prayer}", "wen": "A little time left for {prayer}" },
+      "fr": ["Encore {left} pour {prayer}", "Son temps finit à {end}."], "en": ["{left} left for {prayer}", "Its time ends at {end}."], "wfr": "{prayer} finit bientôt", "wen": "{prayer} ends soon" },
     { "id": "suhoor", "p": 88, "from": ["fajr", -75], "to": ["fajr", 0], "hijri": { "m": [9] }, "no": ["pause"], "count": "fajr", "icon": "moon", "ref": "b1923",
       "fr": ["Souhour jusqu’à {fajr}", "Il y a une bénédiction dans ce repas."], "en": ["Suhoor until {fajr}", "There is a blessing in this meal."] },
     { "id": "soon", "p": 80, "from": ["each", -20], "to": ["each", 0], "no": ["pause"], "count": "prayer", "icon": "prayer",

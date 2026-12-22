@@ -40,7 +40,7 @@ struct VerseView: View {
                 VStack(alignment: .leading, spacing: 0) { Lantern(height: 26, glow: 0.7); Spacer(minLength: 4); VerseText(v: v, lang: e.s.lang, size: 13, lines: 6) }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).noorRoot().widgetURL(NoorLink.verse(v))
             case .systemMedium:
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(v.ar).font(NoorTheme.arabic(19)).lineSpacing(5).lineLimit(2).minimumScaleFactor(0.55).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
+                    Text(v.ar).font(NoorTheme.arabic(20)).lineLimit(2).minimumScaleFactor(0.55).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
                     Spacer(minLength: 2)
                     Text(v.text(e.s.lang)).noor(13, .medium).lineLimit(4).minimumScaleFactor(0.75)
                     Spacer(minLength: 3)
@@ -51,7 +51,7 @@ struct VerseView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack { Text(e.why).noor(13, .semibold).foregroundStyle(NoorTheme.gold).widgetAccentable(); Spacer(); Lantern(height: 34) }
                     Spacer(minLength: 6)
-                    Text(v.ar).font(NoorTheme.arabic(25)).lineSpacing(9).lineLimit(5).minimumScaleFactor(0.5).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
+                    Text(v.ar).font(NoorTheme.arabic(26)).lineLimit(5).minimumScaleFactor(0.5).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
                     Spacer(minLength: 6)
                     Text(v.text(e.s.lang)).noor(15, .medium).lineLimit(7).minimumScaleFactor(0.7)
                     Spacer(minLength: 6)

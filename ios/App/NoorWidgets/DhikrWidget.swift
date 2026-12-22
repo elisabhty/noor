@@ -46,9 +46,9 @@ struct DhikrView: View {
             .buttonStyle(.plain).noorRoot().accessibilityLabel(label)
         default:
             Button(intent: DhikrTapIntent()) {
-                VStack(spacing: 5) {
-                    Text(item.ar).font(NoorTheme.arabic(17)).lineLimit(1).minimumScaleFactor(0.5).frame(height: 28)
-                    ring(84, 8)
+                VStack(spacing: 3) {
+                    Text(item.ar).font(NoorTheme.arabic(19)).lineLimit(1).minimumScaleFactor(0.6).frame(height: 38)
+                    ring(78, 8)
                     Text(full ? (e.lang == "fr" ? "C’est fait" : "Done") : item.tr).noor(11.5, .semibold).foregroundStyle(NoorTheme.cream.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 .padding(10).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())

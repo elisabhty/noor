@@ -39,7 +39,7 @@ struct LeftText: View {
         if until <= now {
             Text(lang == "fr" ? "maintenant" : "now")
         } else if #available(iOS 18.0, *), !frozen {
-            Text(TimeDataSource<Date>.currentDate, format: .offset(to: until.addingTimeInterval(59), allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never))
+            Text(TimeDataSource<Range<Date>>.dateRange(endingAt: until.addingTimeInterval(59)), format: .components(style: .condensedAbbreviated, fields: [.hour, .minute]))
                 .environment(\.locale, Locale(identifier: lang == "fr" ? "fr_FR" : "en_US"))
         } else {
             Text(NoorTime.left(until.timeIntervalSince(now), lang))
@@ -53,16 +53,17 @@ struct ClockText: View {
     let tz: String, date: Date, lang: String
     var body: some View {
         if #available(iOS 18.0, *), !frozen {
-            Text(TimeDataSource<Date>.currentDate, format: style)
+            // `Text` remplace le fuseau et la langue du format par ceux de l'environnement : on les donne donc aux deux.
+            Text(TimeDataSource<Date>.currentDate, format: style).environment(\.timeZone, zone).environment(\.locale, locale).environment(\.calendar, calendar)
         } else {
-            Text(NoorTime.short(date, tz, lang))
+            Text(NoorTime.clock(date, tz, lang))
         }
     }
+    private var zone: TimeZone { TimeZone(secondsFromGMT: NoorTime.offset(tz, date) * 60) ?? .current }
+    private var locale: Locale { Locale(identifier: lang == "fr" ? "fr_FR" : "en_US") }
+    private var calendar: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = zone; c.locale = locale; return c }
     @available(iOS 18.0, *) private var style: Date.FormatStyle {
-        var s = Date.FormatStyle(locale: Locale(identifier: lang == "fr" ? "fr_FR" : "en_US"), calendar: Calendar(identifier: .gregorian),
-                                 timeZone: TimeZone(secondsFromGMT: NoorTime.offset(tz, date) * 60) ?? .current)
-        s = s.hour(.defaultDigits(amPM: lang == "fr" ? .omitted : .abbreviated)).minute(.twoDigits)
-        return s
+        Date.FormatStyle(locale: locale, calendar: calendar, timeZone: zone).hour(.defaultDigits(amPM: lang == "fr" ? .omitted : .abbreviated)).minute(.twoDigits)
     }
 }
 
@@ -262,7 +263,7 @@ struct FiveColumns: View {
                     Text(NoorTime.short(p.date, s.place.tz, s.lang)).noor(13.5, .bold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     if tick { mark(on, due).frame(height: 15) }
                 }
-                .foregroundStyle(next ? NoorTheme.gold : NoorTheme.cream).widgetAccentable(next).frame(maxWidth: .infinity).contentShape(Rectangle())
+                .foregroundStyle(next ? NoorTheme.gold : NoorTheme.cream).widgetAccentable(next).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity).contentShape(Rectangle())
                 if tick && due && !s.paused {
                     Button(intent: PrayedIntent(p)) { cell }.buttonStyle(.plain).accessibilityValue(on ? (s.fr ? "faite" : "done") : (s.fr ? "à cocher" : "not ticked"))
                 } else { cell.accessibilityElement(children: .combine) }
@@ -317,9 +318,9 @@ struct VerseText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             if arabic {
-                Text(v.ar).font(NoorTheme.arabic(size * 1.35)).lineSpacing(size * 0.3).lineLimit(3).minimumScaleFactor(0.6).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing).environment(\.layoutDirection, .leftToRight)
+                Text(v.ar).font(NoorTheme.arabic(size * 1.35)).lineLimit(3).minimumScaleFactor(0.6).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing).environment(\.layoutDirection, .leftToRight)
             }
-            Text(v.text(lang)).noor(size, .medium).lineLimit(lines).minimumScaleFactor(0.75)
+            Text(v.text(lang)).noor(size, .medium).multilineTextAlignment(.leading).lineLimit(lines).minimumScaleFactor(0.75)
             Text(v.reference).noor(size * 0.86, .semibold).foregroundStyle(NoorTheme.gold).lineLimit(1).widgetAccentable()
         }
         .accessibilityElement(children: .combine)

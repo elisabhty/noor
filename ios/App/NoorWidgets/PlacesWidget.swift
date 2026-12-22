@@ -53,7 +53,7 @@ struct PlacesView: View {
         case .systemMedium:
             VStack(spacing: 5) { ForEach(e.places.prefix(3), id: \.id) { p in Link(destination: link(p)) { PlaceRow(place: p, me: e.me, date: e.date, state: e.state) } } }.padding(6).noorRoot()
         default:
-            VStack(spacing: 6) { ForEach(e.places.prefix(6), id: \.id) { p in Link(destination: link(p)) { PlaceRow(place: p, me: e.me, date: e.date, state: e.state).frame(maxHeight: 78) } }; if e.places.count < 4 { Spacer(minLength: 0) } }.padding(8).noorRoot()
+            VStack(spacing: 6) { ForEach(e.places.prefix(6), id: \.id) { p in Link(destination: link(p)) { PlaceRow(place: p, me: e.me, date: e.date, state: e.state).frame(maxHeight: 92) } }; if e.places.count < 4 { Spacer(minLength: 0) } }.padding(8).noorRoot()
         }
     }
     private func link(_ p: NoorPlace) -> URL { e.state.places.contains { $0.id == p.id } ? NoorLink.url("place/\(p.id)") : NoorLink.url("world") }

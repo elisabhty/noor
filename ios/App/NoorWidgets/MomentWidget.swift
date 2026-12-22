@@ -104,13 +104,12 @@ struct MomentView: View {
         VStack(spacing: 0) {
             top(height: 150)
             FiveColumns(s: s).padding(.vertical, 8).glass().padding(.horizontal, 10)
-            Spacer(minLength: 8)
-            lower(lines: 5).padding(.horizontal, 16).padding(.bottom, 16)
+            VStack(alignment: .leading, spacing: 12) { lower(lines: 5) }.padding(.horizontal, 16).padding(.vertical, 14).frame(maxHeight: .infinity, alignment: .center)
         }
     }
     private func top(height: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            SunArc(place: s.place, date: s.date, madhab: s.state.madhab).frame(height: height * 0.62).frame(maxHeight: .infinity, alignment: .bottom)
+            SunArc(place: s.place, date: s.date, madhab: s.state.madhab).frame(height: height * 0.52).frame(maxHeight: .infinity, alignment: .bottom)
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(s.city) · \(s.hijri.day) \(s.hijri.monthName(s.lang))").noor(12, .semibold).foregroundStyle(NoorTheme.cream.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.8)
@@ -133,10 +132,9 @@ struct MomentView: View {
                 Spacer(minLength: 0)
                 if m.rule.act == "pray", let k = m.prayer { PrayedButton(prayer: NoorPrayer(key: k, date: m.from, day: m.day), lang: s.lang).frame(width: 104) }
             }
-            .modifier(OpenLink(url: m.rule.act == "pray" ? nil : NoorLink.of(m)))
-            Spacer(minLength: 6)
+            .fixedSize(horizontal: false, vertical: true).modifier(OpenLink(url: m.rule.act == "pray" ? nil : NoorLink.of(m)))
         }
-        if let v = e.verse { VerseText(v: v, lang: s.lang, size: 13, lines: s.moment == nil ? lines + 2 : 3, arabic: s.moment == nil).frame(maxWidth: .infinity, alignment: .leading).modifier(OpenLink(url: NoorLink.verse(v))) }
+        if let v = e.verse { VerseText(v: v, lang: s.lang, size: 14, lines: s.moment == nil ? lines + 2 : 4, arabic: s.moment == nil).frame(maxWidth: .infinity, alignment: .leading).layoutPriority(1).modifier(OpenLink(url: NoorLink.verse(v))) }
     }
 
     // Pleine page (iOS 27) : tout Noor sur un écran.
@@ -144,13 +142,11 @@ struct MomentView: View {
         VStack(spacing: 0) {
             top(height: 190)
             FiveColumns(s: s).padding(.vertical, 10).glass().padding(.horizontal, 12)
-            VStack(alignment: .leading, spacing: 0) {
-                Spacer(minLength: 10)
-                lower(lines: 6)
-                Spacer(minLength: 10)
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 12) { lower(lines: 6) }.frame(maxHeight: .infinity, alignment: .center)
                 VStack(spacing: 6) { ForEach(Array(([s.place] + s.others).prefix(4)), id: \.id) { PlaceRow(place: $0, me: s.place, date: s.date, state: s.state).frame(maxHeight: 54) } }
             }
-            .padding(.horizontal, 16).padding(.bottom, 16)
+            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 16)
         }
     }
 
@@ -187,7 +183,7 @@ struct MomentView: View {
 /// Zone qui ouvre une adresse précise de l'app.
 struct OpenLink: ViewModifier {
     let url: URL?
-    func body(content: Content) -> some View { if let url { Link(destination: url) { content.contentShape(Rectangle()) } } else { content } }
+    func body(content: Content) -> some View { if let url { Link(destination: url) { content.multilineTextAlignment(.leading).contentShape(Rectangle()) } } else { content } }
 }
 
 struct MomentWidget: Widget {

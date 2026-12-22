@@ -66,13 +66,21 @@ struct GalleryApp: App {
         // Les mêmes minutes, mais vivantes : contrôle du format affiché par iOS.
         for lang in ["fr", "en"] {
             let live = HStack(spacing: 24) { LeftText(until: Date().addingTimeInterval(4320), now: Date(), lang: lang); LeftText(until: Date().addingTimeInterval(1500), now: Date(), lang: lang); ClockText(tz: "Africa/Casablanca", date: Date(), lang: lang); ClockText(tz: "Asia/Riyadh", date: Date(), lang: lang) }.noor(20, .bold).noorRoot()
-            save("vivant-\(lang)", CGSize(width: 420, height: 60), NoorTheme.night, live, frozen: false)
+            save("vivant-\(lang)", CGSize(width: 460, height: 60), NoorTheme.night, live, frozen: false)
+            let still = HStack(spacing: 24) { Text(NoorTime.left(4320, lang)); Text(NoorTime.left(1500, lang)); Text(NoorTime.clock(Date(), "Africa/Casablanca", lang)); Text(NoorTime.clock(Date(), "Asia/Riyadh", lang)) }.noor(20, .bold).noorRoot()
+            save("attendu-\(lang)", CGSize(width: 460, height: 60), NoorTheme.night, still)
+            if #available(iOS 18.0, *) {
+                let r = TimeDataSource<Range<Date>>.dateRange(endingAt: Date().addingTimeInterval(4320))
+                let l = Locale(identifier: lang == "fr" ? "fr_FR" : "en_US")
+                let all = VStack(alignment: .leading) { Text(r, format: .components(style: .narrow, fields: [.hour, .minute])); Text(r, format: .components(style: .condensedAbbreviated, fields: [.hour, .minute])); Text(r, format: .components(style: .abbreviated, fields: [.hour, .minute])); Text(TimeDataSource<Date>.currentDate, format: .timer(countingDownIn: Date()..<Date().addingTimeInterval(4320), maxPrecision: .seconds(60))) }.environment(\.locale, l).noor(18, .bold).noorRoot()
+                save("formats-\(lang)", CGSize(width: 240, height: 130), NoorTheme.night, all, frozen: false)
+            }
         }
         // Dynamic Island et écran verrouillé.
-        for (n, iso) in [("avant", "2026-12-22T15:20:00Z"), ("heure", "2026-12-22T15:57:30Z")] {
-            let snap = NoorSnapshot(at(iso), state: s, place: s.places[0], context: ctx)
-            save("activite-\(n)", CGSize(width: 370, height: 128), NoorTheme.night, ActivityCard(s: NoorIsland.content(snap), stale: n == "heure"))
-        }
+        var before = NoorIsland.content(NoorSnapshot(d, state: s, place: s.places[0], context: ctx)); let shift = Date().timeIntervalSince(d)
+        before.at += shift; before.from += shift
+        save("activite-avant", CGSize(width: 370, height: 104), NoorTheme.night, ActivityCard(s: before, stale: false))
+        save("activite-heure", CGSize(width: 370, height: 128), NoorTheme.night, ActivityCard(s: NoorIsland.content(NoorSnapshot(at("2026-12-22T15:57:30Z"), state: s, place: s.places[0], context: ctx)), stale: true))
         let count = (try? FileManager.default.contentsOfDirectory(atPath: folder.path).count) ?? 0
         try? "\(count)".write(to: folder.appending(path: "fini.txt"), atomically: true, encoding: .utf8)
         print("GALERIE \(count) images")
