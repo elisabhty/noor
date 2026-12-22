@@ -4,7 +4,7 @@ import WidgetKit
 
 // La prochaine prière dans la Dynamic Island et sur l'écran verrouillé. À l'heure venue, le compte à rebours laisse place à « J'ai prié ».
 
-private extension NoorActivityAttributes.ContentState {
+private extension NoorActivityState {
     var fr: Bool { lang == "fr" }
     var prayer: NoorPrayer? { guard let k = NoorKey(rawValue: key), let d = NoorDay(key: day) else { return nil }; return NoorPrayer(key: k, date: at, day: d) }
     var name: String { NoorKey(rawValue: key)?.name(lang) ?? "" }
@@ -14,7 +14,7 @@ private extension NoorActivityAttributes.ContentState {
 }
 
 struct ActivityTimer: View {
-    let s: NoorActivityAttributes.ContentState, stale: Bool
+    let s: NoorActivityState, stale: Bool
     var body: some View {
         let now = Date()
         if stale || s.at <= now { Text(s.fr ? "C’est l’heure" : "It’s time").lineLimit(1).minimumScaleFactor(0.7) } else { Text(timerInterval: now...s.at, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
@@ -22,7 +22,7 @@ struct ActivityTimer: View {
 }
 
 struct ActivityFoot: View {
-    let s: NoorActivityAttributes.ContentState, stale: Bool
+    let s: NoorActivityState, stale: Bool
     var body: some View {
         if s.isTime(stale), s.track, let p = s.prayer { PrayedButton(prayer: p, lang: s.lang) }
         else if !s.isTime(stale) { ProgressView(timerInterval: s.from...max(s.at, s.from.addingTimeInterval(1)), countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() }).progressViewStyle(.linear).tint(NoorTheme.gold) }
@@ -30,7 +30,7 @@ struct ActivityFoot: View {
 }
 
 struct ActivityCard: View {
-    let s: NoorActivityAttributes.ContentState, stale: Bool
+    let s: NoorActivityState, stale: Bool
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
@@ -45,6 +45,7 @@ struct ActivityCard: View {
     }
 }
 
+#if !targetEnvironment(macCatalyst)
 struct NoorLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: NoorActivityAttributes.self) { c in
@@ -64,3 +65,4 @@ struct NoorLiveActivity: Widget {
         }
     }
 }
+#endif

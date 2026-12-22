@@ -1,28 +1,32 @@
 import ActivityKit
 import Foundation
 
-/// La prochaine prière, dans la Dynamic Island et sur l'écran verrouillé.
-struct NoorActivityAttributes: ActivityAttributes {
-    struct ContentState: Codable, Hashable {
-        /// Prière attendue (ou en cours une fois l'heure venue).
-        var key: String
-        var day: String
-        var at: Date
-        /// Début du compte à rebours et fin du temps de cette prière.
-        var from: Date
-        var end: Date
-        var city: String
-        var tz: String
-        var lang: String
-        /// « iftar », « fin du souhour » pendant le Ramadan.
-        var note: String
-        var track: Bool
-    }
-    var version = 2
+/// Ce que montrent la Dynamic Island et l'écran verrouillé : la prochaine prière.
+struct NoorActivityState: Codable, Hashable {
+    /// Prière attendue (ou en cours une fois l'heure venue).
+    var key: String
+    var day: String
+    var at: Date
+    /// Début du compte à rebours et fin du temps de cette prière.
+    var from: Date
+    var end: Date
+    var city: String
+    var tz: String
+    var lang: String
+    /// « iftar », « fin du souhour » pendant le Ramadan.
+    var note: String
+    var track: Bool
 }
 
+#if !targetEnvironment(macCatalyst)
+struct NoorActivityAttributes: ActivityAttributes {
+    typealias ContentState = NoorActivityState
+    var version = 2
+}
+#endif
+
 enum NoorIsland {
-    static func content(_ s: NoorSnapshot) -> NoorActivityAttributes.ContentState {
+    static func content(_ s: NoorSnapshot) -> NoorActivityState {
         // Juste après l'heure, on montre la prière en cours tant qu'elle n'est pas cochée ; sinon, la suivante.
         let recent = s.current.map { s.date.timeIntervalSince($0.date) < 20 * 60 && !s.done($0) } ?? false
         let p = recent ? s.current! : s.next
@@ -32,6 +36,7 @@ enum NoorIsland {
         return .init(key: p.key.rawValue, day: p.day.key, at: p.date, from: from, end: NoorPrayers.end(of: p, s.place, madhab: s.state.madhab), city: s.city, tz: s.place.tz, lang: s.lang, note: note, track: !s.paused)
     }
 
+    #if !targetEnvironment(macCatalyst)
     /// Démarre l'activité, ou met à jour celle qui est déjà là. Une seule à la fois.
     @discardableResult static func refresh(start: Bool) async -> Bool {
         let running = Activity<NoorActivityAttributes>.activities
@@ -50,4 +55,5 @@ enum NoorIsland {
     static func stop() async {
         for a in Activity<NoorActivityAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
     }
+    #endif
 }
