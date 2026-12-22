@@ -1,0 +1,7 @@
+{
+  "appId": "com.hormend.noor",
+  "appName": "Noor",
+  "webDir": "dist",
+  "backgroundColor": "#0b1f1e",
+  "ios": { "backgroundColor": "#0b1f1e", "contentInset": "never", "handleApplicationNotifications": false }
+}
