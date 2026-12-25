@@ -34,6 +34,8 @@ const PHRASES = {
 };
 const PLIST = {
   NSLocationWhenInUseUsageDescription: ['Noor finds your city to calculate your prayer times and orient the qibla compass. Your location stays on your iPhone.', 'Noor trouve ta ville pour calculer tes heures de prière et orienter la boussole de la qibla. Ta position reste sur ton iPhone.'],
+  // Jamais demandée : Apple l'exige parce que le module de position de Capacitor sait aussi lire la position en arrière-plan.
+  NSLocationAlwaysAndWhenInUseUsageDescription: ['Noor finds your city to calculate your prayer times and orient the qibla compass. Your location stays on your iPhone.', 'Noor trouve ta ville pour calculer tes heures de prière et orienter la boussole de la qibla. Ta position reste sur ton iPhone.'],
   NSMicrophoneUsageDescription: ['Noor records the voice of someone you love reciting your prayer. It stays on your iPhone.', 'Noor enregistre la voix de quelqu’un que tu aimes en train de réciter ta prière. Elle reste sur ton iPhone.'],
   NSAlarmKitUsageDescription: ['Noor sets an alarm for Fajr that follows the sun, day after day.', 'Noor règle un réveil pour Fajr qui suit le soleil, jour après jour.'],
 };
