@@ -85,6 +85,8 @@
 		B141744E103737C80C64FB71 /* NoorWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = B126BC38B34895271835359E /* NoorWord.swift */; };
 		B1A70A4FD9C02688225B182D /* NoorWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = B126BC38B34895271835359E /* NoorWord.swift */; };
 		B12D150EB313324C5B0BBE6E /* WordWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B147E45DE3D5DBFF204EA3E8 /* WordWidget.swift */; };
+		B1FDBFD98FC5FF1E8B4EE1B7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1DB998B6A9A3C9F8851FE9C /* PrivacyInfo.xcprivacy */; };
+		B150FC7F5AA65A0B21218FCE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1DB998B6A9A3C9F8851FE9C /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -179,6 +181,7 @@
 		B120A8D04F82AF28244A36C0 /* NoorReminderList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorReminderList.swift; sourceTree = "<group>"; };
 		B126BC38B34895271835359E /* NoorWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoorWord.swift; sourceTree = "<group>"; };
 		B147E45DE3D5DBFF204EA3E8 /* WordWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordWidget.swift; sourceTree = "<group>"; };
+		B1DB998B6A9A3C9F8851FE9C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -272,6 +275,7 @@
 		A0AB32D5E3899485AE2FE874 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				B1DB998B6A9A3C9F8851FE9C /* PrivacyInfo.xcprivacy */,
 				B126BC38B34895271835359E /* NoorWord.swift */,
 				B120A8D04F82AF28244A36C0 /* NoorReminderList.swift */,
 				B1CC6DA0E6DCBA72589B36C5 /* NoorCall.swift */,
@@ -403,6 +407,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B1FDBFD98FC5FF1E8B4EE1B7 /* PrivacyInfo.xcprivacy in Resources */,
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
@@ -427,6 +432,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B150FC7F5AA65A0B21218FCE /* PrivacyInfo.xcprivacy in Resources */,
 				A009F7B64DE1555CB28BD9A2 /* Assets.xcassets in Resources */,
 				B12BF060401450C0E2611FC2 /* land.json in Resources */,
 				B190FA000D4559402CF1878B /* methods.json in Resources */,

@@ -13,7 +13,8 @@
     "strings": "node scripts/build-strings.mjs",
     "assets": "node scripts/build-assets.mjs",
     "ios": "npm run data && npm run strings && vite build && cap sync ios",
-    "open": "cap open ios"
+    "open": "cap open ios",
+    "testflight": "bash scripts/testflight.sh"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",

@@ -63,6 +63,13 @@ npm run test:swift  # app et widgets répondent pareil (demande Swift)
 À la demande, GitHub (onglet *Actions*, « iOS ») compile l'app avec Xcode 27, dessine tous les widgets, puis fait l'accueil
 et pose de vrais widgets sur des iPhone simulés (iOS 18 et iOS 26). Les images sont dans les pièces jointes `galerie`, `essai-18` et `essai-26`.
 
+## TestFlight
+
+Onglet Actions > TestFlight > Run workflow. Secrets du dépôt : `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (les mêmes que NIDOO).
+L'appli doit exister dans App Store Connect avec l'identifiant `com.hormend.noor`. Le premier envoi crée cet identifiant chez Apple.
+Chaque envoi révoque les anciens certificats de développement « Created via API » : ne pas lancer Noor, Pom et NIDOO en même temps.
+Depuis un Mac : `npm run testflight`.
+
 ## Changer les données
 
 - `npm run data` : versets (`scripts/build-data.mjs`), carte (`scripts/build-map.mjs`).

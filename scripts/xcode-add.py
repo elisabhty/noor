@@ -1,4 +1,4 @@
-"""Ajoute un fichier Swift ou JSON au projet Xcode, sans ouvrir Xcode.
+"""Ajoute un fichier Swift, JSON ou xcprivacy au projet Xcode, sans ouvrir Xcode.
    python3 scripts/xcode-add.py Shared/NoorReminderList.swift app widgets"""
 import hashlib, re, sys
 P = 'ios/App/App.xcodeproj/project.pbxproj'
@@ -6,7 +6,7 @@ path, targets = sys.argv[1], sys.argv[2:]
 folder, name = path.rsplit('/', 1)
 s = open(P).read()
 uid = lambda x: 'B1' + hashlib.md5(x.encode()).hexdigest()[:22].upper()
-kind = {'swift': 'sourcecode.swift', 'json': 'text.json'}[name.rsplit('.', 1)[1]]
+kind = {'swift': 'sourcecode.swift', 'json': 'text.json', 'xcprivacy': 'text.xml'}[name.rsplit('.', 1)[1]]
 phase = 'Sources' if name.endswith('.swift') else 'Resources'
 ref = uid('ref' + path)
 assert ref not in s, 'déjà dans le projet'
